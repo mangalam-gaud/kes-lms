@@ -1,0 +1,55 @@
+# ⚠️ DEVELOPMENT USE ONLY — Infrastructure Dependencies
+# This file starts PostgreSQL, Redis, and MailHog for LOCAL DEVELOPMENT.
+# The KES LMS application itself (backend + frontend) is NOT containerized.
+# It runs bare-metal via npm run dev (dev) or PM2 (production).
+# See host.md for production deployment instructions.
+#
+# Usage: docker compose up -d
+
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: kes-lms-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: kes_lms
+      POSTGRES_PASSWORD: kes_lms_dev
+      POSTGRES_DB: kes_lms
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kes_lms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: kes-lms-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MailHog — SMTP server for development (captures all outgoing email)
+  mailhog:
+    image: mailhog/mailhog
+    container_name: kes-lms-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,369 @@
+import { AuthRepository } from './auth.repository';
+import { comparePassword, hashPassword, validatePassword, checkPasswordHistory } from '../../utils/password';
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../../utils/jwt';
+import { env } from '../../config/env';
+import { AppError } from '../../middleware/errorHandler';
+import { LoginResponse, AuthTokens, UserSessionResponse, UserDeviceResponse, SecurityLogResponse } from './auth.types';
+import { logger } from '../../utils/logger';
+import { getRedis } from '../../config/redis';
+import crypto from 'crypto';
+
+export class AuthService {
+  private repository = new AuthRepository();
+
+  async login(
+    username: string,
+    password: string,
+    ipAddress?: string,
+    userAgent?: string,
+    deviceId?: string,
+    deviceName?: string
+  ): Promise<{ user: LoginResponse['user']; mustChangePassword: boolean; accessToken: string; refreshToken: string }> {
+    const user = await this.repository.findUserByUsername(username);
+
+    if (!user) {
+      throw new AppError(401, 'Invalid credentials');
+    }
+
+    if (user.status === 'INACTIVE' || user.status === 'SUSPENDED') {
+      throw new AppError(403, 'Account is deactivated');
+    }
+
+    if (user.status === 'LOCKED' && user.lockedUntil && user.lockedUntil > new Date()) {
+      const remainingMinutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
+      throw new AppError(423, `Account is locked. Try again in ${remainingMinutes} minutes`);
+    }
+
+    if (user.status === 'LOCKED' && user.lockedUntil && user.lockedUntil <= new Date()) {
+      await this.repository.resetFailedAttempts(user.id);
+    }
+
+    const isValid = await comparePassword(password, user.passwordHash);
+    if (!isValid) {
+      await this.repository.incrementFailedAttempts(
+        user.id,
+        env.maxFailedLoginAttempts,
+        env.accountLockDurationMinutes
+      );
+
+      await this.repository.createSecurityLog(
+        user.id,
+        'FAILED_LOGIN',
+        `Failed login attempt ${(user.failedLoginAttempts || 0) + 1}`,
+        ipAddress,
+        userAgent
+      );
+
+      throw new AppError(401, 'Invalid credentials');
+    }
+
+    await this.repository.resetFailedAttempts(user.id);
+    await this.repository.updateLastLogin(user.id);
+
+    await this.repository.deactivateAllSessions(user.id);
+
+    const tokens = await this.generateTokens(user.id, user.role.name, user.email || undefined);
+
+    await this.repository.createSession(
+      user.id,
+      tokens.refreshToken,
+      ipAddress,
+      userAgent
+    );
+
+    if (deviceId) {
+      const deviceCount = await this.repository.countUserDevices(user.id);
+      if (deviceCount >= env.maxRememberedDevices) {
+        await this.repository.removeOldestDevice(user.id, env.maxRememberedDevices - 1);
+      }
+      await this.repository.upsertDevice(user.id, deviceId, deviceName, undefined, undefined, ipAddress);
+    }
+
+    await this.repository.createSecurityLog(
+      user.id,
+      'LOGIN_SUCCESS',
+      'Login successful',
+      ipAddress,
+      userAgent
+    );
+
+    const profile = user.teacherProfile || user.studentProfile;
+    const roleName = user.role.name;
+
+    logger.info(`User ${user.username} logged in`, { userId: user.id, role: roleName });
+
+    return {
+      user: {
+        id: user.id,
+        role: roleName,
+        email: user.email,
+        profile: {
+          firstName: profile?.firstName || '',
+          lastName: profile?.lastName || '',
+          imageUrl: profile?.profilePhoto || null,
+        },
+      },
+      mustChangePassword: user.mustChangePassword,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    };
+  }
+
+  async logout(userId: string): Promise<void> {
+    await this.repository.deactivateAllSessions(userId);
+    await this.repository.createSecurityLog(userId, 'LOGOUT', 'User logged out');
+  }
+
+  async refreshTokens(refreshTokenStr: string): Promise<{ tokens: AuthTokens; refreshToken: string }> {
+    let payload: any;
+    try {
+      payload = verifyRefreshToken(refreshTokenStr);
+    } catch {
+      throw new AppError(401, 'Invalid refresh token');
+    }
+
+    const storedSession = await this.repository.findSessionByRefreshToken(refreshTokenStr);
+    if (!storedSession || storedSession.revoked || storedSession.expiresAt < new Date()) {
+      throw new AppError(401, 'Refresh token has been revoked');
+    }
+
+    if (storedSession.expiresAt < new Date()) {
+      throw new AppError(401, 'Refresh token expired');
+    }
+
+    await this.repository.revokeSession(refreshTokenStr);
+
+    const user = await this.repository.findUserById(payload.id);
+    if (!user || user.status === 'INACTIVE' || user.deletedAt) {
+      throw new AppError(401, 'User not found or inactive');
+    }
+
+    const tokens = await this.generateTokens(user.id, user.role.name, user.email || undefined);
+
+    await this.repository.createSession(
+      user.id,
+      tokens.refreshToken,
+      storedSession.ipAddress ?? undefined,
+      storedSession.userAgent ?? undefined
+    );
+
+    return { tokens, refreshToken: tokens.refreshToken };
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const user = await this.repository.findUserById(userId);
+    if (!user) throw new AppError(400, 'User not found');
+
+    if (currentPassword === newPassword) {
+      throw new AppError(400, 'New password must be different from current password');
+    }
+
+    const validation = validatePassword(newPassword, user.username);
+    if (!validation.valid) {
+      throw new AppError(400, validation.message!);
+    }
+
+    const isValid = await comparePassword(currentPassword, user.passwordHash);
+    if (!isValid) {
+      throw new AppError(400, 'Current password is incorrect');
+    }
+
+    const history = await this.repository.getPasswordHistory(userId);
+    const notReused = await checkPasswordHistory(newPassword, history);
+    if (!notReused) {
+      throw new AppError(400, 'Password has been used recently. Please choose a different password');
+    }
+
+    const hash = await hashPassword(newPassword);
+    await this.repository.updatePassword(userId, hash);
+    await this.repository.addPasswordHistory(userId, user.passwordHash);
+
+    await this.repository.deactivateAllSessions(userId);
+    await this.repository.createSecurityLog(userId, 'PASSWORD_CHANGED', 'Password changed successfully');
+  }
+
+  async forgotPassword(email: string): Promise<string | null> {
+    const userRecord = await this.repository.findUserByEmail(email);
+    if (!userRecord) return null;
+
+    const redis = getRedis();
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+
+    await redis.setex(`password-reset:${tokenHash}`, 15 * 60, userRecord.id);
+
+    await this.repository.createSecurityLog(userRecord.id, 'PASSWORD_RESET_REQUESTED', 'Password reset requested');
+
+    return resetToken;
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const redis = getRedis();
+    const userId = await redis.get(`password-reset:${tokenHash}`);
+
+    if (!userId) {
+      throw new AppError(400, 'Invalid or expired reset token');
+    }
+
+    const user = await this.repository.findUserById(userId);
+    if (!user) throw new AppError(400, 'User not found');
+
+    const validation = validatePassword(password, user.username);
+    if (!validation.valid) {
+      throw new AppError(400, validation.message!);
+    }
+
+    const hash = await hashPassword(password);
+    await this.repository.updatePassword(userId, hash);
+    await this.repository.addPasswordHistory(userId, user.passwordHash);
+    await this.repository.deactivateAllSessions(userId);
+    await redis.del(`password-reset:${tokenHash}`);
+
+    await this.repository.createSecurityLog(userId, 'PASSWORD_RESET_COMPLETED', 'Password reset completed');
+  }
+
+  async verifyEmail(token: string): Promise<void> {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const redis = getRedis();
+    const userId = await redis.get(`email-verify:${tokenHash}`);
+
+    if (!userId) {
+      throw new AppError(400, 'Invalid or expired verification token');
+    }
+
+    await this.repository.markEmailVerified(userId);
+    await redis.del(`email-verify:${tokenHash}`);
+
+    await this.repository.createSecurityLog(userId, 'EMAIL_VERIFIED', 'Email verified successfully');
+  }
+
+  async resendVerification(email: string): Promise<string | null> {
+    const user = await this.repository.findUserByEmail(email);
+    if (!user || user.emailVerified) return null;
+
+    const redis = getRedis();
+    const verifyToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(verifyToken).digest('hex');
+
+    await redis.setex(`email-verify:${tokenHash}`, 24 * 60 * 60, user.id);
+
+    return verifyToken;
+  }
+
+  async me(userId: string) {
+    const user = await this.repository.findUserById(userId);
+    if (!user) throw new AppError(404, 'User not found');
+
+    const profile = user.teacherProfile || user.studentProfile;
+
+    return {
+      id: user.id,
+      username: user.username,
+      role: user.role.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      mustChangePassword: user.mustChangePassword,
+      status: user.status,
+      profile: {
+        id: profile?.id,
+        firstName: profile?.firstName,
+        lastName: profile?.lastName,
+        imageUrl: profile?.profilePhoto,
+      },
+    };
+  }
+
+  async getSessions(userId: string): Promise<UserSessionResponse[]> {
+    const sessions = await this.repository.findSessionsByUserId(userId);
+    return sessions.map((s) => ({
+      id: s.id,
+      createdAt: s.createdAt,
+      expiresAt: s.expiresAt,
+      ipAddress: s.ipAddress,
+      userAgent: s.userAgent,
+      isCurrent: !s.revoked,
+    }));
+  }
+
+  async revokeSession(userId: string, sessionId: string): Promise<void> {
+    const session = await this.repository.findSessionsByUserId(userId);
+    const target = session.find((s) => s.id === sessionId);
+    if (!target) throw new AppError(404, 'Session not found');
+
+    await this.repository.revokeSessionById(sessionId);
+    await this.repository.createSecurityLog(userId, 'SESSION_REVOKED', `Session ${sessionId} revoked`);
+  }
+
+  async getDevices(userId: string): Promise<UserDeviceResponse[]> {
+    const devices = await this.repository.findDevicesByUserId(userId);
+    return devices.map((d) => ({
+      id: d.id,
+      deviceIdentifier: d.deviceIdentifier,
+      deviceName: d.deviceName,
+      browser: d.browser,
+      operatingSystem: d.operatingSystem,
+      lastUsedAt: d.lastUsedAt,
+      ipAddress: d.ipAddress,
+      createdAt: d.createdAt,
+    }));
+  }
+
+  async removeDevice(userId: string, deviceId: string): Promise<void> {
+    const devices = await this.repository.findDevicesByUserId(userId);
+    const target = devices.find((d) => d.id === deviceId);
+    if (!target) throw new AppError(404, 'Device not found');
+
+    await this.repository.removeDeviceById(deviceId);
+    await this.repository.createSecurityLog(userId, 'DEVICE_REMOVED', `Device ${deviceId} removed`);
+  }
+
+  async getSecurityLogs(userId: string, page: number = 1, limit: number = 20): Promise<{ logs: SecurityLogResponse[]; total: number }> {
+    const skip = (page - 1) * limit;
+    const { logs, total } = await this.repository.findSecurityLogs(userId, skip, limit);
+    return {
+      logs: logs.map((l) => ({
+        id: l.id,
+        eventType: l.eventType,
+        description: l.description,
+        ipAddress: l.ipAddress,
+        userAgent: l.userAgent,
+        createdAt: l.createdAt,
+      })),
+      total,
+    };
+  }
+
+  async getAllSecurityLogs(page: number = 1, limit: number = 20): Promise<{ logs: (SecurityLogResponse & { username?: string })[]; total: number }> {
+    const skip = (page - 1) * limit;
+    const { logs, total } = await this.repository.findAllSecurityLogs(skip, limit);
+    return {
+      logs: logs.map((l) => ({
+        id: l.id,
+        eventType: l.eventType,
+        description: l.description,
+        ipAddress: l.ipAddress,
+        userAgent: l.userAgent,
+        createdAt: l.createdAt,
+        username: (l as any).user?.username,
+      })),
+      total,
+    };
+  }
+
+  private async generateTokens(
+    userId: string,
+    role: string,
+    email?: string
+  ): Promise<AuthTokens> {
+    const payload = { id: userId, role, email };
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: 900,
+    };
+  }
+}

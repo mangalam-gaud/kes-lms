@@ -1,0 +1,34 @@
+# KES LMS Log Rotation
+# Deploy to /etc/logrotate.d/kes-lms
+
+/opt/kes-lms/logs/*.log
+/opt/kes-lms/logs/pm2/*.log
+/opt/kes-lms/logs/nginx/*.log
+{
+    daily
+    rotate 90
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    dateext
+    dateformat -%Y-%m-%d
+    sharedscripts
+    postrotate
+        [ -f /var/run/nginx.pid ] && kill -USR1 `cat /var/run/nginx.pid`
+        pm2 reloadLogs
+    endscript
+}
+
+/opt/kes-lms/logs/backups/*.log
+{
+    weekly
+    rotate 52
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    dateext
+}

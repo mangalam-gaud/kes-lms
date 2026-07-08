@@ -1,0 +1,60 @@
+import { useState, useEffect } from 'react';
+import { Badge } from '../../components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+interface Lecture {
+  id: string; title: string; status: string; scheduledAt: string; joinCode?: string;
+  subject: { name: string; code: string };
+  teacher: { firstName: string; lastName: string };
+  batch: { name: string };
+}
+
+export default function LiveClassesPage() {
+  const [lectures, setLectures] = useState<Lecture[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const params = new URLSearchParams({ status: 'LIVE', limit: '50' });
+    fetch(`${API_BASE}/lectures?${params.toString()}`, { credentials: 'include' })
+      .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); setLectures(j.data || []); })
+      .catch((e) => toast.error(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Live Classes</h1>
+
+      {lectures.length === 0 ? (
+        <p className="text-muted-foreground">No live classes currently.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {lectures.map((l) => (
+            <Card key={l.id} className="border-green-500/50">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">{l.title}</CardTitle>
+                  <Badge className="bg-green-500 animate-pulse">LIVE</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-1 text-sm">
+                  <p><span className="text-muted-foreground">Subject:</span> {l.subject.name} ({l.subject.code})</p>
+                  <p><span className="text-muted-foreground">Teacher:</span> {l.teacher.firstName} {l.teacher.lastName}</p>
+                  <p><span className="text-muted-foreground">Batch:</span> {l.batch.name}</p>
+                  {l.joinCode && <p><span className="text-muted-foreground">Join Code:</span> <span className="font-mono">{l.joinCode}</span></p>}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

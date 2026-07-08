@@ -1,0 +1,171 @@
+import { useState, useEffect } from 'react';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { Input } from '../../components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+interface AttendanceRecord {
+  id: string; lectureId: string; studentId: string;
+  joinTime: string | null; leaveTime: string | null;
+  activeTimeSeconds: number; presenceScore: number; faceScore: number;
+  visibilityScore: number; interactionScore: number; finalScore: number;
+  heartbeatCount: number; reconnectionCount: number;
+  isRecovered: boolean; status: string; createdAt: string;
+  lecture: { id: string; title: string; scheduledAt: string; subject: { name: string }; teacher: { firstName: string; lastName: string }; batch: { name: string } } | null;
+  student: { id: string; firstName: string; lastName: string; studentId: string } | null;
+}
+
+interface AnalyticsData {
+  total: number; present: number; absent: number; recovered: number; excused: number;
+  presentPercentage: number; absentPercentage: number; recoveryPercentage: number;
+  averageFinalScore: number; todayTotal: number; todayPresent: number;
+}
+
+export default function AdminAttendancePage() {
+  const [records, setRecords] = useState<AttendanceRecord[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [view, setView] = useState<'analytics' | 'records' | 'reports'>('analytics');
+  const limit = 20;
+
+  function fetchAnalytics() {
+    fetch(`${API_BASE}/attendance/analytics`, { credentials: 'include' })
+      .then(async (r) => { const j = await r.json(); if (r.ok) setAnalytics(j.data); })
+      .catch(() => {});
+  }
+
+  function fetchRecords() {
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (search) params.set('search', search);
+    if (statusFilter) params.set('status', statusFilter);
+    fetch(`${API_BASE}/attendance?${params}`, { credentials: 'include' })
+      .then(async (r) => { const j = await r.json(); if (r.ok) { setRecords(j.data || []); setTotal(j.meta?.total || 0); } })
+      .catch((e) => toast.error(e.message))
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => { fetchAnalytics(); }, []);
+  useEffect(() => { if (view !== 'analytics') fetchRecords(); }, [page, search, statusFilter, view]);
+
+  const statusColors: Record<string, string> = {
+    PRESENT: 'bg-green-500', ABSENT: 'bg-red-500', RECOVERED: 'bg-blue-500', EXCUSED: 'bg-yellow-500', LATE: 'bg-orange-500',
+  };
+
+  const MetricCard = ({ title, value, sub }: { title: string; value: string | number; sub?: string }) => (
+    <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle></CardHeader>
+      <CardContent><div className="text-2xl font-bold">{value}</div>{sub && <p className="text-xs text-muted-foreground">{sub}</p>}</CardContent></Card>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Attendance</h1>
+        <div className="flex gap-2">
+          <Button variant={view === 'analytics' ? 'default' : 'outline'} size="sm" onClick={() => setView('analytics')}>Dashboard</Button>
+          <Button variant={view === 'records' ? 'default' : 'outline'} size="sm" onClick={() => setView('records')}>Records</Button>
+          <Button variant={view === 'reports' ? 'default' : 'outline'} size="sm" onClick={() => setView('reports')}>Reports</Button>
+        </div>
+      </div>
+
+      {view === 'analytics' && analytics && (
+        <>
+          <div className="grid gap-4 md:grid-cols-4">
+            <MetricCard title="Total Records" value={analytics.total} />
+            <MetricCard title="Present" value={`${analytics.presentPercentage}%`} sub={`${analytics.present} students`} />
+            <MetricCard title="Absent" value={`${analytics.absentPercentage}%`} sub={`${analytics.absent} students`} />
+            <MetricCard title="Recovered" value={`${analytics.recoveryPercentage}%`} sub={`${analytics.recovered} students`} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <MetricCard title="Average Final Score" value={analytics.averageFinalScore} />
+            <MetricCard title="Today's Total" value={analytics.todayTotal} />
+            <MetricCard title="Today's Present" value={analytics.todayPresent} />
+          </div>
+        </>
+      )}
+
+      {view === 'records' && (
+        <>
+          <div className="flex gap-2">
+            <Input placeholder="Search students, lectures..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-sm" />
+            <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
+              <SelectTrigger className="w-36"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="PRESENT">Present</SelectItem>
+                <SelectItem value="ABSENT">Absent</SelectItem>
+                <SelectItem value="RECOVERED">Recovered</SelectItem>
+                <SelectItem value="EXCUSED">Excused</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Card>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Lecture</TableHead>
+                    <TableHead>Subject / Batch</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Score</TableHead>
+                    <TableHead>Recovered</TableHead>
+                    <TableHead>Date</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow><TableCell colSpan={7} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                  ) : records.length === 0 ? (
+                    <TableRow><TableCell colSpan={7} className="text-center py-12 text-muted-foreground">No attendance records</TableCell></TableRow>
+                  ) : records.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell><span className="font-medium">{r.student?.firstName} {r.student?.lastName}</span><span className="block text-xs text-muted-foreground">{r.student?.studentId}</span></TableCell>
+                      <TableCell className="text-sm">{r.lecture?.title || '-'}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{r.lecture?.subject?.name} / {r.lecture?.batch?.name}</TableCell>
+                      <TableCell><Badge className={`${statusColors[r.status] || 'bg-gray-500'} text-white`}>{r.status}</Badge></TableCell>
+                      <TableCell>{r.finalScore}</TableCell>
+                      <TableCell>{r.isRecovered ? 'Yes' : 'No'}</TableCell>
+                      <TableCell className="text-xs">{new Date(r.createdAt).toLocaleDateString()}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          {total > limit && (
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">{total} total records</p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                <Button variant="outline" size="sm" disabled={page * limit >= total} onClick={() => setPage(page + 1)}>Next</Button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {view === 'reports' && (
+        <Card>
+          <CardHeader><CardTitle>Attendance Reports</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/reports?format=csv`, '_blank')}>Download CSV Report</Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/reports?format=excel`, '_blank')}>Download Excel Report</Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,1638 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== ENUMS ====================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+  SUSPENDED
+}
+
+enum AcademicStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  GRADUATED
+}
+
+enum TeacherStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  ON_LEAVE
+}
+
+enum TeacherAvailability {
+  AVAILABLE
+  BUSY
+  ON_LEAVE
+  UNAVAILABLE
+}
+
+enum BatchStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum TimetableStatus {
+  ACTIVE
+  CANCELLED
+  RESCHEDULED
+}
+
+enum HolidayType {
+  PUBLIC_HOLIDAY
+  INSTITUTE_HOLIDAY
+  EMERGENCY_CLOSURE
+  SPECIAL_EVENT
+}
+
+enum HolidayStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum LectureStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum LectureType {
+  LIVE
+  RECORDED
+  HYBRID
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  RECOVERED
+  EXCUSED
+}
+
+enum AssignmentStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+enum SubmissionStatus {
+  NOT_SUBMITTED
+  SUBMITTED
+  LATE_SUBMITTED
+  UNDER_REVIEW
+  GRADED
+}
+
+enum NoticeCategory {
+  GENERAL
+  ACADEMIC
+  EXAMINATION
+  ASSIGNMENT
+  ATTENDANCE
+  EVENT
+  PLACEMENT
+  SYSTEM
+  EMERGENCY
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum NotificationType {
+  IN_APP
+  PUSH
+  EMAIL
+}
+
+enum DiscussionStatus {
+  OPEN
+  LOCKED
+  ARCHIVED
+}
+
+enum AIProviderStatus {
+  ACTIVE
+  INACTIVE
+  FAILED
+  DEGRADED
+  DISABLED
+}
+
+enum AIProviderEventType {
+  HEALTH_CHECK
+  FAILOVER
+  RECOVERY
+  ERROR
+  USAGE
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+  DEBUG
+}
+
+enum RecordingStatus {
+  PROCESSING
+  AVAILABLE
+  FAILED
+  DELETED
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  SHORT_ANSWER
+  LONG_ANSWER
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  LIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum ExamAttemptStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  AUTO_SUBMITTED
+  SUBMITTED
+  EVALUATED
+}
+
+enum EntityType {
+  STUDENT
+  TEACHER
+  COURSE
+  SUBJECT
+  BATCH
+  LECTURE
+  ASSIGNMENT
+  EXAM
+  QUESTION
+  NOTICE
+  RESOURCE
+  TIMETABLE
+  HOLIDAY
+  RECORDING
+  DOWNLOAD
+  RECORDING_AUDIT
+  ATTENDANCE
+}
+
+// ==================== ROLES ====================
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+
+  @@map("roles")
+}
+
+// ==================== USERS & AUTH ====================
+
+model User {
+  id                    String     @id @default(uuid())
+  roleId                String
+  username              String     @unique
+  email                 String?    @unique
+  passwordHash          String
+  mustChangePassword    Boolean    @default(true)
+  emailVerified         Boolean    @default(false)
+  status                UserStatus @default(ACTIVE)
+  lastLoginAt           DateTime?
+  lastPasswordChangeAt  DateTime?
+  failedLoginAttempts   Int        @default(0)
+  lockedUntil           DateTime?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  deletedAt             DateTime?
+
+  role            Role               @relation(fields: [roleId], references: [id])
+  devices         UserDevice[]
+  sessions        UserSession[]
+  teacherProfile  TeacherProfile?
+  studentProfile  StudentProfile?
+  notifications   Notification[]
+  notices         Notice[]
+  noticePref      NotificationPreference?
+  pushSubs        PushSubscription[]
+  commLogs        CommunicationLog[]
+  emails          Email[]
+  chatMessages    DiscussionMessage[]
+  aiChatSessions  AIChatSession[]
+  aiKnowledge     AIKnowledge[]     @relation("AIKnowledgeTeacher")
+  aiKnowledgeUploaded AIKnowledge[] @relation("AIKnowledgeUploadedBy")
+  reports             Report[]
+  scheduledReports    ScheduledReport[]
+  activityLogs    ActivityLog[]
+  securityLogs    SecurityLog[]
+  passwordHistories PasswordHistory[]
+  downloads       Download[]
+  pwaEvents       PWAEvent[]
+
+  @@index([username])
+  @@index([email])
+  @@index([roleId])
+  @@map("users")
+}
+
+model UserDevice {
+  id                String   @id @default(uuid())
+  userId            String
+  deviceName        String?
+  browser           String?
+  operatingSystem   String?
+  deviceIdentifier  String
+  ipAddress         String?
+  lastUsedAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceIdentifier])
+  @@index([userId])
+  @@map("user_devices")
+}
+
+model UserSession {
+  id               String   @id @default(uuid())
+  userId           String
+  refreshTokenHash String   @unique
+  deviceId         String?
+  ipAddress        String?
+  userAgent        String?
+  expiresAt        DateTime
+  revoked          Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([refreshTokenHash])
+  @@map("user_sessions")
+}
+
+// ==================== PROFILES ====================
+
+model TeacherProfile {
+  id            String              @id @default(uuid())
+  userId        String              @unique
+  teacherId     String              @unique
+  firstName     String
+  lastName      String
+  phone         String?
+  profilePhoto  String?
+  gender        String?
+  dateOfBirth   DateTime?
+  qualification String?
+  designation   String?
+  experience    Int?
+  availability  TeacherAvailability @default(AVAILABLE)
+  status        TeacherStatus       @default(ACTIVE)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  deletedAt     DateTime?
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department      Department?       @relation(fields: [departmentId], references: [id])
+  departmentId    String?
+  subjects        TeacherSubject[]
+  batches         BatchTeacher[]
+  lectures        Lecture[]
+  assignments     Assignment[]
+  exams           Exam[]
+  questions       QuestionBank[]
+  resources       Resource[]
+  timetableEntries TimetableEntry[]
+
+  @@map("teachers")
+}
+
+model StudentProfile {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  studentId     String   @unique
+  firstName     String
+  lastName      String
+  phone         String?
+  gender        String?
+  dateOfBirth   DateTime?
+  profilePhoto  String?
+  enrollmentYear Int?
+  status        StudentStatus @default(ACTIVE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department        Department?          @relation(fields: [departmentId], references: [id])
+  departmentId      String?
+  course            Course?              @relation(fields: [courseId], references: [id])
+  courseId          String?
+  currentSemester   Semester?            @relation(fields: [currentSemesterId], references: [id])
+  currentSemesterId String?
+  batches           BatchStudent[]
+  attendance        AttendanceRecord[]
+  examAttempts      ExamAttempt[]
+  assignmentSubmissions AssignmentSubmission[]
+  videoProgress     VideoProgress[]
+  watchEvents       WatchEvent[]
+  attendanceRecoveries AttendanceRecovery[]
+
+  @@index([studentId])
+  @@map("students")
+}
+
+// ==================== ACADEMIC STRUCTURE ====================
+
+model Department {
+  id          String   @id @default(uuid())
+  instituteId String?
+  name        String
+  code        String   @unique
+  description String?
+  status      UserStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  institute     Institute?        @relation(fields: [instituteId], references: [id])
+  academicYears AcademicYear[]
+  teachers      TeacherProfile[]
+  students      StudentProfile[]
+  courses       Course[]
+
+  @@index([instituteId])
+  @@map("departments")
+}
+
+model AcademicYear {
+  id           String         @id @default(uuid())
+  departmentId String?
+  name         String
+  startDate    DateTime
+  endDate      DateTime
+  status       AcademicStatus @default(UPCOMING)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  department Department? @relation(fields: [departmentId], references: [id])
+  semesters  Semester[]
+
+  @@map("academic_years")
+}
+
+model Semester {
+  id              String         @id @default(uuid())
+  academicYearId  String?
+  name            String
+  number          Int
+  startDate       DateTime
+  endDate         DateTime
+  status          AcademicStatus @default(UPCOMING)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  academicYear AcademicYear? @relation(fields: [academicYearId], references: [id])
+  courses      Course[]
+  subjects     Subject[]
+  students     StudentProfile[]
+  batches      Batch[]
+
+  @@index([academicYearId])
+  @@map("semesters")
+}
+
+model Course {
+  id           String   @id @default(uuid())
+  departmentId String?
+  semesterId   String?
+  name         String
+  code         String   @unique
+  duration     Int?
+  description  String?
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  department   Department?       @relation(fields: [departmentId], references: [id])
+  semester     Semester?         @relation(fields: [semesterId], references: [id])
+  students     StudentProfile[]
+  subjects     Subject[]
+  batches      Batch[]
+
+  @@index([departmentId])
+  @@index([semesterId])
+  @@map("courses")
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  courseId    String?
+  semesterId  String?
+  name        String
+  code        String
+  credits     Int?
+  description String?
+  status      UserStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  course      Course?           @relation(fields: [courseId], references: [id])
+  semester    Semester?         @relation(fields: [semesterId], references: [id])
+  teachers    TeacherSubject[]
+  chapters    Chapter[]
+  lectures    Lecture[]
+  exams       Exam[]
+  assignments Assignment[]
+  discussions Discussion[]
+  resources   Resource[]
+  batches     BatchSubject[]
+  timetableEntries TimetableEntry[]
+  questions   QuestionBank[]
+
+  @@unique([courseId, code])
+  @@index([courseId])
+  @@index([semesterId])
+  @@map("subjects")
+}
+
+model Chapter {
+  id          String   @id @default(uuid())
+  subjectId   String
+  name        String
+  description String?
+  orderNumber Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics  Topic[]
+
+  @@unique([subjectId, name])
+  @@index([subjectId])
+  @@map("chapters")
+}
+
+model Topic {
+  id          String   @id @default(uuid())
+  chapterId   String
+  name        String
+  description String?
+  orderNumber Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  chapter          Chapter           @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  learningOutcomes LearningOutcome[]
+
+  @@unique([chapterId, name])
+  @@index([chapterId])
+  @@map("topics")
+}
+
+model LearningOutcome {
+  id          String   @id @default(uuid())
+  topicId     String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId])
+  @@map("learning_outcomes")
+}
+
+// ==================== TEACHER SUBJECTS ====================
+
+model TeacherSubject {
+  id         String   @id @default(uuid())
+  teacherId  String
+  subjectId  String
+  assignedAt DateTime @default(now())
+
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId])
+  @@index([teacherId])
+  @@index([subjectId])
+  @@map("teacher_subjects")
+}
+
+// ==================== BATCHES ====================
+
+model Batch {
+  id          String      @id @default(uuid())
+  courseId    String?
+  semesterId  String?
+  name        String
+  code        String      @unique
+  description String?
+  startDate   DateTime?
+  endDate     DateTime?
+  status      BatchStatus @default(UPCOMING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+
+  course      Course?         @relation(fields: [courseId], references: [id])
+  semester    Semester?       @relation(fields: [semesterId], references: [id])
+  students    BatchStudent[]
+  teachers    BatchTeacher[]
+  subjects    BatchSubject[]
+  lectures    Lecture[]
+  discussions Discussion[]
+  timetable   TimetableEntry[]
+  assignments Assignment[]
+  exams       Exam[]
+
+  @@index([courseId])
+  @@index([semesterId])
+  @@map("batches")
+}
+
+model BatchStudent {
+  id         String   @id @default(uuid())
+  batchId    String
+  studentId  String
+  rollNumber String
+  joinedAt   DateTime @default(now())
+  leftAt     DateTime?
+  status     UserStatus @default(ACTIVE)
+
+  batch   Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, studentId])
+  @@unique([batchId, rollNumber])
+  @@index([batchId])
+  @@index([studentId])
+  @@map("batch_students")
+}
+
+model BatchTeacher {
+  id         String   @id @default(uuid())
+  batchId    String
+  teacherId  String
+  assignedAt DateTime @default(now())
+  status     UserStatus @default(ACTIVE)
+
+  batch   Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, teacherId])
+  @@index([batchId])
+  @@index([teacherId])
+  @@map("batch_teachers")
+}
+
+model BatchSubject {
+  id         String   @id @default(uuid())
+  batchId    String
+  subjectId  String
+  assignedAt DateTime @default(now())
+
+  batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, subjectId])
+  @@index([batchId])
+  @@index([subjectId])
+  @@map("batch_subjects")
+}
+
+// ==================== TIMETABLE ====================
+
+model TimetableEntry {
+  id           String          @id @default(uuid())
+  batchId      String
+  subjectId    String
+  teacherId    String
+  dayOfWeek    Int
+  startTime    String
+  endTime      String
+  room         String?
+  status       TimetableStatus @default(ACTIVE)
+  rescheduledToId String?      @unique
+  cancelReason String?
+  effectiveFrom DateTime?
+  effectiveTo  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  batch         Batch          @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  subject       Subject        @relation(fields: [subjectId], references: [id])
+  teacher       TeacherProfile @relation(fields: [teacherId], references: [id])
+  rescheduledTo TimetableEntry? @relation("RescheduledEntries", fields: [rescheduledToId], references: [id])
+  rescheduledFrom TimetableEntry[] @relation("RescheduledEntries")
+
+  @@index([batchId])
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([dayOfWeek])
+  @@map("timetable_entries")
+}
+
+// ==================== HOLIDAYS ====================
+
+model Holiday {
+  id          String        @id @default(uuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  type        HolidayType
+  status      HolidayStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([startDate])
+  @@index([endDate])
+  @@index([type])
+  @@map("holidays")
+}
+
+// ==================== LECTURES ====================
+
+model Lecture {
+  id            String        @id @default(uuid())
+  subjectId     String
+  teacherId     String
+  batchId       String
+  title         String
+  description   String?
+  lectureType   LectureType   @default(LIVE)
+  scheduledAt   DateTime
+  startTime     String?
+  endTime       String?
+  duration      Int?
+  startedAt     DateTime?
+  endedAt       DateTime?
+  joinCode      String?
+  meetingUrl    String?
+  notes         String?
+  cancelReason  String?
+  rescheduledToId String?  @unique
+  isRecordingEnabled Boolean   @default(true)
+  status        LectureStatus @default(SCHEDULED)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  subject        Subject           @relation(fields: [subjectId], references: [id])
+  teacher        TeacherProfile    @relation(fields: [teacherId], references: [id])
+  batch          Batch             @relation(fields: [batchId], references: [id])
+  recording      Recording?
+  attendance     AttendanceRecord[]
+  attendanceRecoveries AttendanceRecovery[]
+  resources      LectureResource[]
+  rescheduledTo  Lecture?          @relation("LectureReschedule", fields: [rescheduledToId], references: [id])
+  rescheduledFrom Lecture?         @relation("LectureReschedule")
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([batchId])
+  @@index([scheduledAt])
+  @@index([status])
+  @@map("lectures")
+}
+
+model LectureResource {
+  id          String   @id @default(uuid())
+  lectureId   String
+  title       String
+  description String?
+  fileName    String
+  filePath    String
+  fileType    String
+  fileSize    Int       @default(0)
+  uploadedBy  String?
+  createdAt   DateTime @default(now())
+
+  lecture Lecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+
+  @@index([lectureId])
+  @@map("lecture_resources")
+}
+
+model Recording {
+  id                  String          @id @default(uuid())
+  lectureId           String          @unique
+  fileName            String
+  filePath            String
+  thumbnailPath       String?
+  duration            Int?
+  resolution          String          @default("360p")
+  storageSize         Int?
+  watermarkEnabled    Boolean         @default(true)
+  status              RecordingStatus @default(PROCESSING)
+  processingStartedAt DateTime?
+  processingCompletedAt DateTime?
+  watchCount          Int             @default(0)
+  completionCount     Int             @default(0)
+  createdAt           DateTime        @default(now())
+
+  lecture   Lecture           @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  progress  VideoProgress[]
+  watchEvents WatchEvent[]
+  attendances AttendanceRecovery[]
+  downloads   Download[]
+
+  @@index([lectureId])
+  @@index([status])
+  @@map("recordings")
+}
+
+model VideoProgress {
+  id              String   @id @default(uuid())
+  studentId       String
+  recordingId     String
+  watchPercentage Float    @default(0)
+  lastPosition    Int      @default(0)
+  completed       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  recording Recording      @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, recordingId])
+  @@index([studentId])
+  @@index([recordingId])
+  @@map("video_progress")
+}
+
+model WatchEvent {
+  id          String   @id @default(uuid())
+  studentId   String
+  recordingId String
+  eventType   String
+  metadata    Json?
+  timestamp   DateTime @default(now())
+
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  recording Recording      @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, recordingId])
+  @@index([recordingId])
+  @@map("watch_events")
+}
+
+model AttendanceRecovery {
+  id              String   @id @default(uuid())
+  studentId       String
+  lectureId       String
+  recordingId     String
+  watchedPercentage Float  @default(0)
+  recovered       Boolean  @default(false)
+  recoveredAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lecture   Lecture        @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  recording Recording      @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lectureId])
+  @@index([studentId])
+  @@index([lectureId])
+  @@map("attendance_recoveries")
+}
+
+model Download {
+  id          String   @id @default(uuid())
+  userId      String
+  resourceId  String?
+  recordingId String?
+  fileName    String
+  filePath    String
+  fileSize    Int
+  fileType    String
+  downloadedAt DateTime @default(now())
+
+  user      User?      @relation(fields: [userId], references: [id])
+  resource  Resource?  @relation(fields: [resourceId], references: [id])
+  recording Recording? @relation(fields: [recordingId], references: [id])
+
+  @@index([userId])
+  @@index([userId, resourceId])
+  @@index([userId, recordingId])
+  @@map("downloads")
+}
+
+// ==================== ATTENDANCE ====================
+
+model AttendanceRecord {
+  id                String           @id @default(uuid())
+  lectureId         String
+  studentId         String
+  joinTime          DateTime?
+  leaveTime         DateTime?
+  activeTimeSeconds Int              @default(0)
+  presenceScore     Float            @default(0)
+  faceScore         Float            @default(0)
+  visibilityScore   Float            @default(0)
+  interactionScore  Float            @default(0)
+  finalScore        Float            @default(0)
+  heartbeatCount    Int              @default(0)
+  reconnectionCount Int              @default(0)
+  isRecovered       Boolean          @default(false)
+  status            AttendanceStatus @default(ABSENT)
+  createdAt         DateTime         @default(now())
+
+  lecture Lecture        @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([lectureId, studentId])
+  @@index([lectureId])
+  @@index([studentId])
+  @@map("attendance")
+}
+
+// ==================== ASSIGNMENTS ====================
+
+model Assignment {
+  id                  String           @id @default(uuid())
+  subjectId           String
+  teacherId           String
+  batchId             String
+  title               String
+  description         String?
+  instructions        String?
+  totalMarks          Float
+  publishDate         DateTime?
+  dueDate             DateTime
+  allowLateSubmission Boolean          @default(false)
+  lateSubmissionDays  Int              @default(0)
+  latePenaltyPercent  Float?
+  resubmissionAllowed Boolean          @default(true)
+  status              AssignmentStatus @default(DRAFT)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  deletedAt           DateTime?
+
+  subject     Subject                @relation(fields: [subjectId], references: [id])
+  teacher     TeacherProfile         @relation(fields: [teacherId], references: [id])
+  batch       Batch                  @relation(fields: [batchId], references: [id])
+  submissions AssignmentSubmission[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([batchId])
+  @@map("assignments")
+}
+
+model AssignmentSubmission {
+  id           String           @id @default(uuid())
+  assignmentId String
+  studentId    String
+  fileName     String?
+  filePath     String?
+  content      String?
+  marks        Float?
+  feedback     String?
+  status       SubmissionStatus @default(NOT_SUBMITTED)
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  resubmittedAt DateTime?
+  isLate       Boolean          @default(false)
+
+  assignment Assignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([assignmentId])
+  @@index([studentId])
+  @@map("assignment_submissions")
+}
+
+// ==================== EXAMINATIONS ====================
+
+// ==================== EXAMINATION SYSTEM ====================
+
+model QuestionBank {
+  id            String         @id @default(uuid())
+  subjectId     String
+  teacherId     String
+  questionText  String
+  questionType  QuestionType
+  marks         Float          @default(1)
+  difficulty    DifficultyLevel @default(MEDIUM)
+  options       Json?
+  correctAnswer String?
+  explanation   String?
+  tags          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+
+  subject Subject        @relation(fields: [subjectId], references: [id])
+  teacher TeacherProfile @relation(fields: [teacherId], references: [id])
+  exams   ExamQuestion[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([questionType])
+  @@index([difficulty])
+  @@map("question_bank")
+}
+
+model Exam {
+  id              String     @id @default(uuid())
+  subjectId       String
+  teacherId       String
+  batchId         String
+  title           String
+  description     String?
+  instructions    String?
+  durationMinutes Int
+  passPercentage  Float      @default(40)
+  totalMarks      Float      @default(0)
+  startDate       DateTime
+  endDate         DateTime
+  status          ExamStatus @default(DRAFT)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  subject  Subject        @relation(fields: [subjectId], references: [id])
+  teacher  TeacherProfile @relation(fields: [teacherId], references: [id])
+  batch    Batch          @relation(fields: [batchId], references: [id])
+  questions ExamQuestion[]
+  attempts  ExamAttempt[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@index([batchId])
+  @@index([status])
+  @@map("exams")
+}
+
+model ExamQuestion {
+  id         String   @id @default(uuid())
+  examId     String
+  questionId String
+  marks      Float    @default(1)
+  order      Int
+  createdAt  DateTime @default(now())
+
+  exam     Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question QuestionBank @relation(fields: [questionId], references: [id])
+  answers  ExamAnswer[]
+
+  @@unique([examId, questionId])
+  @@index([examId])
+  @@index([questionId])
+  @@map("exam_questions")
+}
+
+model ExamAttempt {
+  id          String            @id @default(uuid())
+  examId      String
+  studentId   String
+  startedAt   DateTime?
+  submittedAt DateTime?
+  score       Float?
+  totalMarks  Float?
+  percentage  Float?
+  passStatus  String?
+  feedback    String?
+  ipAddress   String?
+  userAgent   String?
+  status      ExamAttemptStatus @default(NOT_STARTED)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  exam    Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers ExamAnswer[]
+  warnings AntiCheatEvent[]
+
+  @@unique([examId, studentId])
+  @@index([examId])
+  @@index([studentId])
+  @@index([status])
+  @@map("exam_attempts")
+}
+
+model ExamAnswer {
+  id            String   @id @default(uuid())
+  attemptId     String
+  questionId    String
+  selectedOption String?
+  answerText    String?
+  isCorrect     Boolean  @default(false)
+  marksObtained Float    @default(0)
+  feedback      String?
+  answerState   String   @default("NOT_VISITED")
+  createdAt     DateTime @default(now())
+
+  attempt  ExamAttempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question ExamQuestion  @relation(fields: [questionId], references: [id])
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+  @@map("exam_answers")
+}
+
+model AntiCheatEvent {
+  id         String   @id @default(uuid())
+  attemptId  String
+  eventType  String
+  details    Json?
+  warning    Int?
+  createdAt  DateTime @default(now())
+
+  attempt ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([eventType])
+  @@map("anti_cheat_events")
+}
+
+// ==================== NOTICE & COMMUNICATION ====================
+
+enum TargetAudience {
+  ALL_USERS
+  ALL_STUDENTS
+  ALL_TEACHERS
+  SPECIFIC_BATCHES
+  SPECIFIC_STUDENTS
+  SPECIFIC_TEACHERS
+}
+
+enum NoticeStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  EXPIRED
+  ARCHIVED
+}
+
+enum NotificationReadStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+model Notice {
+  id            String          @id @default(uuid())
+  title         String
+  description   String
+  category      NoticeCategory
+  priority      NotificationPriority @default(MEDIUM)
+  status        NoticeStatus    @default(DRAFT)
+  targetAudience TargetAudience @default(ALL_USERS)
+  targetIds     String?
+  postedById    String?
+  publishAt     DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+
+  postedBy  User?              @relation(fields: [postedById], references: [id])
+  attachments NoticeAttachment[]
+
+  @@index([category])
+  @@index([priority])
+  @@index([status])
+  @@index([publishAt])
+  @@index([expiresAt])
+  @@map("notices")
+}
+
+model NoticeAttachment {
+  id        String   @id @default(uuid())
+  noticeId  String
+  fileName  String
+  filePath  String
+  fileSize  Int      @default(0)
+  fileType  String
+  createdAt DateTime @default(now())
+
+  notice Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@index([noticeId])
+  @@map("notice_attachments")
+}
+
+// ==================== NOTIFICATIONS ====================
+
+model Notification {
+  id            String                   @id @default(uuid())
+  userId        String
+  title         String
+  message       String
+  type          String                   @default("INFORMATION")
+  priority      NotificationPriority     @default(MEDIUM)
+  status        NotificationReadStatus   @default(UNREAD)
+  referenceType String?
+  referenceId   String?
+  link          String?
+  readAt        DateTime?
+  createdAt     DateTime                 @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ==================== NOTIFICATION PREFERENCES ====================
+
+model NotificationPreference {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  emailNotifications    Boolean  @default(true)
+  pushNotifications     Boolean  @default(true)
+  assignmentAlerts      Boolean  @default(true)
+  examAlerts            Boolean  @default(true)
+  attendanceAlerts      Boolean  @default(true)
+  generalAnnouncements  Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+// ==================== PUSH SUBSCRIPTIONS ====================
+
+model PushSubscription {
+  id            String   @id @default(uuid())
+  userId        String
+  endpoint      String
+  p256dh        String
+  auth          String
+  userAgent     String?
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, endpoint])
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+// ==================== PWA EVENTS ====================
+
+model PWAEvent {
+  id        String   @id @default(uuid())
+  userId    String?
+  eventType String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("pwa_events")
+}
+
+// ==================== COMMUNICATION LOGS ====================
+
+model CommunicationLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  channel   String   @default("IN_APP")
+  status    String   @default("SENT")
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([createdAt])
+  @@map("communication_logs")
+}
+
+// ==================== ANNOUNCEMENT BANNERS ====================
+
+model AnnouncementBanner {
+  id          String   @id @default(uuid())
+  message     String
+  link        String?
+  type        String   @default("INFO")
+  isActive    Boolean  @default(true)
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([expiresAt])
+  @@map("announcement_banners")
+}
+
+// ==================== EMAILS ====================
+
+model Email {
+  id           String   @id @default(uuid())
+  userId       String?
+  subject      String
+  recipient    String
+  status       String   @default("PENDING")
+  sentAt       DateTime?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("emails")
+}
+
+// ==================== RESOURCES ====================
+
+model Resource {
+  id        String   @id @default(uuid())
+  subjectId String?
+  teacherId String?
+  title     String
+  fileName  String
+  filePath  String
+  fileSize  Int
+  fileType  String
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+
+  subject  Subject? @relation(fields: [subjectId], references: [id])
+  teacher  TeacherProfile? @relation(fields: [teacherId], references: [id])
+  downloads Download[]
+
+  @@index([subjectId])
+  @@index([teacherId])
+  @@map("resources")
+}
+
+// ==================== DISCUSSIONS ====================
+
+model Discussion {
+  id          String           @id @default(uuid())
+  subjectId   String?
+  batchId     String?
+  createdBy   String
+  title       String
+  description String?
+  status      DiscussionStatus @default(OPEN)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  subject  Subject?            @relation(fields: [subjectId], references: [id])
+  batch    Batch?              @relation(fields: [batchId], references: [id])
+  messages DiscussionMessage[]
+
+  @@index([subjectId])
+  @@index([batchId])
+  @@map("discussions")
+}
+
+model DiscussionMessage {
+  id              String   @id @default(uuid())
+  discussionId    String
+  userId          String
+  message         String
+  parentMessageId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  discussion Discussion           @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  user       User                 @relation(fields: [userId], references: [id])
+  parent     DiscussionMessage?   @relation("ThreadedMessages", fields: [parentMessageId], references: [id])
+  replies    DiscussionMessage[]  @relation("ThreadedMessages")
+
+  @@index([discussionId])
+  @@index([userId])
+  @@map("discussion_messages")
+}
+
+// ==================== AI PROVIDERS ====================
+
+model AIProvider {
+  id              String          @id @default(uuid())
+  providerName    String          @unique
+  displayName     String
+  apiKeyEncrypted String
+  baseUrl         String?
+  chatEndpoint    String?
+  modelName       String?
+  priority        Int
+  isEnabled       Boolean         @default(true)
+  isActive        Boolean         @default(false)
+  status          AIProviderStatus @default(ACTIVE)
+  failureCount    Int             @default(0)
+  lastHealthCheck DateTime?
+  healthCheckInterval Int        @default(300)
+  lastUsedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  events   AIProviderEvent[]
+  sessions AIChatSession[]
+
+  @@index([priority])
+  @@index([isActive])
+  @@map("ai_providers")
+}
+
+model AIProviderEvent {
+  id         String             @id @default(uuid())
+  providerId String
+  eventType  AIProviderEventType
+  message    String?
+  createdAt  DateTime           @default(now())
+
+  provider AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@map("ai_provider_events")
+}
+
+model AIChatSession {
+  id           String   @id @default(uuid())
+  userId       String
+  title        String?
+  providerUsed String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider AIProvider?       @relation(fields: [providerId], references: [id])
+  providerId String?
+  messages  AIChatMessage[]
+
+  @@index([userId])
+  @@map("ai_chat_sessions")
+}
+
+model AIChatMessage {
+  id        String   @id @default(uuid())
+  sessionId String
+  role      String
+  message   String
+  sources   Json?
+  tokenCount Int?
+  createdAt DateTime @default(now())
+
+  session AIChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("ai_chat_messages")
+}
+
+// ==================== AI KNOWLEDGE ====================
+
+enum KnowledgeType {
+  DOCUMENT
+  WEBSITE
+  NOTE
+  FAQ
+  STUDY_MATERIAL
+  ACADEMIC_STRUCTURE
+  NOTICE
+}
+
+enum KnowledgeStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model AIKnowledge {
+  id          String          @id @default(uuid())
+  title       String
+  type        KnowledgeType
+  status      KnowledgeStatus @default(PENDING)
+  sourceUrl   String?
+  fileName    String?
+  filePath    String?
+  fileSize    Int?
+  fileType    String?
+  content     String?
+  metadata    Json?
+  teacherId   String?
+  uploadedById String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  teacher     User?           @relation("AIKnowledgeTeacher", fields: [teacherId], references: [id])
+  uploadedBy  User?           @relation("AIKnowledgeUploadedBy", fields: [uploadedById], references: [id])
+  chunks      AIKnowledgeChunk[]
+
+  @@index([type])
+  @@index([status])
+  @@index([teacherId])
+  @@index([createdAt])
+  @@map("ai_knowledge")
+}
+
+model AIKnowledgeChunk {
+  id          String   @id @default(uuid())
+  knowledgeId String
+  content     String
+  embedding   Json?
+  chunkIndex  Int
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  knowledge AIKnowledge @relation(fields: [knowledgeId], references: [id], onDelete: Cascade)
+
+  @@index([knowledgeId])
+  @@map("ai_knowledge_chunks")
+}
+
+// ==================== REPORTS & SCHEDULED REPORTS ====================
+
+model Report {
+  id          String   @id @default(uuid())
+  userId      String?
+  name        String
+  type        String
+  format      String   @default("CSV")
+  filters     Json?
+  status      String   @default("PENDING")
+  filePath    String?
+  fileSize    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@map("reports")
+}
+
+model ScheduledReport {
+  id            String   @id @default(uuid())
+  userId        String?
+  name          String
+  type          String
+  format        String   @default("CSV")
+  filters       Json?
+  frequency     String
+  nextRunAt     DateTime
+  lastRunAt     DateTime?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isActive])
+  @@index([nextRunAt])
+  @@map("scheduled_reports")
+}
+
+// ==================== LOGS ====================
+
+model PasswordHistory {
+  id           String   @id @default(uuid())
+  userId       String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("password_history")
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  entityType EntityType?
+  entityId   String?
+  ipAddress  String?
+  userAgent  String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model SecurityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  eventType String
+  ipAddress String?
+  userAgent String?
+  description String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("security_logs")
+}
+
+model SystemLog {
+  id        String   @id @default(uuid())
+  level     LogLevel @default(INFO)
+  service   String
+  message   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([level])
+  @@index([service])
+  @@index([createdAt])
+  @@map("system_logs")
+}
+
+// ==================== INSTITUTE ====================
+
+model Institute {
+  id                       String   @id @default(uuid())
+  name                     String
+  shortName                String?
+  code                     String   @unique
+  email                    String?
+  phone                    String?
+  website                  String?
+  logoUrl                  String?
+  address                  String?
+  city                     String?
+  state                    String?
+  country                  String   @default("India")
+  postalCode               String?
+  description              String?
+  timezone                 String   @default("Asia/Kolkata")
+  academicYearStartMonth   Int      @default(6)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  departments Department[]
+
+  @@map("institutes")
+}

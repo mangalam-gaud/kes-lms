@@ -1,0 +1,34 @@
+# Cloudflare Configuration for KES LMS
+# Domain: lms.kesshroffcollege.edu
+
+# SSL/TLS
+mode = "full"
+min_tls_version = "1.2"
+
+# WAF Rules
+[[rules]]
+description = "Block SQL injection"
+expression = "(http.request.uri.query.string contains \"select\") or (http.request.uri.query.string contains \"union\")"
+action = "block"
+
+[[rules]]
+description = "Block common bots"
+expression = "(http.user_agent contains \"curl\") or (http.user_agent contains \"wget\") or (http.user_agent contains \"python-requests\")"
+action = "block"
+
+[[rules]]
+description = "Rate limit API"
+expression = "(http.request.uri.path contains \"/api\")"
+action = "challenge"
+rate_limit = { requests_per_period = 100, period = 60 }
+
+# Page Rules
+[[page_rules]]
+target = "lms.kesshroffcollege.edu/wp-admin/*"
+action = "block"
+
+# Turnstile (CAPTCHA)
+[turnstile]
+enabled = true
+site_key = "${TURNSTILE_SITE_KEY}"
+secret_key = "${TURNSTILE_SECRET_KEY}"

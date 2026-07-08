@@ -1,0 +1,36 @@
+# KES LMS - Crontab Configuration
+# Install with: crontab scripts/crontab
+# Or for the kes-lms user: crontab -u kes-lms scripts/crontab
+
+# ┌───────────── minute (0-59)
+# │ ┌───────────── hour (0-23)
+# │ │ ┌───────────── day of month (1-31)
+# │ │ │ ┌───────────── month (1-12)
+# │ │ │ │ ┌───────────── day of week (0-7) (Sunday=0 or 7)
+# │ │ │ │ │
+
+# ─── Monitoring ───────────────────────────────────────
+# Run health check every 5 minutes
+*/5 * * * * /opt/kes-lms/scripts/monitor.sh cron >> /opt/kes-lms/logs/monitor-cron.log 2>&1
+
+# ─── Backups ──────────────────────────────────────────
+# Daily backup at 2:00 AM
+0 2 * * * /opt/kes-lms/scripts/backup.sh daily >> /opt/kes-lms/logs/backups/daily-cron.log 2>&1
+
+# Weekly backup at 3:00 AM on Sunday
+0 3 * * 0 /opt/kes-lms/scripts/backup.sh weekly >> /opt/kes-lms/logs/backups/weekly-cron.log 2>&1
+
+# Monthly backup at 4:00 AM on the 1st
+0 4 1 * * /opt/kes-lms/scripts/backup.sh monthly >> /opt/kes-lms/logs/backups/monthly-cron.log 2>&1
+
+# ─── Log Rotation Check ──────────────────────────────
+# Force log rotation check daily at midnight
+0 0 * * * /usr/sbin/logrotate -f /etc/logrotate.d/kes-lms >> /opt/kes-lms/logs/logrotate-cron.log 2>&1
+
+# ─── Database Maintenance ────────────────────────────
+# Weekly database reindex (Sunday at 5:00 AM)
+0 5 * * 0 /usr/bin/psql -c "REINDEX DATABASE kes_lms;" >> /opt/kes-lms/logs/db-maintenance.log 2>&1
+
+# ─── Certificate Check ───────────────────────────────
+# Check SSL certificate expiry weekly
+0 9 * * 1 /opt/kes-lms/scripts/check-ssl.sh >> /opt/kes-lms/logs/ssl-check.log 2>&1

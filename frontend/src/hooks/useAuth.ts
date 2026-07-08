@@ -1,0 +1,27 @@
+import { useAppSelector, useAppDispatch } from './useAppStore';
+import { login, logout, fetchMe } from '@/store/authSlice';
+import { useCallback } from 'react';
+
+export function useAuth() {
+  const dispatch = useAppDispatch();
+  const { user, isAuthenticated, isLoading, error } = useAppSelector((state) => state.auth);
+
+  const loginUser = useCallback(
+    (username: string, password: string) => dispatch(login({ username, password })),
+    [dispatch]
+  );
+
+  const logoutUser = useCallback(() => dispatch(logout()), [dispatch]);
+
+  const fetchCurrentUser = useCallback(() => dispatch(fetchMe()), [dispatch]);
+
+  return {
+    user,
+    isAuthenticated,
+    isLoading,
+    error,
+    login: loginUser,
+    logout: logoutUser,
+    fetchMe: fetchCurrentUser,
+  };
+}

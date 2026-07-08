@@ -1,0 +1,231 @@
+import { Request, Response, NextFunction } from 'express';
+import { AuthService } from './auth.service';
+import { successResponse } from '../../dto/response.dto';
+import { LoginInput, ChangePasswordInput, ForgotPasswordInput, ResetPasswordInput, VerifyEmailInput, ResendVerificationInput } from './auth.validator';
+import { env } from '../../config/env';
+import { verifyTurnstileToken } from '../../utils/turnstile';
+import { EVENTS, eventBus } from '../../events';
+
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: env.isProduction(),
+  sameSite: 'lax' as const,
+  path: '/',
+};
+
+const authService = new AuthService();
+
+export class AuthController {
+  async login(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { username, password, deviceId, deviceName, turnstileToken } = req.body as LoginInput;
+
+      if (turnstileToken) {
+        const valid = await verifyTurnstileToken(turnstileToken);
+        if (!valid) {
+          res.status(400).json({ success: false, error: 'CAPTCHA verification failed' });
+          return;
+        }
+      }
+
+      const result = await authService.login(
+        username,
+        password,
+        req.ip || req.socket.remoteAddress,
+        req.headers['user-agent'],
+        deviceId,
+        deviceName
+      );
+
+      res.cookie('accessToken', result.accessToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 15 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', result.refreshToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      res.json(successResponse({
+        user: result.user,
+        mustChangePassword: result.mustChangePassword,
+      }, 'Login successful'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await authService.logout(req.user!.id);
+      res.clearCookie('accessToken', { path: '/' });
+      res.clearCookie('refreshToken', { path: '/' });
+      res.json(successResponse(null, 'Logged out successfully'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async refreshTokens(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+      if (!refreshToken) {
+        res.status(401).json({ success: false, error: 'Refresh token is required' });
+        return;
+      }
+
+      const result = await authService.refreshTokens(refreshToken);
+
+      res.cookie('accessToken', result.tokens.accessToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 15 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', result.refreshToken, {
+        ...COOKIE_OPTIONS,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      res.json(successResponse(null, 'Tokens refreshed'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async changePassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { currentPassword, newPassword } = req.body as ChangePasswordInput;
+      await authService.changePassword(req.user!.id, currentPassword, newPassword);
+      res.clearCookie('accessToken', { path: '/' });
+      res.clearCookie('refreshToken', { path: '/' });
+      res.json(successResponse(null, 'Password changed successfully. Please login again.'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { email, turnstileToken } = req.body as ForgotPasswordInput;
+
+      if (turnstileToken) {
+        const valid = await verifyTurnstileToken(turnstileToken);
+        if (!valid) {
+          res.status(400).json({ success: false, error: 'CAPTCHA verification failed' });
+          return;
+        }
+      }
+
+      const token = await authService.forgotPassword(email);
+      if (token) {
+        eventBus.emit(EVENTS.PASSWORD_RESET_REQUESTED, { email, token });
+      }
+      res.json(successResponse(null, 'If the email exists, a reset link has been sent'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { token, password } = req.body as ResetPasswordInput;
+      await authService.resetPassword(token, password);
+      res.json(successResponse(null, 'Password has been reset successfully'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async me(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const user = await authService.me(req.user!.id);
+      res.json(successResponse(user));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async verifyEmail(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { token } = req.body as VerifyEmailInput;
+      await authService.verifyEmail(token);
+      res.json(successResponse(null, 'Email verified successfully'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async resendVerification(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { email } = req.body as ResendVerificationInput;
+      const token = await authService.resendVerification(email);
+      if (token) {
+        eventBus.emit(EVENTS.EMAIL_VERIFICATION_REQUESTED, { email, token });
+      }
+      res.json(successResponse(null, 'If the email exists, a verification link has been sent'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getSessions(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const sessions = await authService.getSessions(req.user!.id);
+      res.json(successResponse(sessions));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async revokeSession(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { sessionId } = req.params;
+      await authService.revokeSession(req.user!.id, sessionId);
+      res.json(successResponse(null, 'Session revoked'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getDevices(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const devices = await authService.getDevices(req.user!.id);
+      res.json(successResponse(devices));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async removeDevice(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { deviceId } = req.params;
+      await authService.removeDevice(req.user!.id, deviceId);
+      res.json(successResponse(null, 'Device removed'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getMySecurityLogs(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const result = await authService.getSecurityLogs(req.user!.id, page, limit);
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAllSecurityLogs(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const result = await authService.getAllSecurityLogs(page, limit);
+      res.json(successResponse(result));
+    } catch (error) {
+      next(error);
+    }
+  }
+}

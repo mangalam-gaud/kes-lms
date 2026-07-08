@@ -1,0 +1,31 @@
+# KES LMS Backend SystemD Service
+# Deploy to /etc/systemd/system/kes-lms-backend.service
+
+[Unit]
+Description=KES LMS Backend API
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=forking
+User=kes-lms
+Group=kes-lms
+WorkingDirectory=/opt/kes-lms/backend
+ExecStart=/usr/bin/pm2 start /opt/kes-lms/deploy/pm2/ecosystem.config.js --env production
+ExecStop=/usr/bin/pm2 stop kes-lms-backend
+ExecReload=/usr/bin/pm2 reload kes-lms-backend
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+Environment=NODE_ENV=production
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/kes-lms
+
+[Install]
+WantedBy=multi-user.target
