@@ -65,6 +65,19 @@ export class AIRepository {
   async findActiveProvider() {
     return prisma.aIProvider.findFirst({
       where: { isActive: true, status: AIProviderStatus.ACTIVE, isEnabled: true },
+      orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
+    });
+  }
+
+  async countActiveProviders() {
+    return prisma.aIProvider.count({
+      where: { isActive: true, isEnabled: true, status: AIProviderStatus.ACTIVE },
+    });
+  }
+
+  async findAllForFamilyCount() {
+    return prisma.aIProvider.findMany({
+      select: { id: true, providerName: true, baseUrl: true },
     });
   }
 
@@ -78,7 +91,14 @@ export class AIRepository {
   async activateProvider(id: string) {
     return prisma.aIProvider.update({
       where: { id },
-      data: { isActive: true, status: AIProviderStatus.ACTIVE },
+      data: { isActive: true, isEnabled: true, status: AIProviderStatus.ACTIVE, failureCount: 0 },
+    });
+  }
+
+  async markProviderUsed(id: string) {
+    return prisma.aIProvider.update({
+      where: { id },
+      data: { lastUsedAt: new Date() },
     });
   }
 

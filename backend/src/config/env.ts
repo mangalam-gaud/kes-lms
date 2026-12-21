@@ -41,8 +41,8 @@ export const env = {
   cloudflareTurnstileSiteKey: process.env.CLOUDFLARE_TURNSTILE_SITE_KEY || '',
   cloudflareTurnstileSecretKey: process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || '',
 
-  maxSavedAIProviders: parseInt(process.env.MAX_SAVED_AI_PROVIDERS || '5', 10),
-  maxActiveAIProviders: parseInt(process.env.MAX_ACTIVE_AI_PROVIDERS || '1', 10),
+  maxSavedAIProviders: parseInt(process.env.MAX_SAVED_AI_PROVIDERS || '30', 10),
+  maxActiveAIProviders: parseInt(process.env.MAX_ACTIVE_AI_PROVIDERS || '20', 10),
 
   uploadPath: process.env.UPLOAD_PATH || '../uploads',
   maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '104857600', 10),

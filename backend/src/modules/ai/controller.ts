@@ -1,6 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import { AIService } from './service';
-import { createProviderSchema, updateProviderSchema, providerQuerySchema, knowledgeQuerySchema } from './validators';
+import {
+  batchCreateProvidersSchema,
+  createProviderSchema,
+  knowledgeQuerySchema,
+  providerQuerySchema,
+  updateProviderSchema,
+} from './validators';
 
 const service = new AIService();
 
@@ -10,6 +16,13 @@ export class AIController {
       const query = providerQuerySchema.parse(req.query);
       const result = await service.listProviders(query);
       res.json({ success: true, data: result.data, meta: result.meta });
+    } catch (err) { next(err); }
+  }
+
+  async getQueueSnapshot(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const snapshot = await service.getQueueSnapshot();
+      res.json({ success: true, data: snapshot });
     } catch (err) { next(err); }
   }
 
@@ -25,6 +38,14 @@ export class AIController {
       const data = createProviderSchema.parse(req.body);
       const provider = await service.createProvider(data);
       res.status(201).json({ success: true, data: provider });
+    } catch (err) { next(err); }
+  }
+
+  async batchCreateProviders(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = batchCreateProvidersSchema.parse(req.body);
+      const result = await service.batchCreateProviders(data);
+      res.status(201).json({ success: true, data: result });
     } catch (err) { next(err); }
   }
 
@@ -67,6 +88,27 @@ export class AIController {
   async testProvider(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await service.testProvider(req.params.id);
+      res.json({ success: true, data: result });
+    } catch (err) { next(err); }
+  }
+
+  async retryProvider(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await service.retryAndRestoreProvider(req.params.id);
+      res.json({ success: true, data: result });
+    } catch (err) { next(err); }
+  }
+
+  async retryAllQuarantined(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await service.retryAllQuarantined();
+      res.json({ success: true, data: result });
+    } catch (err) { next(err); }
+  }
+
+  async testNextRotationSlot(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await service.testNextRotationSlot();
       res.json({ success: true, data: result });
     } catch (err) { next(err); }
   }
