@@ -1,55 +1,40 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
-import { Loader2, GitBranch, CheckCircle, XCircle } from 'lucide-react';
-import { formatDate } from '../../lib/utils';
-
-const API = '/api/v1/system';
+import { Link } from 'react-router-dom';
+import { Card, CardContent } from '../../components/ui/card';
+import { ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function LogsPage() {
-  const [logs, setLogs] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch(`${API}/logs`, { credentials: 'include' });
-        if (res.ok) { const json = await res.json(); setLogs(json.data || []); }
-      } catch { /* noop */ } finally { setLoading(false); }
-    })();
-  }, []);
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <GitBranch className="h-5 w-5" />
-        <h1 className="text-2xl font-bold">System Logs</h1>
+      <div>
+        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+          Activity Summary
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Raw system and deployment logs are restricted for portal privacy.
+        </p>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Deployment & Activity Logs</CardTitle></CardHeader>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
-          ) : logs.length === 0 ? (
-            <p className="text-center py-8 text-muted-foreground">No logs recorded</p>
-          ) : (
-            <div className="divide-y">
-              {logs.map((log: any) => (
-                <div key={log.id} className="flex items-start gap-3 p-4">
-                  {log.status === 'success' ? <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 shrink-0" /> : <XCircle className="h-4 w-4 text-red-600 mt-0.5 shrink-0" />}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-medium text-sm">{log.action}</span>
-                      <Badge className={log.status === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{log.status}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">{log.details}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{log.timestamp ? formatDate(log.timestamp) : ''}</p>
-                  </div>
-                </div>
-              ))}
+        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#00b090]" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                Protected from portal view
+              </p>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                Detailed operational records and technical diagnostics are managed privately by campus IT. Use Platform Status for a high-level view of service availability.
+              </p>
             </div>
-          )}
+          </div>
+
+          <Link
+            to="/admin/monitoring"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 whitespace-nowrap"
+          >
+            <span>Open Platform Status</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </CardContent>
       </Card>
     </div>

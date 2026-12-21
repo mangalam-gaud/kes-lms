@@ -57,7 +57,7 @@ export default function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Shared Resources</h1>
         <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
           <DialogTrigger asChild><Button><Upload className="mr-2 h-4 w-4" /> Share Resource</Button></DialogTrigger>
@@ -65,10 +65,10 @@ export default function ResourcesPage() {
             <DialogHeader><DialogTitle>Share Resource</DialogTitle></DialogHeader>
             <div className="space-y-4">
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Resource title" />
-              <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+              <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v === '__NONE__' ? '' : v)}>
                 <SelectTrigger><SelectValue placeholder="Subject (optional)" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All subjects</SelectItem>
+                  <SelectItem value="__NONE__">All subjects</SelectItem>
                   {subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>

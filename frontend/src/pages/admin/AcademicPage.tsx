@@ -365,16 +365,16 @@ function DepartmentsSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-36">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === '__NONE__' ? '' : v); setPage(1); }}>
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Status</SelectItem>
+              <SelectItem value="__NONE__">All Status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="INACTIVE">Inactive</SelectItem>
               <SelectItem value="DELETED">Deleted</SelectItem>
@@ -584,16 +584,16 @@ function AcademicYearsSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-36">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === '__NONE__' ? '' : v); setPage(1); }}>
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Status</SelectItem>
+              <SelectItem value="__NONE__">All Status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="UPCOMING">Upcoming</SelectItem>
               <SelectItem value="COMPLETED">Completed</SelectItem>
@@ -659,7 +659,7 @@ function AcademicYearsSection() {
               <Label htmlFor="ay-name">Name <span className="text-destructive">*</span></Label>
               <Input id="ay-name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Academic Year 2026-27" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="ay-start">Start Date <span className="text-destructive">*</span></Label>
                 <Input id="ay-start" type="date" value={form.startDate} onChange={(e) => setForm(f => ({ ...f, startDate: e.target.value }))} />
@@ -671,12 +671,12 @@ function AcademicYearsSection() {
             </div>
             <div className="space-y-2">
               <Label>Department</Label>
-              <Select value={form.departmentId} onValueChange={(v) => setForm(f => ({ ...f, departmentId: v }))}>
+              <Select value={form.departmentId} onValueChange={(v) => setForm(f => ({ ...f, departmentId: v === '__NONE__' ? '' : v }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select department (optional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="__NONE__">None</SelectItem>
                   {departments.map((d) => (
                     <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                   ))}
@@ -801,16 +801,16 @@ function SemestersSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-36">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === '__NONE__' ? '' : v); setPage(1); }}>
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Status</SelectItem>
+              <SelectItem value="__NONE__">All Status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="UPCOMING">Upcoming</SelectItem>
               <SelectItem value="COMPLETED">Completed</SelectItem>
@@ -884,19 +884,19 @@ function SemestersSection() {
             </div>
             <div className="space-y-2">
               <Label>Academic Year</Label>
-              <Select value={form.academicYearId} onValueChange={(v) => setForm(f => ({ ...f, academicYearId: v }))}>
+              <Select value={form.academicYearId} onValueChange={(v) => setForm(f => ({ ...f, academicYearId: v === '__NONE__' ? '' : v }))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select academic year (optional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="__NONE__">None</SelectItem>
                   {academicYears.map((y) => (
                     <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="sem-start">Start Date</Label>
                 <Input id="sem-start" type="date" value={form.startDate} onChange={(e) => setForm(f => ({ ...f, startDate: e.target.value }))} />
@@ -1056,16 +1056,16 @@ function CoursesSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-36">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === '__NONE__' ? '' : v); setPage(1); }}>
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Status</SelectItem>
+              <SelectItem value="__NONE__">All Status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="INACTIVE">Inactive</SelectItem>
               <SelectItem value="DELETED">Deleted</SelectItem>
@@ -1135,7 +1135,7 @@ function CoursesSection() {
             <DialogDescription>{editingItem ? 'Update course details' : 'Create a new course'}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="course-name">Name <span className="text-destructive">*</span></Label>
                 <Input id="course-name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Course name" />
@@ -1145,15 +1145,15 @@ function CoursesSection() {
                 <Input id="course-code" value={form.code} onChange={(e) => setForm(f => ({ ...f, code: e.target.value }))} placeholder="e.g. BSC-CS" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Department</Label>
-                <Select value={form.departmentId} onValueChange={(v) => setForm(f => ({ ...f, departmentId: v }))}>
+                <Select value={form.departmentId} onValueChange={(v) => setForm(f => ({ ...f, departmentId: v === '__NONE__' ? '' : v }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select department" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="__NONE__">None</SelectItem>
                     {departments.map((d) => (
                       <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                     ))}
@@ -1162,12 +1162,12 @@ function CoursesSection() {
               </div>
               <div className="space-y-2">
                 <Label>Semester</Label>
-                <Select value={form.semesterId} onValueChange={(v) => setForm(f => ({ ...f, semesterId: v }))}>
+                <Select value={form.semesterId} onValueChange={(v) => setForm(f => ({ ...f, semesterId: v === '__NONE__' ? '' : v }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select semester" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="__NONE__">None</SelectItem>
                     {semesters.map((s) => (
                       <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                     ))}
@@ -1175,7 +1175,7 @@ function CoursesSection() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="course-duration">Duration (months)</Label>
                 <Input id="course-duration" type="number" min={1} value={form.duration} onChange={(e) => setForm(f => ({ ...f, duration: e.target.value }))} placeholder="e.g. 36" />
@@ -1350,16 +1350,16 @@ function SubjectsSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
-          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-36">
+          <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === '__NONE__' ? '' : v); setPage(1); }}>
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Status</SelectItem>
+              <SelectItem value="__NONE__">All Status</SelectItem>
               <SelectItem value="ACTIVE">Active</SelectItem>
               <SelectItem value="INACTIVE">Inactive</SelectItem>
               <SelectItem value="DELETED">Deleted</SelectItem>
@@ -1429,7 +1429,7 @@ function SubjectsSection() {
             <DialogDescription>{editingItem ? 'Update subject details' : 'Create a new subject'}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="subj-name">Name <span className="text-destructive">*</span></Label>
                 <Input id="subj-name" value={form.name} onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Subject name" />
@@ -1439,15 +1439,15 @@ function SubjectsSection() {
                 <Input id="subj-code" value={form.code} onChange={(e) => setForm(f => ({ ...f, code: e.target.value }))} placeholder="e.g. CS101" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Course</Label>
-                <Select value={form.courseId} onValueChange={(v) => setForm(f => ({ ...f, courseId: v }))}>
+                <Select value={form.courseId} onValueChange={(v) => setForm(f => ({ ...f, courseId: v === '__NONE__' ? '' : v }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select course" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="__NONE__">None</SelectItem>
                     {courses.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
@@ -1456,12 +1456,12 @@ function SubjectsSection() {
               </div>
               <div className="space-y-2">
                 <Label>Semester</Label>
-                <Select value={form.semesterId} onValueChange={(v) => setForm(f => ({ ...f, semesterId: v }))}>
+                <Select value={form.semesterId} onValueChange={(v) => setForm(f => ({ ...f, semesterId: v === '__NONE__' ? '' : v }))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select semester" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="__NONE__">None</SelectItem>
                     {semesters.map((s) => (
                       <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                     ))}
@@ -1469,7 +1469,7 @@ function SubjectsSection() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="subj-credits">Credits (1-20)</Label>
                 <Input id="subj-credits" type="number" min={1} max={20} value={form.credits} onChange={(e) => setForm(f => ({ ...f, credits: e.target.value }))} placeholder="e.g. 4" />
@@ -1617,7 +1617,7 @@ function ChaptersSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
@@ -1823,7 +1823,7 @@ function TopicsSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
@@ -2027,7 +2027,7 @@ function LearningOutcomesSection() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>

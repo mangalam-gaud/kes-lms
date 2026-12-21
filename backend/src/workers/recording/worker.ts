@@ -1,13 +1,9 @@
-import { Worker, Job } from 'bullmq';
 import { prisma } from '../../config/database';
 import { logger } from '../../utils/logger';
-import { createBullConnection } from '../../config/bull';
 import path from 'path';
 import fs from 'fs';
 import { spawnSync } from 'child_process';
 import { env } from '../../config/env';
-
-const connection = createBullConnection();
 
 async function getVideoDuration(filePath: string): Promise<number | null> {
   try {
@@ -58,59 +54,42 @@ async function getFileSizeInBytes(filePath: string): Promise<number> {
   }
 }
 
-const worker = new Worker(
-  'recording',
-  async (job: Job) => {
-    const { recordingId, filePath } = job.data;
-    logger.info(`Processing recording job ${job.id}`, { recordingId, filePath });
+export interface RecordingJobData {
+  recordingId: string;
+  filePath: string;
+}
 
-    await prisma.recording.update({
-      where: { id: recordingId },
-      data: { status: 'PROCESSING', processingStartedAt: new Date() },
-    });
+export async function processRecordingJob(data: RecordingJobData): Promise<void> {
+  const { recordingId, filePath } = data;
+  logger.info('Processing recording job inline', { recordingId, filePath });
 
-    const duration = await getVideoDuration(filePath);
-    const storageSize = await getFileSizeInBytes(filePath);
-    const outputDir = path.join(env.uploadPath, 'recordings');
-    const filename = path.basename(filePath);
-    const thumbnailPath = await generateThumbnail(filePath, outputDir, filename);
+  await prisma.recording.update({
+    where: { id: recordingId },
+    data: { status: 'PROCESSING', processingStartedAt: new Date() },
+  });
 
-    await prisma.recording.update({
-      where: { id: recordingId },
-      data: {
-        status: 'AVAILABLE',
-        processingCompletedAt: new Date(),
-        duration: duration,
-        storageSize: storageSize,
-        thumbnailPath: thumbnailPath,
-      },
-    });
+  const duration = await getVideoDuration(filePath);
+  const storageSize = await getFileSizeInBytes(filePath);
+  const outputDir = path.join(env.uploadPath, 'recordings');
+  const filename = path.basename(filePath);
+  const thumbnailPath = await generateThumbnail(filePath, outputDir, filename);
 
-    logger.info(`Recording ${recordingId} processed successfully`, {
+  await prisma.recording.update({
+    where: { id: recordingId },
+    data: {
+      status: 'AVAILABLE',
+      processingCompletedAt: new Date(),
       duration,
       storageSize,
-      hasThumbnail: !!thumbnailPath,
-    });
-  },
-  { connection, concurrency: 2 }
-);
+      thumbnailPath,
+    },
+  });
 
-worker.on('completed', (job) => {
-  logger.info(`Recording job ${job.id} completed`);
-});
+  logger.info(`Recording ${recordingId} processed successfully`, {
+    duration,
+    storageSize,
+    hasThumbnail: !!thumbnailPath,
+  });
+}
 
-worker.on('failed', async (job, err) => {
-  logger.error(`Recording job ${job?.id} failed`, { error: err.message });
-  if (job?.data?.recordingId) {
-    try {
-      await prisma.recording.update({
-        where: { id: job.data.recordingId },
-        data: { status: 'FAILED' },
-      });
-    } catch (dbErr) {
-      logger.error('Failed to update recording status', { error: (dbErr as Error).message });
-    }
-  }
-});
-
-export default worker;
+export default { processRecordingJob };

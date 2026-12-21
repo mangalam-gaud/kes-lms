@@ -67,21 +67,28 @@ export default function MyProfile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">My Profile</h1>
+      <div>
+        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+          My Profile
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          View your assigned subjects, batches, and contact preferences.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader><CardTitle>Personal Information</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Teacher ID</Label><p className="font-medium">{profile.teacherId}</p></div>
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4">
+              <div><Label>Teacher ID</Label><p className="font-medium break-words">{profile.teacherId}</p></div>
               <div><Label>Status</Label><Badge variant={profile.status === 'ACTIVE' ? 'success' : 'secondary'}>{profile.status}</Badge></div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>First Name</Label><p>{profile.firstName}</p></div>
-              <div><Label>Last Name</Label><p>{profile.lastName}</p></div>
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4">
+              <div><Label>First Name</Label><p className="break-words">{profile.firstName}</p></div>
+              <div><Label>Last Name</Label><p className="break-words">{profile.lastName}</p></div>
             </div>
-            <div><Label>Email</Label><p>{profile.user.email}</p></div>
+            <div><Label>Email</Label><p className="break-all">{profile.user.email}</p></div>
             <div><Label>Gender</Label><p>{profile.gender || '-'}</p></div>
             <div><Label>Date of Birth</Label><p>{profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString() : '-'}</p></div>
             <div><Label>Last Login</Label><p>{profile.user.lastLoginAt ? new Date(profile.user.lastLoginAt).toLocaleString() : 'Never'}</p></div>

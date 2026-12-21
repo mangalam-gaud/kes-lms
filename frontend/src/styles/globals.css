@@ -1,57 +1,126 @@
-@import '@fontsource/inter/300.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+  /* =========================================================
+     LIGHT MODE — Warm Porcelain (#FAF9F6) & Oxford Navy (#0E1F3D)
+     Prestigious modern university clarity with crisp stone hairlines
+     ========================================================= */
+  :root,
+  [data-accent='cobalt'] {
+    --background: 45 25% 97%; /* #faf9f6 warm porcelain */
+    --foreground: 218 63% 15%; /* #0e1f3d Oxford navy ink */
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 218 63% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 218 63% 15%;
+    --primary: 218 63% 15%; /* #0e1f3d Oxford navy */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #17305c;
+    --primary-soft: 214 100% 96%; /* #eff6ff */
+    --primary-soft-foreground: 224 64% 33%; /* #1e3a8a */
+    --secondary: 40 20% 94%; /* #f3f1eb */
+    --secondary-foreground: 218 63% 15%;
+    --muted: 40 16% 94%; /* #f3f1ec */
+    --muted-foreground: 215 16% 38%; /* #516075 */
+    --accent: 40 20% 92%;
+    --accent-foreground: 218 63% 15%;
+    --destructive: 347 77% 39%; /* #b0183a */
+    --destructive-foreground: 0 0% 100%;
+    --success: 165 81% 26%; /* #0d7a5f */
+    --warning: 32 95% 37%; /* #b45309 */
+    --border: 42 15% 88%; /* #e4e2dc warm stone hairline */
+    --input: 40 12% 82%; /* #d8d5ce */
+    --ring: 224 76% 48%;
+    --radius: 0.625rem;
+    color-scheme: light;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+  [data-accent='forest'] {
+    --primary: 142 72% 29%; /* #15803d */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #166534;
+    --primary-soft: 138 76% 95%;
+    --primary-soft-foreground: 144 61% 20%;
+    --ring: 142 72% 29%;
+  }
+
+  [data-accent='oxblood'] {
+    --primary: 343 79% 35%; /* #9f1239 */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #881337;
+    --primary-soft: 356 100% 96%;
+    --primary-soft-foreground: 343 72% 28%;
+    --ring: 343 79% 35%;
+  }
+
+  [data-accent='ink'] {
+    --primary: 222 47% 11%; /* #0f172a */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #1e293b;
+    --primary-soft: 220 14% 94%;
+    --primary-soft-foreground: 222 47% 11%;
+    --ring: 222 47% 18%;
+  }
+
+  /* =========================================================
+     DARK MODE — Cool Architectural Graphite (#0E0F11)
+     ========================================================= */
+  .dark,
+  .dark[data-accent='cobalt'] {
+    --background: 220 10% 6%; /* #0e0f11 */
+    --foreground: 220 14% 95%; /* #f1f2f5 */
+    --card: 220 9% 9%; /* #151619 */
+    --card-foreground: 220 14% 95%;
+    --popover: 220 9% 11%; /* #191b1f */
+    --popover-foreground: 220 14% 95%;
+    --primary: 217 91% 65%; /* #5a94f8 */
+    --primary-foreground: 222 47% 8%;
+    --primary-hover: #73a6fb;
+    --primary-soft: 222 47% 16%;
+    --primary-soft-foreground: 213 94% 78%;
+    --secondary: 220 9% 13%; /* #1e2024 */
+    --secondary-foreground: 220 14% 94%;
+    --muted: 220 9% 13%;
+    --muted-foreground: 220 9% 63%; /* #989fab */
+    --accent: 220 9% 15%;
+    --accent-foreground: 220 14% 95%;
+    --destructive: 348 83% 65%;
+    --destructive-foreground: 222 47% 8%;
+    --success: 142 69% 58%;
+    --warning: 38 92% 60%;
+    --border: 220 9% 16%; /* #25272d */
+    --input: 220 9% 21%; /* #31343c */
+    --ring: 217 91% 65%;
+    color-scheme: dark;
+  }
+
+  .dark[data-accent='forest'] {
+    --primary: 142 69% 58%;
+    --primary-foreground: 144 45% 8%;
+    --primary-hover: #86efac;
+    --primary-soft: 144 38% 14%;
+    --primary-soft-foreground: 142 76% 73%;
+    --ring: 142 69% 58%;
+  }
+
+  .dark[data-accent='oxblood'] {
+    --primary: 351 95% 71%;
+    --primary-foreground: 343 45% 8%;
+    --primary-hover: #fda4af;
+    --primary-soft: 343 40% 16%;
+    --primary-soft-foreground: 351 95% 82%;
+    --ring: 351 95% 71%;
+  }
+
+  .dark[data-accent='ink'] {
+    --primary: 220 14% 95%;
+    --primary-foreground: 222 47% 10%;
+    --primary-hover: #ffffff;
+    --primary-soft: 220 9% 18%;
+    --primary-soft-foreground: 220 14% 92%;
+    --ring: 220 14% 85%;
   }
 }
 
@@ -59,37 +128,103 @@
   * {
     @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply bg-background text-foreground font-sans;
+    overflow-x: clip;
+    min-height: 100dvh;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
-}
 
-@media (prefers-contrast: high) {
-  :root {
-    --border: 0 0% 0%;
-    --ring: 0 0% 0%;
-  }
-  .dark {
-    --border: 0 0% 100%;
-    --ring: 0 0% 100%;
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }
 
 @layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bg-primary-soft {
+    background-color: hsl(var(--primary-soft));
+  }
+
+  .text-primary-soft-foreground {
+    color: hsl(var(--primary-soft-foreground));
+  }
+
+  /* Quiet Swiss hairline hero band — adapts cleanly to both light and dark modes */
+  .h-hero-surface {
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+
+  .h-cta-surface {
+    background-color: #111827;
+  }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+
+  @keyframes fadeUpIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-up {
+    animation: fadeUpIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade-up-delay-1 {
+    animation: fadeUpIn 320ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+  }
+
+  .animate-fade-up-delay-2 {
+    animation: fadeUpIn 360ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

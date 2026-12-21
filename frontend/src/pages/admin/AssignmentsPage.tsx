@@ -34,18 +34,18 @@ interface Submission {
 interface Meta { page: number; limit: number; total: number; totalPages: number; }
 
 const statusColors: Record<string, string> = {
-  DRAFT: 'bg-yellow-100 text-yellow-800',
-  PUBLISHED: 'bg-green-100 text-green-800',
-  CLOSED: 'bg-gray-100 text-gray-800',
-  ARCHIVED: 'bg-red-100 text-red-800',
+  DRAFT: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  CLOSED: 'bg-secondary text-muted-foreground border border-border',
+  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const submissionStatusColors: Record<string, string> = {
-  NOT_SUBMITTED: 'bg-gray-100 text-gray-800',
-  SUBMITTED: 'bg-blue-100 text-blue-800',
-  LATE_SUBMITTED: 'bg-orange-100 text-orange-800',
-  UNDER_REVIEW: 'bg-purple-100 text-purple-800',
-  GRADED: 'bg-green-100 text-green-800',
+  NOT_SUBMITTED: 'bg-secondary text-muted-foreground border border-border',
+  SUBMITTED: 'bg-primary/15 text-brand-300 border border-primary/30',
+  LATE_SUBMITTED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  UNDER_REVIEW: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  GRADED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
 };
 
 function buildQuery(params: Record<string, string | number | boolean | undefined>) {
@@ -170,9 +170,9 @@ export default function AssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Assignment Management</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => handleExport('csv')}><FileDown className="h-4 w-4 mr-1" />CSV</Button>
           <Button variant="outline" size="sm" onClick={() => handleExport('xlsx')}><FileDown className="h-4 w-4 mr-1" />Excel</Button>
           <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}><Plus className="h-4 w-4 mr-1" />Add Assignment</Button>
@@ -180,7 +180,7 @@ export default function AssignmentsPage() {
       </div>
 
       {analytics && (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
           {[
             { label: 'Total', value: analytics.totalAssignments },
             { label: 'Published', value: analytics.publishedAssignments },
@@ -201,10 +201,10 @@ export default function AssignmentsPage() {
       <Card>
         <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-[200px]"><Input placeholder="Search assignments..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+            <div className="w-full sm:flex-1 sm:min-w-[200px]"><Input placeholder="Search assignments..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
             <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-              <SelectTrigger className="w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Statuses</SelectItem>
                 <SelectItem value="DRAFT">Draft</SelectItem>
@@ -264,9 +264,9 @@ export default function AssignmentsPage() {
       </Card>
 
       {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">Showing {(meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}</p>
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
               <SelectTrigger className="w-[80px]"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -286,7 +286,7 @@ export default function AssignmentsPage() {
           <DialogHeader><DialogTitle>{editId ? 'Edit' : 'Create'} Assignment</DialogTitle><DialogDescription>Fill in the details</DialogDescription></DialogHeader>
           <div className="grid gap-4">
             <div><Label>Title *</Label><Input value={form.title || ''} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
               <div><Label>Batch *</Label>
                 <Select value={form.batchId || ''} onValueChange={(v) => setForm({ ...form, batchId: v })}>
                   <SelectTrigger><SelectValue placeholder="Batch" /></SelectTrigger>
@@ -306,7 +306,7 @@ export default function AssignmentsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
               <div><Label>Total Marks *</Label><Input type="number" value={form.totalMarks || ''} onChange={(e) => setForm({ ...form, totalMarks: e.target.value })} /></div>
               <div><Label>Due Date *</Label><Input type="datetime-local" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
             </div>
@@ -316,7 +316,7 @@ export default function AssignmentsPage() {
             <div><Label>Instructions</Label>
               <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm" value={form.instructions || ''} onChange={(e) => setForm({ ...form, instructions: e.target.value })} />
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
               <div><Label>Late Days</Label><Input type="number" value={form.lateSubmissionDays || '0'} onChange={(e) => setForm({ ...form, lateSubmissionDays: e.target.value })} /></div>
               <div><Label>Penalty %</Label><Input type="number" value={form.latePenaltyPercent || ''} onChange={(e) => setForm({ ...form, latePenaltyPercent: e.target.value })} /></div>
               <div><Label>Status</Label>
@@ -342,7 +342,7 @@ export default function AssignmentsPage() {
           <DialogHeader><DialogTitle>{viewAssignment?.title}</DialogTitle></DialogHeader>
           {viewAssignment && (
             <div className="grid gap-3">
-              <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                 <div><Label>Subject</Label><p>{viewAssignment.subject?.name}</p></div>
                 <div><Label>Batch</Label><p>{viewAssignment.batch?.name}</p></div>
                 <div><Label>Teacher</Label><p>{viewAssignment.teacher?.firstName} {viewAssignment.teacher?.lastName}</p></div>
@@ -353,7 +353,7 @@ export default function AssignmentsPage() {
               {viewAssignment.description && <div><Label>Description</Label><p className="text-sm whitespace-pre-wrap">{viewAssignment.description}</p></div>}
               {viewAssignment.instructions && <div><Label>Instructions</Label><p className="text-sm whitespace-pre-wrap">{viewAssignment.instructions}</p></div>}
               {viewAssignment.publishDate && <div><Label>Publish Date</Label><p className="text-sm">{new Date(viewAssignment.publishDate).toLocaleDateString()}</p></div>}
-              <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                 <div><Label>Late Submission</Label><p>{viewAssignment.allowLateSubmission ? 'Allowed' : 'Not Allowed'}</p></div>
                 <div><Label>Resubmission</Label><p>{viewAssignment.resubmissionAllowed ? 'Allowed' : 'Not Allowed'}</p></div>
               </div>
@@ -387,7 +387,7 @@ export default function AssignmentsPage() {
                     <TableCell><Badge className={submissionStatusColors[s.status] || ''}>{s.status}</Badge></TableCell>
                     <TableCell>{s.marks !== undefined && s.marks !== null ? s.marks : '-'}</TableCell>
                     <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-orange-100 text-orange-800">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge className="bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30">Late</Badge> : '-'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

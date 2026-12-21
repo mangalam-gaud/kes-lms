@@ -38,9 +38,9 @@ export default function LiveClassesPage() {
           {lectures.map((l) => (
             <Card key={l.id} className="border-green-500/50">
               <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{l.title}</CardTitle>
-                  <Badge className="bg-green-500 animate-pulse">LIVE</Badge>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="min-w-0 text-base sm:text-lg">{l.title}</CardTitle>
+                  <Badge className="shrink-0 bg-green-500 animate-pulse">LIVE</Badge>
                 </div>
               </CardHeader>
               <CardContent>

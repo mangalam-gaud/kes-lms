@@ -4,7 +4,15 @@ import webPush from 'web-push';
 
 const repo = new PWARepository();
 
-webPush.setVapidDetails(env.vapidSubject, env.vapidPublicKey, env.vapidPrivateKey);
+let vapidConfigured = false;
+if (env.vapidPublicKey && env.vapidPrivateKey) {
+  try {
+    webPush.setVapidDetails(env.vapidSubject, env.vapidPublicKey, env.vapidPrivateKey);
+    vapidConfigured = true;
+  } catch {
+    // Ignore invalid placeholder VAPID keys in local environments
+  }
+}
 
 export class PWAService {
   async subscribe(userId: string, data: { endpoint: string; p256dh: string; auth: string; userAgent?: string }) {
@@ -44,6 +52,9 @@ export class PWAService {
   }
 
   async sendPush(data: { title: string; body: string; url?: string; userIds?: string[] }) {
+    if (!vapidConfigured) {
+      return { sent: 0, failed: 0, total: 0 };
+    }
     let subscriptions: any[];
     if (data.userIds && data.userIds.length > 0) {
       const results = await Promise.all(data.userIds.map(uid => repo.getUserSubscriptions(uid)));

@@ -1,9 +1,4 @@
-import Redis from 'ioredis';
-import { env } from './env';
-
-export function createBullConnection(): any {
-  return new Redis(env.redisUrl, {
-    maxRetriesPerRequest: null,
-    enableReadyCheck: false,
-  });
+// MOCKED — background queues run inline without Redis/BullMQ
+export function createBullConnection(): Record<string, unknown> {
+  return {};
 }

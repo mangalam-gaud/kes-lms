@@ -90,14 +90,14 @@ export default function RecordingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Recordings</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold sm:text-2xl">Recordings</h1>
       </div>
 
-      <div className="flex gap-2">
-        <Input placeholder="Search recordings..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-sm" />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Input placeholder="Search recordings..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-sm" />
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
-          <SelectTrigger className="w-40"><SelectValue placeholder="All statuses" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="All statuses" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
             <SelectItem value="PROCESSING">Processing</SelectItem>
@@ -162,7 +162,7 @@ export default function RecordingsPage() {
       </Card>
 
       {total > limit && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">{total} total recordings</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>

@@ -33,10 +33,10 @@ export default function Workload() {
   if (!workload) return <p className="text-center text-muted-foreground py-12">No data available</p>;
 
   const items = [
-    { label: 'Assigned Subjects', value: workload.subjectCount, icon: BookOpen, color: 'text-blue-600' },
-    { label: 'Assigned Batches', value: workload.batchCount, icon: Users, color: 'text-green-600' },
-    { label: "Today's Classes", value: workload.todayLectures, icon: Calendar, color: 'text-orange-600' },
-    { label: 'Upcoming Classes', value: workload.upcomingLectures, icon: Clock, color: 'text-purple-600' },
+    { label: 'Assigned Subjects', value: workload.subjectCount, icon: BookOpen, color: 'text-[#1d4ed8] dark:text-[#93c5fd]' },
+    { label: 'Assigned Batches', value: workload.batchCount, icon: Users, color: 'text-[#15803d] dark:text-[#4ade80]' },
+    { label: "Today's Classes", value: workload.todayLectures, icon: Calendar, color: 'text-slate-600 dark:text-slate-300' },
+    { label: 'Upcoming Classes', value: workload.upcomingLectures, icon: Clock, color: 'text-[#b45309] dark:text-[#fbbf24]' },
   ];
 
   return (

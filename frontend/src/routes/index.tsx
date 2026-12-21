@@ -1,15 +1,18 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import PublicLayout from '../layouts/PublicLayout';
-import AdminLayout from '../layouts/AdminLayout';
-import TeacherLayout from '../layouts/TeacherLayout';
-import StudentLayout from '../layouts/StudentLayout';
 import ErrorLayout from '../layouts/ErrorLayout';
-import LoginPage from '../features/auth/pages/LoginPage';
-import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage';
-import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage';
-import VerifyEmailPage from '../features/auth/pages/VerifyEmailPage';
+import LandingPage from '../pages/public/LandingPage';
 import PageLoader from '../components/common/PageLoader';
+
+const AuthLayout = lazy(() => import('../layouts/AuthLayout'));
+const AdminLayout = lazy(() => import('../layouts/AdminLayout'));
+const TeacherLayout = lazy(() => import('../layouts/TeacherLayout'));
+const StudentLayout = lazy(() => import('../layouts/StudentLayout'));
+const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
+const SignupPage = lazy(() => import('../features/auth/pages/SignupPage'));
+const ForgotPasswordPage = lazy(() => import('../features/auth/pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('../features/auth/pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('../features/auth/pages/VerifyEmailPage'));
 
 const LazyLoad = (Component: React.LazyExoticComponent<React.ComponentType<any>>) => (
   <Suspense fallback={<PageLoader />}>
@@ -88,20 +91,23 @@ const StudentSettings = lazy(() => import('../pages/student/SettingsPage'));
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <PublicLayout />,
+    element: <LandingPage />,
+    errorElement: <ErrorLayout />,
+  },
+  {
+    element: LazyLoad(AuthLayout),
     errorElement: <ErrorLayout />,
     children: [
-      { index: true, element: <Navigate to="/login" replace /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'forgot-password', element: <ForgotPasswordPage /> },
-      { path: 'reset-password', element: <ResetPasswordPage /> },
-      { path: 'verify-email', element: <VerifyEmailPage /> },
-
+      { path: 'login', element: LazyLoad(LoginPage) },
+      { path: 'signup', element: LazyLoad(SignupPage) },
+      { path: 'forgot-password', element: LazyLoad(ForgotPasswordPage) },
+      { path: 'reset-password', element: LazyLoad(ResetPasswordPage) },
+      { path: 'verify-email', element: LazyLoad(VerifyEmailPage) },
     ],
   },
   {
     path: '/admin',
-    element: <AdminLayout />,
+    element: LazyLoad(AdminLayout),
     errorElement: <ErrorLayout />,
     children: [
       { index: true, element: <Navigate to="/admin/dashboard" replace /> },
@@ -139,7 +145,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/teacher',
-    element: <TeacherLayout />,
+    element: LazyLoad(TeacherLayout),
     errorElement: <ErrorLayout />,
     children: [
       { index: true, element: <Navigate to="/teacher/dashboard" replace /> },
@@ -168,7 +174,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/student',
-    element: <StudentLayout />,
+    element: LazyLoad(StudentLayout),
     errorElement: <ErrorLayout />,
     children: [
       { index: true, element: <Navigate to="/student/dashboard" replace /> },

@@ -34,16 +34,16 @@ export default function AssignedBatches() {
           {batches.map((b) => (
             <Card key={b.id}>
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{b.name}</CardTitle>
-                  <Badge variant={b.status === 'ACTIVE' ? 'success' : 'secondary'}>{b.status}</Badge>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="min-w-0 text-base sm:text-lg">{b.name}</CardTitle>
+                  <Badge className="shrink-0" variant={b.status === 'ACTIVE' ? 'success' : 'secondary'}>{b.status}</Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
-                {b.course && <div className="flex justify-between"><span className="text-muted-foreground">Course</span><span>{b.course.name}</span></div>}
+                {b.course && <div className="flex flex-wrap justify-between gap-2"><span className="text-muted-foreground">Course</span><span className="text-right">{b.course.name}</span></div>}
                 {b.description && <div><span className="text-muted-foreground">{b.description}</span></div>}
-                {b.startDate && <div className="flex justify-between"><span className="text-muted-foreground">Start</span><span>{new Date(b.startDate).toLocaleDateString()}</span></div>}
-                {b.endDate && <div className="flex justify-between"><span className="text-muted-foreground">End</span><span>{new Date(b.endDate).toLocaleDateString()}</span></div>}
+                {b.startDate && <div className="flex flex-wrap justify-between gap-2"><span className="text-muted-foreground">Start</span><span>{new Date(b.startDate).toLocaleDateString()}</span></div>}
+                {b.endDate && <div className="flex flex-wrap justify-between gap-2"><span className="text-muted-foreground">End</span><span>{new Date(b.endDate).toLocaleDateString()}</span></div>}
               </CardContent>
             </Card>
           ))}

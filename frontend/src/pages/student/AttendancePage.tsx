@@ -63,9 +63,9 @@ export default function StudentAttendancePage() {
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Attendance Rate</CardTitle></CardHeader>
             <CardContent><div className="text-3xl font-bold">{analytics.presentPercentage}%</div></CardContent></Card>
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Present</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-bold text-green-600">{analytics.present}</div></CardContent></Card>
+            <CardContent><div className="text-2xl font-bold text-mint-400">{analytics.present}</div></CardContent></Card>
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Absent</CardTitle></CardHeader>
-            <CardContent><div className="text-2xl font-bold text-red-600">{analytics.absent}</div></CardContent></Card>
+            <CardContent><div className="text-2xl font-bold text-[#fd8bad]">{analytics.absent}</div></CardContent></Card>
           <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Recovered</CardTitle></CardHeader>
             <CardContent><div className="text-2xl font-bold text-blue-600">{analytics.recovered}</div></CardContent></Card>
         </div>

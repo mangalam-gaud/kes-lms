@@ -49,9 +49,9 @@ export default function TeacherAttendancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Attendance</h1>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Attendance</h1>
+        <div className="flex flex-wrap gap-2">
           <Button variant={view === 'records' ? 'default' : 'outline'} size="sm" onClick={() => setView('records')}>Records</Button>
           <Button variant={view === 'reports' ? 'default' : 'outline'} size="sm" onClick={() => setView('reports')}>Reports</Button>
         </div>
@@ -59,10 +59,10 @@ export default function TeacherAttendancePage() {
 
       {view === 'records' && (
         <>
-          <div className="flex gap-2">
-            <Input placeholder="Search students..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-sm" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input placeholder="Search students..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-sm" />
             <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
-              <SelectTrigger className="w-36"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-36"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="PRESENT">Present</SelectItem>
@@ -106,7 +106,7 @@ export default function TeacherAttendancePage() {
           </Card>
 
           {total > limit && (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">{total} total records</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>

@@ -171,28 +171,31 @@ export default function TimetablePage() {
   }
 
   function getOverlapStyle(entry: TimetableEntry): React.CSSProperties {
-    const start = timeToPos(entry.startTime);
-    const end = timeToPos(entry.endTime);
-    const duration = end - start;
+    const start = Math.max(0, timeToPos(entry.startTime));
+    const end = Math.min(720, timeToPos(entry.endTime));
+    const duration = Math.max(30, end - start);
     return {
-      top: `${(start / 12) * 100}%`,
-      height: `${(duration / 12) * 100}%`,
+      top: `${(start / 720) * 100}%`,
+      height: `${(duration / 720) * 100}%`,
       position: 'absolute' as const,
-      left: '2px', right: '2px',
+      left: '4px', right: '4px',
       overflow: 'hidden',
     };
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Timetable Management</h1>
-        <div className="flex gap-2">
-          <div className="w-56">
-            <Select value={filterBatchId} onValueChange={setFilterBatchId}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">Timetable Management</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Schedule, edit, and reschedule weekly batch sessions.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <div className="w-full sm:w-56">
+            <Select value={filterBatchId || 'ALL'} onValueChange={(v) => setFilterBatchId(v === 'ALL' ? '' : v)}>
               <SelectTrigger><SelectValue placeholder="All Batches" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Batches</SelectItem>
+                <SelectItem value="ALL">All Batches</SelectItem>
                 {batches.map((b) => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
               </SelectContent>
             </Select>
@@ -206,28 +209,29 @@ export default function TimetablePage() {
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>
           ) : (
-            <div className="grid grid-cols-7 gap-1" style={{ minHeight: '600px' }}>
+            <div className="overflow-x-auto pb-2">
+            <div className="grid min-w-[800px] grid-cols-7 gap-2">
               {DAYS.map((day, idx) => (
-                <div key={idx} className="border rounded-md">
-                  <div className="text-center font-semibold text-sm py-2 bg-muted rounded-t-md sticky top-0">{day.slice(0, 3)}</div>
-                  <div className="relative" style={{ height: '720px' }}>
+                <div key={idx} className="overflow-hidden rounded-xl border border-border bg-card">
+                  <div className="sticky top-0 border-b border-border bg-secondary/50 py-2.5 text-center text-xs font-medium text-muted-foreground">{day.slice(0, 3)}</div>
+                  <div className="relative" style={{ height: '648px' }}>
                     {HOURS.map((h) => (
-                      <div key={h} className="border-t text-xs text-muted-foreground text-right pr-1" style={{ height: '60px' }}>{h}</div>
+                      <div key={h} className="border-t border-border/50 pr-1.5 pt-0.5 text-right font-mono text-[10px] text-muted-foreground/70 tabular-nums first:border-t-0" style={{ height: '54px' }}>{h}</div>
                     ))}
                     {entriesForDay(idx).map((entry) => (
                       <div
                         key={entry.id}
-                        className="absolute bg-primary/10 border border-primary/30 rounded-md px-1 py-0.5 text-xs cursor-pointer hover:bg-primary/20 overflow-hidden group"
+                        className="group absolute cursor-pointer overflow-hidden rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 text-xs backdrop-blur-sm transition-colors hover:bg-primary/25"
                         style={getOverlapStyle(entry)}
                         title={`${entry.subject.name}\n${entry.teacher.firstName} ${entry.teacher.lastName}\n${entry.batch.name}${entry.room ? `\nRoom: ${entry.room}` : ''}`}
                       >
-                        <div className="font-medium truncate">{entry.subject.code}</div>
+                        <div className="font-medium truncate text-foreground">{entry.subject.code}</div>
                         <div className="truncate text-[10px] text-muted-foreground">{entry.teacher.firstName} {entry.teacher.lastName}</div>
                         <div className="truncate text-[10px] text-muted-foreground">{entry.batch.name}{entry.room ? ` · ${entry.room}` : ''}</div>
                         <div className="absolute top-0 right-0 hidden group-hover:flex gap-0.5 p-0.5 bg-background/90 rounded-bl-md">
-                          <button onClick={(e) => { e.stopPropagation(); openEdit(entry); }} className="p-0.5 hover:text-blue-600"><Pencil className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-amber-600"><RotateCcw className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-red-600"><XCircle className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openEdit(entry); }} className="p-0.5 hover:text-primary"><Pencil className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-[#ffcd35]"><RotateCcw className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-[#fd8bad]"><XCircle className="h-3 w-3" /></button>
                           <button onClick={(e) => { e.stopPropagation(); handleDelete(entry.id); }} className="p-0.5 hover:text-destructive"><Trash2 className="h-3 w-3" /></button>
                         </div>
                       </div>
@@ -235,6 +239,7 @@ export default function TimetablePage() {
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           )}
         </CardContent>
@@ -248,7 +253,7 @@ export default function TimetablePage() {
           ) : (
             <div className="space-y-1">
               {entries.filter((e) => e.status !== 'ACTIVE').map((e) => (
-                <div key={e.id} className="flex items-center gap-3 text-sm p-2 border rounded-md">
+                <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm p-2 border rounded-md sm:gap-3">
                   <Badge variant={statusBadgeVariant[e.status] || 'default'}>{e.status}</Badge>
                   <span className="font-medium">{e.subject.code}</span>
                   <span className="text-muted-foreground">{e.batch.name}</span>
@@ -265,7 +270,7 @@ export default function TimetablePage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>{editId ? 'Edit Timetable Entry' : 'Create Timetable Entry'}</DialogTitle></DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Batch *</Label>
                 <Select value={form.batchId} onValueChange={(v) => setForm({ ...form, batchId: v })}>
@@ -294,7 +299,7 @@ export default function TimetablePage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label>Day *</Label>
                 <Select value={form.dayOfWeek} onValueChange={(v) => setForm({ ...form, dayOfWeek: v })}>
@@ -317,7 +322,7 @@ export default function TimetablePage() {
               <Label>Room</Label>
               <Input value={form.room} onChange={(e) => setForm({ ...form, room: e.target.value })} placeholder="e.g. Room 101" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Effective From</Label>
                 <Input type="date" value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} />
@@ -352,7 +357,7 @@ export default function TimetablePage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>New Start *</Label>
                   <Input type="time" value={rescheduleForm.startTime} onChange={(e) => setRescheduleForm({ ...rescheduleForm, startTime: e.target.value })} />

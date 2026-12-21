@@ -29,11 +29,11 @@ async function fetchApi(path: string, options?: RequestInit) {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-green-100 text-green-800',
-  INACTIVE: 'bg-gray-100 text-gray-800',
-  FAILED: 'bg-red-100 text-red-800',
-  DEGRADED: 'bg-yellow-100 text-yellow-800',
-  DISABLED: 'bg-red-100 text-red-800',
+  ACTIVE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  INACTIVE: 'bg-secondary text-muted-foreground border border-border',
+  FAILED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  DEGRADED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  DISABLED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 type Tab = 'providers' | 'knowledge' | 'analytics';
@@ -175,18 +175,18 @@ export default function AIPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">AI Management</h1>
 
-      <div className="flex gap-2 border-b pb-2">
-        <button className={`px-4 py-2 rounded-t ${tab === 'providers' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('providers'); setPage(1); }}>Providers</button>
-        <button className={`px-4 py-2 rounded-t ${tab === 'knowledge' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('knowledge'); setKPage(1); }}>Knowledge</button>
-        <button className={`px-4 py-2 rounded-t ${tab === 'analytics' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => setTab('analytics')}>Analytics</button>
+      <div className="flex gap-2 overflow-x-auto border-b pb-2">
+        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'providers' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('providers'); setPage(1); }}>Providers</button>
+        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'knowledge' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('knowledge'); setKPage(1); }}>Knowledge</button>
+        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'analytics' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => setTab('analytics')}>Analytics</button>
       </div>
 
       {tab === 'providers' && (
         <>
-          <div className="flex items-center gap-4">
-            <Input placeholder="Search providers..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="max-w-xs" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Input placeholder="Search providers..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-xs" />
             <Select value={statusFilter} onValueChange={v => { setStatusFilter(v); setPage(1); }}>
-              <SelectTrigger className="max-w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:max-w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Status</SelectItem>
                 <SelectItem value="ACTIVE">Active</SelectItem>
@@ -234,10 +234,10 @@ export default function AIPage() {
                           {p.isActive ? (
                             <Button variant="outline" size="sm" onClick={() => handleDeactivate(p.id)} title="Deactivate"><PowerOff className="h-3 w-3 text-yellow-600" /></Button>
                           ) : (
-                            <Button variant="outline" size="sm" onClick={() => handleActivate(p.id)} title="Activate" disabled={!p.isEnabled || p.status === 'DISABLED'}><Power className="h-3 w-3 text-green-600" /></Button>
+                            <Button variant="outline" size="sm" onClick={() => handleActivate(p.id)} title="Activate" disabled={!p.isEnabled || p.status === 'DISABLED'}><Power className="h-3 w-3 text-mint-400" /></Button>
                           )}
                           <Button variant="outline" size="sm" onClick={() => handleTest(p.id)} title="Test"><TestTube className="h-3 w-3" /></Button>
-                          <Button variant="outline" size="sm" onClick={() => handleDelete(p.id)} title="Delete"><Trash2 className="h-3 w-3 text-red-600" /></Button>
+                          <Button variant="outline" size="sm" onClick={() => handleDelete(p.id)} title="Delete"><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -259,17 +259,17 @@ export default function AIPage() {
             <DialogContent className="sm:max-w-lg">
               <DialogHeader><DialogTitle>{editId ? 'Edit Provider' : 'Add Provider'}</DialogTitle><DialogDescription>Configure AI provider settings.</DialogDescription></DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div><Label>Provider Name *</Label><Input value={form.providerName} onChange={e => setForm(f => ({ ...f, providerName: e.target.value }))} disabled={!!editId} placeholder="e.g. openai" /></div>
                   <div><Label>Display Name *</Label><Input value={form.displayName} onChange={e => setForm(f => ({ ...f, displayName: e.target.value }))} placeholder="e.g. OpenAI GPT-4" /></div>
                 </div>
                 <div><Label>{editId ? 'API Key (leave blank to keep)' : 'API Key *'}</Label><Input value={form.apiKey} onChange={e => setForm(f => ({ ...f, apiKey: e.target.value }))} type="password" placeholder="sk-..." /></div>
                 <div><Label>Base URL</Label><Input value={form.baseUrl} onChange={e => setForm(f => ({ ...f, baseUrl: e.target.value }))} placeholder="https://api.openai.com" /></div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div><Label>Chat Endpoint</Label><Input value={form.chatEndpoint} onChange={e => setForm(f => ({ ...f, chatEndpoint: e.target.value }))} placeholder="/v1/chat/completions" /></div>
                   <div><Label>Model Name</Label><Input value={form.modelName} onChange={e => setForm(f => ({ ...f, modelName: e.target.value }))} placeholder="gpt-4" /></div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div><Label>Priority</Label><Input value={form.priority} onChange={e => setForm(f => ({ ...f, priority: Number(e.target.value) }))} type="number" min="1" max="100" /></div>
                   <div><Label>Health Check (sec)</Label><Input value={form.healthCheckInterval} onChange={e => setForm(f => ({ ...f, healthCheckInterval: Number(e.target.value) }))} type="number" min="60" max="3600" /></div>
                 </div>
@@ -302,10 +302,10 @@ export default function AIPage() {
 
       {tab === 'knowledge' && (
         <>
-          <div className="flex items-center gap-4">
-            <Input placeholder="Search knowledge..." value={kSearch} onChange={e => { setKSearch(e.target.value); setKPage(1); }} className="max-w-xs" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Input placeholder="Search knowledge..." value={kSearch} onChange={e => { setKSearch(e.target.value); setKPage(1); }} className="w-full sm:max-w-xs" />
             <Select value={kTypeFilter} onValueChange={v => { setKTypeFilter(v); setKPage(1); }}>
-              <SelectTrigger className="max-w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:max-w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Types</SelectItem>
                 <SelectItem value="DOCUMENT">Document</SelectItem>
@@ -315,7 +315,7 @@ export default function AIPage() {
               </SelectContent>
             </Select>
             <Select value={kStatusFilter} onValueChange={v => { setKStatusFilter(v); setKPage(1); }}>
-              <SelectTrigger className="max-w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:max-w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">All Status</SelectItem>
                 <SelectItem value="PENDING">Pending</SelectItem>
@@ -349,12 +349,12 @@ export default function AIPage() {
                     <TableRow key={k.id}>
                       <TableCell className="font-medium">{k.title}</TableCell>
                       <TableCell><Badge variant="outline">{k.type}</Badge></TableCell>
-                      <TableCell><Badge className={k.status === 'READY' ? 'bg-green-100 text-green-800' : k.status === 'FAILED' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}>{k.status}</Badge></TableCell>
+                      <TableCell><Badge className={k.status === 'READY' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : k.status === 'FAILED' ? 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30' : 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30'}>{k.status}</Badge></TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{k.fileName || k.sourceUrl || '-'}</TableCell>
                       <TableCell>{k._count?.chunks || 0}</TableCell>
                       <TableCell className="text-xs">{formatDate(k.createdAt)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => handleDeleteKnowledge(k.id)}><Trash2 className="h-3 w-3 text-red-600" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => handleDeleteKnowledge(k.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -390,7 +390,7 @@ export default function AIPage() {
           <Card className="md:col-span-3"><CardHeader><CardTitle>Top Questions</CardTitle></CardHeader><CardContent>
             {analytics?.topQuestions?.length ? (
               <div className="space-y-2">{analytics.topQuestions.map((q, i) => (
-                <div key={i} className="flex justify-between items-center text-sm"><span className="truncate max-w-md">{q.question}</span><Badge variant="outline">{q.count} times</Badge></div>
+                <div key={i} className="flex items-center justify-between gap-3 text-sm"><span className="min-w-0 truncate">{q.question}</span><Badge variant="outline" className="shrink-0">{q.count} times</Badge></div>
               ))}</div>
             ) : <p className="text-muted-foreground">No questions yet</p>}
           </CardContent></Card>
@@ -398,7 +398,7 @@ export default function AIPage() {
           <Card className="md:col-span-3"><CardHeader><CardTitle>Knowledge by Type</CardTitle></CardHeader><CardContent>
             {analytics?.knowledgeByType?.length ? (
               <div className="space-y-2">{analytics.knowledgeByType.map(k => (
-                <div key={k.type} className="flex justify-between items-center"><span>{k.type}</span><Badge variant="outline">{k.count}</Badge></div>
+                <div key={k.type} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate">{k.type}</span><Badge variant="outline" className="shrink-0">{k.count}</Badge></div>
               ))}</div>
             ) : <p className="text-muted-foreground">No knowledge sources</p>}
           </CardContent></Card>

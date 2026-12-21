@@ -7,18 +7,15 @@ import { closeAllQueues } from './queues';
 import './workers/registry';
 
 async function start(): Promise<void> {
-  try {
-    await connectDatabase();
+  app.listen(env.port, '0.0.0.0', () => {
+    logger.info(`KES LMS API server started on port ${env.port}`);
+    logger.info(`Environment: ${env.nodeEnv}`);
+    logger.info(`API Prefix: ${env.apiPrefix}`);
+  });
 
-    app.listen(env.port, () => {
-      logger.info(`KES LMS API server started on port ${env.port}`);
-      logger.info(`Environment: ${env.nodeEnv}`);
-      logger.info(`API Prefix: ${env.apiPrefix}`);
-    });
-  } catch (error) {
-    logger.error('Failed to start server', { error });
-    process.exit(1);
-  }
+  connectDatabase(5).catch((error) => {
+    logger.warn('Initial database warm-up failed; Prisma will reconnect on demand', { error });
+  });
 }
 
 process.on('SIGINT', async () => {

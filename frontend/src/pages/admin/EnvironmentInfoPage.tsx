@@ -1,62 +1,40 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
-import { Button } from '../../components/ui/button';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
-
-const API = '/api/v1/system';
+import { Link } from 'react-router-dom';
+import { Card, CardContent } from '../../components/ui/card';
+import { Lock, ArrowRight } from 'lucide-react';
 
 export default function EnvironmentInfoPage() {
-  const [env, setEnv] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-  const [showSecrets, setShowSecrets] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch(`${API}/environment?secrets=${showSecrets}`, { credentials: 'include' });
-        if (res.ok) { const json = await res.json(); setEnv(json.data || {}); }
-      } catch { /* noop */ } finally { setLoading(false); }
-    })();
-  }, [showSecrets]);
-
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Environment Information</h1>
-        <Button variant="outline" size="sm" onClick={() => setShowSecrets(!showSecrets)}>
-          {showSecrets ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />}
-          {showSecrets ? 'Hide Secrets' : 'Show Secrets'}
-        </Button>
+      <div>
+        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+          Portal Configuration
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Environment secrets and internal settings are never exposed in the web interface.
+        </p>
       </div>
 
-      {showSecrets && (
-        <Card className="border-yellow-200 bg-yellow-50">
-          <CardContent className="p-3 text-sm text-yellow-800">
-            Warning: Showing sensitive environment variables. Do not share this screen.
-          </CardContent>
-        </Card>
-      )}
-
       <Card>
-        <CardHeader><CardTitle className="text-base">Environment Variables</CardTitle></CardHeader>
-        <CardContent className="p-0">
-          <div className="divide-y">
-            {Object.entries(env).length === 0 ? (
-              <p className="text-center py-8 text-muted-foreground">No environment variables loaded</p>
-            ) : (
-              Object.entries(env).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => (
-                <div key={key} className="flex items-center gap-4 p-3 px-4">
-                  <code className="text-xs font-mono min-w-[200px]">{key}</code>
-                  <code className="text-xs font-mono text-muted-foreground break-all flex-1">
-                    {value === '***' ? <Badge variant="outline" className="text-xs">***</Badge> : value || <span className="italic text-gray-400">empty</span>}
-                  </code>
-                </div>
-              ))
-            )}
+        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Lock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                Managed securely outside the portal
+              </p>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                For security, environment variables and service credentials are hidden from all portal accounts. Contact campus IT if a configuration change is required.
+              </p>
+            </div>
           </div>
+
+          <Link
+            to="/admin/monitoring"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 whitespace-nowrap"
+          >
+            <span>View Status</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </CardContent>
       </Card>
     </div>

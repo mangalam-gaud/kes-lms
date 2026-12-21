@@ -7,13 +7,18 @@
   "author": "K.E.S. Shroff College (https://kesshroffcollege.edu)",
   "workspaces": ["backend", "frontend"],
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "build": "npm run build -w backend && npm run build -w frontend",
-    "lint": "npm run lint -w backend && npm run lint -w frontend",
-    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
-    "test": "npm run test -w backend"
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev --workspace=kes-lms-backend\" \"npm run dev --workspace=kes-lms-frontend\"",
+    "build": "npm run build -w kes-lms-backend && npm run build -w kes-lms-frontend",
+    "lint": "npm run lint -w kes-lms-backend && npm run lint -w kes-lms-frontend",
+    "typecheck": "npm run typecheck -w kes-lms-backend && npm run typecheck -w kes-lms-frontend",
+    "test": "npm run test -w kes-lms-backend"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
   }
 }

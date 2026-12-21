@@ -125,17 +125,17 @@ export default function KnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Knowledge Base</h1>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Knowledge Base</h1>
+        <div className="flex flex-wrap gap-2">
           <input type="file" ref={fileRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv" />
-          <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}Upload Document</Button>
-          <Button onClick={() => setShowUrlForm(true)}><Globe className="h-4 w-4 mr-2" />Ingest Website</Button>
+          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}Upload Document</Button>
+          <Button size="sm" onClick={() => setShowUrlForm(true)}><Globe className="h-4 w-4 mr-2" />Ingest Website</Button>
         </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <Input placeholder="Search knowledge..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="max-w-xs" />
+        <Input placeholder="Search knowledge..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-xs" />
       </div>
 
       <Card>
@@ -166,7 +166,7 @@ export default function KnowledgePage() {
                   <TableCell>{item._count?.chunks || 0}</TableCell>
                   <TableCell className="text-xs">{formatDate(item.createdAt)}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(item.id)}><Trash2 className="h-3 w-3 text-red-600" /></Button>
+                    <Button variant="outline" size="sm" onClick={() => handleDelete(item.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -176,7 +176,7 @@ export default function KnowledgePage() {
       </Card>
 
       {meta.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
+        <div className="flex flex-wrap justify-center items-center gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
           <span className="py-2 text-sm">Page {page} of {meta.totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>

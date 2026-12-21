@@ -14,7 +14,7 @@ export default function App() {
       <ThemeProvider>
         <OfflineIndicator />
         <UpdateBanner />
-        <RouterProvider router={router} />
+        <RouterProvider router={router} future={{ v7_startTransition: true }} />
         <PWAInstallPrompt />
         <Toaster
           position="top-right"

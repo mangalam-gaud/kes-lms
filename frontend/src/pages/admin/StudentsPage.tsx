@@ -162,7 +162,7 @@ function StudentFormFields({
 
   return (
     <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="studentId">Student ID *</Label>
           <Input id="studentId" value={form.studentId || ''} onChange={(e) => update('studentId', e.target.value)} disabled={isEdit} required />
@@ -179,7 +179,7 @@ function StudentFormFields({
           </Select>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="firstName">First Name *</Label>
           <Input id="firstName" value={form.firstName || ''} onChange={(e) => update('firstName', e.target.value)} required />
@@ -189,7 +189,7 @@ function StudentFormFields({
           <Input id="lastName" value={form.lastName || ''} onChange={(e) => update('lastName', e.target.value)} required />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="email">Email *</Label>
           <Input id="email" type="email" value={form.email || ''} onChange={(e) => update('email', e.target.value)} required />
@@ -199,13 +199,13 @@ function StudentFormFields({
           <Input id="phone" value={form.phone || ''} onChange={(e) => update('phone', e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="gender">Gender</Label>
-          <Select value={form.gender || ''} onValueChange={(v) => update('gender', v)}>
+          <Select value={form.gender || ''} onValueChange={(v) => update('gender', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               <SelectItem value="MALE">Male</SelectItem>
               <SelectItem value="FEMALE">Female</SelectItem>
               <SelectItem value="OTHER">Other</SelectItem>
@@ -217,13 +217,13 @@ function StudentFormFields({
           <Input id="dateOfBirth" type="date" value={form.dateOfBirth || ''} onChange={(e) => update('dateOfBirth', e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="departmentId">Department</Label>
-          <Select value={form.departmentId || ''} onValueChange={(v) => update('departmentId', v)}>
+          <Select value={form.departmentId || ''} onValueChange={(v) => update('departmentId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {departments.map((d) => (
                 <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
               ))}
@@ -232,10 +232,10 @@ function StudentFormFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor="courseId">Course</Label>
-          <Select value={form.courseId || ''} onValueChange={(v) => update('courseId', v)}>
+          <Select value={form.courseId || ''} onValueChange={(v) => update('courseId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {courses.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
               ))}
@@ -243,13 +243,13 @@ function StudentFormFields({
           </Select>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="currentSemesterId">Semester</Label>
-          <Select value={form.currentSemesterId || ''} onValueChange={(v) => update('currentSemesterId', v)}>
+          <Select value={form.currentSemesterId || ''} onValueChange={(v) => update('currentSemesterId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select semester" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {semesters.map((s) => (
                 <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
               ))}
@@ -258,10 +258,10 @@ function StudentFormFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor="batchId">Batch</Label>
-          <Select value={form.batchId || ''} onValueChange={(v) => update('batchId', v)}>
+          <Select value={form.batchId || ''} onValueChange={(v) => update('batchId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select batch" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {batches.map((b) => (
                 <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
               ))}
@@ -613,7 +613,7 @@ export default function StudentsPage() {
 
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Students</CardTitle>
             <Button variant="ghost" size="sm" onClick={() => setFilterOpen(!filterOpen)}>
               <Filter className="mr-2 h-4 w-4" /> Filters
@@ -623,7 +623,7 @@ export default function StudentsPage() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-4">
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -634,51 +634,51 @@ export default function StudentsPage() {
                   onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
                 />
               </div>
-              <Button variant="secondary" onClick={handleSearch}>Search</Button>
+              <Button className="w-full sm:w-auto" variant="secondary" onClick={handleSearch}>Search</Button>
             </div>
 
             {filterOpen && (
               <div className="flex flex-wrap items-end gap-3 rounded-lg border p-4">
-                <div className="space-y-1">
+                <div className="w-full space-y-1 sm:w-auto">
                   <Label className="text-xs">Department</Label>
-                  <Select value={filters.departmentId} onValueChange={(v) => setFilters({ ...filters, departmentId: v })}>
-                    <SelectTrigger className="w-44"><SelectValue placeholder="All Departments" /></SelectTrigger>
+                  <Select value={filters.departmentId} onValueChange={(v) => setFilters({ ...filters, departmentId: v === '__NONE__' ? '' : v })}>
+                    <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="All Departments" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Departments</SelectItem>
+                      <SelectItem value="__NONE__">All Departments</SelectItem>
                       {departments.map((d) => (
                         <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1">
+                <div className="w-full space-y-1 sm:w-auto">
                   <Label className="text-xs">Course</Label>
-                  <Select value={filters.courseId} onValueChange={(v) => setFilters({ ...filters, courseId: v })}>
-                    <SelectTrigger className="w-44"><SelectValue placeholder="All Courses" /></SelectTrigger>
+                  <Select value={filters.courseId} onValueChange={(v) => setFilters({ ...filters, courseId: v === '__NONE__' ? '' : v })}>
+                    <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="All Courses" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Courses</SelectItem>
+                      <SelectItem value="__NONE__">All Courses</SelectItem>
                       {courses.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1">
+                <div className="w-full space-y-1 sm:w-auto">
                   <Label className="text-xs">Batch</Label>
-                  <Select value={filters.batchId} onValueChange={(v) => setFilters({ ...filters, batchId: v })}>
-                    <SelectTrigger className="w-44"><SelectValue placeholder="All Batches" /></SelectTrigger>
+                  <Select value={filters.batchId} onValueChange={(v) => setFilters({ ...filters, batchId: v === '__NONE__' ? '' : v })}>
+                    <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="All Batches" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Batches</SelectItem>
+                      <SelectItem value="__NONE__">All Batches</SelectItem>
                       {batches.map((b) => (
                         <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1">
+                <div className="w-full space-y-1 sm:w-auto">
                   <Label className="text-xs">Status</Label>
                   <Select value={filters.status} onValueChange={(v) => setFilters({ ...filters, status: v })}>
-                    <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full sm:w-36"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {STATUS_OPTIONS.map((s) => (
                         <SelectItem key={s} value={s}>{s === 'ALL' ? 'All Status' : s}</SelectItem>
@@ -786,8 +786,8 @@ export default function StudentsPage() {
             )}
 
             {!loading && !error && meta.totalPages > 1 && (
-              <div className="flex items-center justify-between pt-4">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   <span>Show</span>
                   <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
                     <SelectTrigger className="h-8 w-16"><SelectValue /></SelectTrigger>
@@ -798,11 +798,11 @@ export default function StudentsPage() {
                     </SelectContent>
                   </Select>
                   <span>entries</span>
-                  <span className="ml-2">
+                  <span className="sm:ml-2">
                     Showing {meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1} to {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
                   </span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -889,7 +889,7 @@ export default function StudentsPage() {
           </DialogHeader>
           {profileStudent && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">Student ID</Label>
                   <p className="font-medium">{profileStudent.studentId}</p>
@@ -901,7 +901,7 @@ export default function StudentsPage() {
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">First Name</Label>
                   <p className="font-medium">{profileStudent.firstName}</p>
@@ -913,9 +913,9 @@ export default function StudentsPage() {
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Email</Label>
-                <p className="font-medium">{profileStudent.email}</p>
+                <p className="font-medium break-all">{profileStudent.email}</p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">Phone</Label>
                   <p className="font-medium">{profileStudent.phone || '-'}</p>
@@ -925,7 +925,7 @@ export default function StudentsPage() {
                   <p className="font-medium">{profileStudent.gender || '-'}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">Date of Birth</Label>
                   <p className="font-medium">{formatDate(profileStudent.dateOfBirth)}</p>
@@ -935,7 +935,7 @@ export default function StudentsPage() {
                   <p className="font-medium">{profileStudent.enrollmentYear || '-'}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">Department</Label>
                   <p className="font-medium">{profileStudent.department?.name || '-'}</p>
@@ -945,7 +945,7 @@ export default function StudentsPage() {
                   <p className="font-medium">{profileStudent.course?.name || '-'}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label className="text-xs text-muted-foreground">Current Semester</Label>
                   <p className="font-medium">{profileStudent.currentSemester?.name || '-'}</p>
@@ -1019,14 +1019,14 @@ export default function StudentsPage() {
           {importPreview && !importResult && (
             <div className="space-y-4">
               <p className="text-sm">
-                <span className="text-green-600 font-medium">{importPreview.validCount} valid</span>
+                <span className="text-mint-400 font-medium">{importPreview.validCount} valid</span>
                 {' / '}
-                <span className="text-red-600 font-medium">{importPreview.invalidCount} invalid</span>
+                <span className="text-[#fd8bad] font-medium">{importPreview.invalidCount} invalid</span>
                 {' rows found'}
               </p>
               {importPreview.invalid.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium text-red-600">Invalid Rows</h4>
+                  <h4 className="mb-2 text-sm font-medium text-[#fd8bad]">Invalid Rows</h4>
                   <div className="max-h-40 overflow-y-auto rounded border">
                     <Table>
                       <TableHeader>
@@ -1055,7 +1055,7 @@ export default function StudentsPage() {
               )}
               {importPreview.valid.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium text-green-600">Valid Rows ({importPreview.validCount})</h4>
+                  <h4 className="mb-2 text-sm font-medium text-mint-400">Valid Rows ({importPreview.validCount})</h4>
                   <div className="max-h-40 overflow-y-auto rounded border">
                     <Table>
                       <TableHeader>
@@ -1092,7 +1092,7 @@ export default function StudentsPage() {
           {importResult && (
             <div className="space-y-4">
               <div className="rounded-lg border p-6 text-center">
-                <p className="text-lg font-medium text-green-600">Import Complete</p>
+                <p className="text-lg font-medium text-mint-400">Import Complete</p>
                 <p className="text-sm text-muted-foreground mt-2">
                   {importResult.imported} imported, {importResult.failed} failed
                 </p>

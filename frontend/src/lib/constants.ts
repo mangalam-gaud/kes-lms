@@ -36,10 +36,10 @@ export const TARGET_AUDIENCES = [
 ] as const;
 
 export const NOTIFICATION_TYPES = [
-  { value: 'INFORMATION', label: 'Information', color: 'bg-blue-100 text-blue-800' },
-  { value: 'SUCCESS', label: 'Success', color: 'bg-green-100 text-green-800' },
-  { value: 'WARNING', label: 'Warning', color: 'bg-yellow-100 text-yellow-800' },
-  { value: 'ERROR', label: 'Error', color: 'bg-red-100 text-red-800' },
+  { value: 'INFORMATION', label: 'Information', color: 'bg-[#1d4ed8]/10 text-[#1d4ed8] dark:bg-[#60a5fa]/15 dark:text-[#93c5fd] border border-[#1d4ed8]/25 dark:border-[#60a5fa]/30' },
+  { value: 'SUCCESS', label: 'Success', color: 'bg-[#15803d]/10 text-[#15803d] dark:bg-[#4ade80]/15 dark:text-[#4ade80] border border-[#15803d]/25 dark:border-[#4ade80]/30' },
+  { value: 'WARNING', label: 'Warning', color: 'bg-[#b45309]/10 text-[#b45309] dark:bg-[#fbbf24]/15 dark:text-[#fbbf24] border border-[#b45309]/25 dark:border-[#fbbf24]/30' },
+  { value: 'ERROR', label: 'Error', color: 'bg-[#b0183a]/10 text-[#9f1239] dark:bg-[#fb7185]/15 dark:text-[#fda4af] border border-[#b0183a]/25 dark:border-[#fb7185]/30' },
 ] as const;
 
 export const NAV_ITEMS = {
@@ -60,11 +60,10 @@ export const NAV_ITEMS = {
     { label: 'Mailer', path: '/admin/mailer', icon: 'Mail' },
     { label: 'Reports', path: '/admin/reports', icon: 'BarChart3' },
     { label: 'AI', path: '/admin/ai', icon: 'Brain' },
-    { label: 'Monitoring', path: '/admin/monitoring', icon: 'Activity' },
-    { label: 'Security', path: '/admin/security', icon: 'Shield' },
-    { label: 'Logs', path: '/admin/logs', icon: 'FileSpreadsheet' },
-    { label: 'Backups', path: '/admin/backups', icon: 'HardDrive' },
-    { label: 'PWA', path: '/admin/pwa', icon: 'Smartphone' },
+    { label: 'Status', path: '/admin/monitoring', icon: 'Activity' },
+    { label: 'Access', path: '/admin/security', icon: 'Shield' },
+    { label: 'Snapshots', path: '/admin/backups', icon: 'HardDrive' },
+    { label: 'App Setup', path: '/admin/pwa', icon: 'Smartphone' },
   ],
   TEACHER: [
     { label: 'Dashboard', path: '/teacher/dashboard', icon: 'LayoutDashboard' },

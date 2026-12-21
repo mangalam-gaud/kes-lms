@@ -12,29 +12,29 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  GENERAL: 'bg-gray-100 text-gray-800',
-  ACADEMIC: 'bg-blue-100 text-blue-800',
-  EXAMINATION: 'bg-purple-100 text-purple-800',
-  ASSIGNMENT: 'bg-indigo-100 text-indigo-800',
-  ATTENDANCE: 'bg-teal-100 text-teal-800',
-  EVENT: 'bg-pink-100 text-pink-800',
-  PLACEMENT: 'bg-green-100 text-green-800',
-  SYSTEM: 'bg-slate-100 text-slate-800',
-  EMERGENCY: 'bg-red-100 text-red-800',
+  GENERAL: 'bg-secondary text-muted-foreground border border-border',
+  ACADEMIC: 'bg-primary/15 text-brand-300 border border-primary/30',
+  EXAMINATION: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  ASSIGNMENT: 'bg-primary/15 text-brand-300 border border-primary/30',
+  ATTENDANCE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  EVENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  PLACEMENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SYSTEM: 'bg-secondary text-muted-foreground border border-border',
+  EMERGENCY: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
   LOW: 'bg-gray-100 text-gray-600',
-  NORMAL: 'bg-blue-100 text-blue-800',
-  HIGH: 'bg-orange-100 text-orange-800',
-  URGENT: 'bg-red-100 text-red-800',
+  NORMAL: 'bg-primary/15 text-brand-300 border border-primary/30',
+  HIGH: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  URGENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const NOTIF_TYPE_COLORS: Record<string, string> = {
-  INFORMATION: 'bg-blue-100 text-blue-800',
-  SUCCESS: 'bg-green-100 text-green-800',
-  WARNING: 'bg-yellow-100 text-yellow-800',
-  ERROR: 'bg-red-100 text-red-800',
+  INFORMATION: 'bg-primary/15 text-brand-300 border border-primary/30',
+  SUCCESS: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  WARNING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  ERROR: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 type Notice = {
@@ -159,31 +159,31 @@ export default function NoticesPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          {activeTab === 'notices' && <><Megaphone className="h-6 w-6" /> Notice Board</>}
-          {activeTab === 'notifications' && <><Bell className="h-6 w-6" /> Notifications{unreadCount > 0 && <Badge className="ml-2 bg-blue-600">{unreadCount}</Badge>}</>}
-          {activeTab === 'preferences' && <><Settings className="h-6 w-6" /> Notification Preferences</>}
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold sm:text-2xl">
+          {activeTab === 'notices' && <><Megaphone className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notice Board</>}
+          {activeTab === 'notifications' && <><Bell className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notifications{unreadCount > 0 && <Badge className="bg-blue-600">{unreadCount}</Badge>}</>}
+          {activeTab === 'preferences' && <><Settings className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notification Preferences</>}
         </h1>
       </div>
 
-      <div className="flex gap-2 border-b pb-2">
-        <Button variant={activeTab === 'notices' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notices')}><Megaphone className="h-4 w-4 mr-1" /> Notices</Button>
-        <Button variant={activeTab === 'notifications' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notifications')}><Bell className="h-4 w-4 mr-1" /> Notifications{unreadCount > 0 && <Badge className="ml-1 bg-blue-600 text-xs">{unreadCount}</Badge>}</Button>
-        <Button variant={activeTab === 'preferences' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('preferences')}><Settings className="h-4 w-4 mr-1" /> Preferences</Button>
+      <div className="flex gap-2 overflow-x-auto border-b pb-2">
+        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'notices' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notices')}><Megaphone className="h-4 w-4 mr-1" /> Notices</Button>
+        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'notifications' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notifications')}><Bell className="h-4 w-4 mr-1" /> Notifications{unreadCount > 0 && <Badge className="ml-1 bg-blue-600 text-xs">{unreadCount}</Badge>}</Button>
+        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'preferences' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('preferences')}><Settings className="h-4 w-4 mr-1" /> Preferences</Button>
       </div>
 
       {activeTab === 'notices' && (
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex flex-wrap gap-3 items-center">
-              <div className="relative flex-1 min-w-[200px]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input className="pl-9" placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
               <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); }}>
-                <SelectTrigger className="w-48"><SelectValue placeholder="Category" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Categories</SelectItem>
                   {Object.entries(CATEGORY_COLORS).map(([k]) => <SelectItem key={k} value={k}>{k.charAt(0) + k.slice(1).toLowerCase()}</SelectItem>)}
@@ -229,7 +229,7 @@ export default function NoticesPage() {
       {activeTab === 'notifications' && (
         <Card>
           <CardHeader className="pb-3">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-gray-500">{unreadCount} unread</p>
               <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={unreadCount === 0}>
                 <CheckCheck className="h-4 w-4 mr-1" /> Mark All Read
@@ -282,12 +282,12 @@ export default function NoticesPage() {
               { key: 'attendanceAlerts', label: 'Attendance Alerts', desc: 'Get notified about attendance updates and low attendance' },
               { key: 'generalAnnouncements', label: 'General Announcements', desc: 'Receive general announcements and notices' },
             ].map(({ key, label, desc }) => (
-              <div key={key} className="flex items-center justify-between py-2">
-                <div>
+              <div key={key} className="flex items-center justify-between gap-4 py-2">
+                <div className="min-w-0">
                   <p className="font-medium">{label}</p>
                   <p className="text-sm text-gray-500">{desc}</p>
                 </div>
-                <Switch checked={(prefs as any)[key]} onCheckedChange={(v) => handlePrefToggle(key, v)} />
+                <Switch className="shrink-0" checked={(prefs as any)[key]} onCheckedChange={(v) => handlePrefToggle(key, v)} />
               </div>
             ))}
           </CardContent>

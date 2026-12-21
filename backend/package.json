@@ -15,10 +15,11 @@
   "keywords": ["lms", "learning-management-system", "education", "college", "express", "typescript"],
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "PORT=5000 tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
+    "postinstall": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
@@ -28,8 +29,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.10.0",
-    "argon2": "^0.31.2",
-    "bullmq": "^5.7.0",
+    "@node-rs/argon2": "^1.8.3",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
@@ -37,7 +37,6 @@
     "express": "^4.18.2",
     "express-rate-limit": "^7.1.5",
     "helmet": "^7.1.0",
-    "ioredis": "^5.3.2",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.8",
@@ -51,7 +50,6 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
-    "@types/argon2": "^0.15.0",
     "@types/compression": "^1.7.5",
     "@types/cookie-parser": "^1.4.6",
     "@types/cors": "^2.8.17",

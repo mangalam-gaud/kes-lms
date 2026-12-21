@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, AlertCircle, Loader2 } from 'lucide-react';
 import { forgotPasswordFormSchema, ForgotPasswordFormData } from '../../../validators/auth';
 import { authService } from '../../../services/auth';
-import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../components/ui/card';
 
 export default function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -33,59 +32,88 @@ export default function ForgotPasswordPage() {
 
   if (submitted) {
     return (
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle>Check Your Email</CardTitle>
-          <CardDescription>
-            If an account with that email exists, we have sent a password reset link.
-          </CardDescription>
-        </CardHeader>
-        <CardFooter>
-          <Button variant="outline" className="w-full" asChild>
-            <Link to="/login">Back to Login</Link>
-          </Button>
-        </CardFooter>
-      </Card>
+      <div className="space-y-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]">
+          <Check className="h-5 w-5" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-[#0E1F3D]">
+            Check your email
+          </h1>
+          <p className="text-sm leading-relaxed text-[#5E6573]">
+            If an account matching that email exists, we have sent a password reset link.
+          </p>
+        </div>
+        <Link
+          to="/login"
+          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B]"
+        >
+          Back to sign in
+        </Link>
+      </div>
     );
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle>Forgot Password</CardTitle>
-        <CardDescription>
-          Enter your email address and we will send you a reset link.
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="space-y-4">
-          {error && (
-            <div className="p-3 text-sm bg-destructive/10 text-destructive rounded-md">
-              {error}
-            </div>
-          )}
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              {...register('email')}
-            />
-            {errors.email && (
-              <p className="text-sm text-destructive">{errors.email.message}</p>
-            )}
+    <div className="space-y-7">
+      <div className="space-y-2">
+        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+          Account recovery
+        </p>
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-[-0.02em] text-[#0E1F3D]">
+          Forgot password
+        </h1>
+        <p className="text-sm text-[#5E6573]">
+          Enter your institute email address and we will send you a reset link.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#9F1239]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
           </div>
-        </CardContent>
-        <CardFooter className="flex-col gap-2">
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? 'Sending...' : 'Send Reset Link'}
-          </Button>
-          <Button variant="link" size="sm" asChild>
-            <Link to="/login">Back to Login</Link>
-          </Button>
-        </CardFooter>
+        )}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-sm font-medium text-[#111827]">
+            Email address
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="name@kesshroffcollege.edu"
+            className="h-11 rounded-md border-[#D4D8DF] bg-white text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
+            {...register('email')}
+          />
+          {errors.email && (
+            <p className="text-xs font-medium text-[#B0183A]">{errors.email.message}</p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+        >
+          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>{isSubmitting ? 'Sending...' : 'Send reset link'}</span>
+        </button>
       </form>
-    </Card>
+
+      <div className="border-t border-[#E2E5EA] pt-5 text-center text-sm text-[#5E6573]">
+        Remembered your password?{' '}
+        <Link
+          to="/login"
+          className="font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
+        >
+          Back to sign in
+        </Link>
+      </div>
+    </div>
   );
 }

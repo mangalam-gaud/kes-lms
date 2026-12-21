@@ -1,20 +1,32 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
+import { Card, CardContent } from '../../components/ui/card';
 import { Loader2, Folder, HardDrive } from 'lucide-react';
 
 const API = '/api/v1/system';
 
+interface StorageDir {
+  name: string;
+  exists: boolean;
+  size: number;
+}
+
 export default function StorageManagementPage() {
-  const [storage, setStorage] = useState<any[]>([]);
+  const [storage, setStorage] = useState<StorageDir[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
         const res = await fetch(`${API}/storage`, { credentials: 'include' });
-        if (res.ok) { const json = await res.json(); setStorage(json.data || []); }
-      } catch { /* noop */ } finally { setLoading(false); }
+        if (res.ok) {
+          const json = await res.json();
+          setStorage(json.data || []);
+        }
+      } catch {
+        // ignore network errors
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
@@ -25,29 +37,65 @@ export default function StorageManagementPage() {
     return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
   }
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Storage Management</h1>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {storage.map((dir: any) => (
-          <Card key={dir.name}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium capitalize">{dir.name}</CardTitle>
-              {dir.exists ? <Folder className="h-4 w-4 text-blue-500" /> : <HardDrive className="h-4 w-4 text-gray-400" />}
-            </CardHeader>
-            <CardContent>
-              <Badge className={dir.exists ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
-                {dir.exists ? 'Available' : 'Not Found'}
-              </Badge>
-              <p className="text-xs text-muted-foreground mt-2 font-mono truncate">{dir.path}</p>
-              {dir.exists && <p className="text-xs text-muted-foreground mt-1">Size: {formatSize(dir.size)}</p>}
-            </CardContent>
-          </Card>
-        ))}
+      <div>
+        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+          File Storage Overview
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          High-level availability and usage across campus media folders.
+        </p>
       </div>
+
+      {storage.length === 0 ? (
+        <Card>
+          <CardContent className="p-8 text-center text-sm text-muted-foreground">
+            Storage summary is currently managed externally.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {storage.map((dir) => (
+            <Card key={dir.name}>
+              <CardContent className="flex items-start justify-between gap-4 p-5">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium capitalize text-foreground">
+                    {dir.name.replace(/[-_]/g, ' ')}
+                  </p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {dir.exists ? `${formatSize(dir.size)} used` : 'Unavailable'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {dir.exists ? (
+                    <Folder className="h-4 w-4 text-[#00b090]" />
+                  ) : (
+                    <HardDrive className="h-4 w-4 text-muted-foreground" />
+                  )}
+                  <span
+                    className={
+                      dir.exists
+                        ? 'text-xs font-medium text-[#00d6ae]'
+                        : 'text-xs font-medium text-muted-foreground'
+                    }
+                  >
+                    {dir.exists ? 'Ready' : 'Inactive'}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

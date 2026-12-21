@@ -50,10 +50,10 @@ const REPORT_FORMATS = ['CSV', 'EXCEL', 'PDF'];
 const FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY'];
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  PROCESSING: 'bg-blue-100 text-blue-800',
-  COMPLETED: 'bg-green-100 text-green-800',
-  FAILED: 'bg-red-100 text-red-800',
+  PENDING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  PROCESSING: 'bg-primary/15 text-brand-300 border border-primary/30',
+  COMPLETED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  FAILED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 export default function ReportsPage() {
@@ -203,7 +203,7 @@ export default function ReportsPage() {
                           {r.status === 'COMPLETED' && (
                             <Button variant="outline" size="sm" title="Download"><Download className="h-3 w-3" /></Button>
                           )}
-                          <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete"><Trash2 className="h-3 w-3 text-red-600" /></Button>
+                          <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete"><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -285,9 +285,9 @@ export default function ReportsPage() {
                       <TableCell><Badge>{s.frequency}</Badge></TableCell>
                       <TableCell className="text-xs">{formatDate(s.nextRunAt)}</TableCell>
                       <TableCell className="text-xs">{s.lastRunAt ? formatDate(s.lastRunAt) : '-'}</TableCell>
-                      <TableCell><Badge className={s.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></TableCell>
+                      <TableCell><Badge className={s.isActive ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => handleDeleteSchedule(s.id)}><Trash2 className="h-3 w-3 text-red-600" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => handleDeleteSchedule(s.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}

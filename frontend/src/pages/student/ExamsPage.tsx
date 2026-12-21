@@ -83,7 +83,7 @@ export default function ExamsPage() {
 
   const handleStartExam = async (exam: Exam) => {
     if (exam.attempt?.status === 'IN_PROGRESS') {
-      navigate(`/student/exams/${exam.id}/attempt`);
+      navigate(`/student/exams/attempt/${exam.id}`);
       return;
     }
     setStarting(exam.id);
@@ -92,7 +92,7 @@ export default function ExamsPage() {
       const json = await res.json();
       if (json.success) {
         toast.success('Exam started');
-        navigate(`/student/exams/${exam.id}/attempt`);
+        navigate(`/student/exams/attempt/${exam.id}`);
       } else toast.error(json.message || 'Failed to start exam');
     } catch { toast.error('Failed to start exam'); } finally { setStarting(null); }
   };
@@ -135,32 +135,32 @@ export default function ExamsPage() {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      PUBLISHED: 'bg-blue-100 text-blue-800',
-      LIVE: 'bg-green-100 text-green-800',
-      UPCOMING: 'bg-yellow-100 text-yellow-800',
-      COMPLETED: 'bg-gray-100 text-gray-800',
-      CANCELLED: 'bg-red-100 text-red-800',
+      PUBLISHED: 'bg-primary/15 text-brand-300 border border-primary/30',
+      LIVE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+      UPCOMING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+      COMPLETED: 'bg-secondary text-muted-foreground border border-border',
+      CANCELLED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
     };
-    return <Badge className={colors[status] || 'bg-gray-100 text-gray-800'}>{status}</Badge>;
+    return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{status}</Badge>;
   };
 
   const getAttemptStatusBadge = (status: string, passed?: boolean) => {
     const colors: Record<string, string> = {
-      NOT_STARTED: 'bg-gray-100 text-gray-800',
-      IN_PROGRESS: 'bg-blue-100 text-blue-800',
-      SUBMITTED: 'bg-green-100 text-green-800',
-      AUTO_SUBMITTED: 'bg-yellow-100 text-yellow-800',
-      EVALUATED: passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800',
+      NOT_STARTED: 'bg-secondary text-muted-foreground border border-border',
+      IN_PROGRESS: 'bg-primary/15 text-brand-300 border border-primary/30',
+      SUBMITTED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+      AUTO_SUBMITTED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+      EVALUATED: passed ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
     };
     const label = status === 'EVALUATED' ? (passed ? 'PASS' : 'FAIL') : status;
-    return <Badge className={colors[status] || 'bg-gray-100 text-gray-800'}>{label}</Badge>;
+    return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{label}</Badge>;
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Examinations</h1>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Examinations</h1>
+        <div className="flex flex-wrap gap-2">
           <Button variant={tab === 'available' ? 'default' : 'outline'} size="sm" onClick={() => setTab('available')}>Available Exams</Button>
           <Button variant={tab === 'attempts' ? 'default' : 'outline'} size="sm" onClick={() => setTab('attempts')}>My Attempts</Button>
         </div>
@@ -168,18 +168,18 @@ export default function ExamsPage() {
 
       {tab === 'available' && (
         <>
-          <div className="grid grid-cols-4 gap-4">
-            <Card><CardHeader className="p-3"><CardTitle className="text-xs flex items-center gap-2"><BookOpen className="h-4 w-4" />Available Exams</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.available}</p></CardContent></Card>
-            <Card><CardHeader className="p-3"><CardTitle className="text-xs flex items-center gap-2"><CheckCircle className="h-4 w-4" />Completed</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.completed}</p></CardContent></Card>
-            <Card><CardHeader className="p-3"><CardTitle className="text-xs flex items-center gap-2"><Clock className="h-4 w-4" />Pending</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.pending}</p></CardContent></Card>
-            <Card><CardHeader className="p-3"><CardTitle className="text-xs flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Missed</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.missed}</p></CardContent></Card>
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-4">
+            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><BookOpen className="h-3.5 w-3.5 shrink-0" />Available Exams</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.available}</p></CardContent></Card>
+            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 shrink-0" />Completed</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.completed}</p></CardContent></Card>
+            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><Clock className="h-3.5 w-3.5 shrink-0" />Pending</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.pending}</p></CardContent></Card>
+            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><AlertTriangle className="h-3.5 w-3.5 shrink-0" />Missed</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.missed}</p></CardContent></Card>
           </div>
 
-          <div className="flex gap-4">
-            <div className="flex-1">
+          <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <div className="w-full sm:flex-1">
               <Input placeholder="Search by title..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <Select value={subjectFilter} onValueChange={setSubjectFilter}>
                 <SelectTrigger><SelectValue placeholder="All Subjects" /></SelectTrigger>
                 <SelectContent>
@@ -209,7 +209,7 @@ export default function ExamsPage() {
                   {loading ? (
                     <TableRow><TableCell colSpan={8} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
                   ) : filteredExams.length === 0 ? (
-                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No exams found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">No exams scheduled yet. Upcoming assessments will appear here.</TableCell></TableRow>
                   ) : filteredExams.map(exam => (
                     <TableRow key={exam.id}>
                       <TableCell className="font-medium">{exam.title}</TableCell>
@@ -269,7 +269,7 @@ export default function ExamsPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {attempt.status === 'IN_PROGRESS' && (
-                          <Button variant="default" size="sm" onClick={() => navigate(`/student/exams/${attempt.examId}/attempt`)}>
+                          <Button variant="default" size="sm" onClick={() => navigate(`/student/exams/attempt/${attempt.examId}`)}>
                             <Play className="h-4 w-4 mr-1" />Continue
                           </Button>
                         )}
@@ -289,7 +289,7 @@ export default function ExamsPage() {
           <DialogHeader><DialogTitle>{viewExam?.title}</DialogTitle></DialogHeader>
           {viewExam && (
             <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div><span className="font-medium">Subject:</span> {viewExam.subject?.name}</div>
                 <div><span className="font-medium">Total Marks:</span> {viewExam.totalMarks}</div>
                 <div><span className="font-medium">Duration:</span> {viewExam.durationMinutes} minutes</div>
@@ -309,7 +309,7 @@ export default function ExamsPage() {
           <DialogHeader><DialogTitle>Attempt Details</DialogTitle></DialogHeader>
           {viewAttempt && (
             <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div><span className="font-medium">Exam:</span> {viewAttempt.exam?.title}</div>
                 <div><span className="font-medium">Status:</span> {getAttemptStatusBadge(viewAttempt.status, viewAttempt.passed)}</div>
                 {viewAttempt.score !== undefined && viewAttempt.score !== null && <div><span className="font-medium">Score:</span> {viewAttempt.score}/{viewAttempt.totalMarks || '-'}</div>}

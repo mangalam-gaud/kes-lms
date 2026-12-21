@@ -44,25 +44,25 @@ interface Exam {
 }
 
 const questionTypeColors: Record<string, string> = {
-  MCQ: 'bg-blue-100 text-blue-800',
-  TRUE_FALSE: 'bg-green-100 text-green-800',
-  SHORT_ANSWER: 'bg-purple-100 text-purple-800',
-  LONG_ANSWER: 'bg-orange-100 text-orange-800',
+  MCQ: 'bg-primary/15 text-brand-300 border border-primary/30',
+  TRUE_FALSE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SHORT_ANSWER: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  LONG_ANSWER: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
 };
 
 const difficultyColors: Record<string, string> = {
-  EASY: 'bg-green-100 text-green-800',
-  MEDIUM: 'bg-yellow-100 text-yellow-800',
-  HARD: 'bg-red-100 text-red-800',
+  EASY: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  MEDIUM: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  HARD: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const examStatusColors: Record<string, string> = {
-  DRAFT: 'bg-yellow-100 text-yellow-800',
-  PUBLISHED: 'bg-green-100 text-green-800',
-  SCHEDULED: 'bg-blue-100 text-blue-800',
-  LIVE: 'bg-purple-100 text-purple-800',
-  COMPLETED: 'bg-gray-100 text-gray-800',
-  ARCHIVED: 'bg-red-100 text-red-800',
+  DRAFT: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SCHEDULED: 'bg-primary/15 text-brand-300 border border-primary/30',
+  LIVE: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  COMPLETED: 'bg-secondary text-muted-foreground border border-border',
+  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const QUESTION_TYPES = ['MCQ', 'TRUE_FALSE', 'SHORT_ANSWER', 'LONG_ANSWER'] as const;
@@ -392,9 +392,9 @@ export default function ExamsPage() {
   // --- Render ---
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Examination Management</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {activeTab === 'questions' && (
             <Button size="sm" onClick={openCreateQ}><Plus className="h-4 w-4 mr-1" />Add Question</Button>
           )}
@@ -404,15 +404,15 @@ export default function ExamsPage() {
         </div>
       </div>
 
-      <div className="flex gap-4 border-b pb-1">
+      <div className="flex gap-2 overflow-x-auto border-b pb-1 sm:gap-4">
         <button
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'questions' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          className={`whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors sm:px-4 ${activeTab === 'questions' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
           onClick={() => setActiveTab('questions')}
         >
           <FileQuestion className="h-4 w-4 inline mr-1.5" />Question Bank
         </button>
         <button
-          className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'exams' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          className={`whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors sm:px-4 ${activeTab === 'exams' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
           onClick={() => setActiveTab('exams')}
         >
           <List className="h-4 w-4 inline mr-1.5" />Exams
@@ -423,7 +423,7 @@ export default function ExamsPage() {
       {activeTab === 'questions' && (
         <>
           {qAnalytics && (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {[
                 { label: 'Total Questions', value: qAnalytics.totalQuestions },
                 { label: 'MCQ', value: qAnalytics.mcqCount },
@@ -442,24 +442,24 @@ export default function ExamsPage() {
           <Card>
             <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-4">
-                <div className="flex-1 min-w-[200px]"><Input placeholder="Search questions..." value={qSearch} onChange={(e) => { setQSearch(e.target.value); setQPage(1); }} /></div>
-                <Select value={qSubjectFilter} onValueChange={(v) => { setQSubjectFilter(v); setQPage(1); }}>
-                  <SelectTrigger className="w-[180px]"><SelectValue placeholder="Subject" /></SelectTrigger>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+                <div className="w-full sm:flex-1 sm:min-w-[200px]"><Input placeholder="Search questions..." value={qSearch} onChange={(e) => { setQSearch(e.target.value); setQPage(1); }} /></div>
+                <Select value={qSubjectFilter} onValueChange={(v) => { setQSubjectFilter(v === '__NONE__' ? '' : v); setQPage(1); }}>
+                  <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Subject" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Subjects</SelectItem>
+                    <SelectItem value="__NONE__">All Subjects</SelectItem>
                     {subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={qTypeFilter} onValueChange={(v) => { setQTypeFilter(v); setQPage(1); }}>
-                  <SelectTrigger className="w-[150px]"><SelectValue placeholder="Type" /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Type" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ALL">All Types</SelectItem>
                     {QUESTION_TYPES.map((t) => <SelectItem key={t} value={t}>{t.replace('_', ' ')}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={qDifficultyFilter} onValueChange={(v) => { setQDifficultyFilter(v); setQPage(1); }}>
-                  <SelectTrigger className="w-[150px]"><SelectValue placeholder="Difficulty" /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Difficulty" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ALL">All Difficulties</SelectItem>
                     {DIFFICULTY_LEVELS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
@@ -511,9 +511,9 @@ export default function ExamsPage() {
           </Card>
 
           {qMeta.totalPages > 1 && (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">Showing {(qMeta.page - 1) * qMeta.limit + 1}-{Math.min(qMeta.page * qMeta.limit, qMeta.total)} of {qMeta.total}</p>
-              <div className="flex gap-2 items-center">
+              <div className="flex flex-wrap gap-2 items-center">
                 <Select value={String(qLimit)} onValueChange={(v) => { setQLimit(Number(v)); setQPage(1); }}>
                   <SelectTrigger className="w-[80px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -534,7 +534,7 @@ export default function ExamsPage() {
       {activeTab === 'exams' && (
         <>
           {eAnalytics && (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {[
                 { label: 'Total Exams', value: eAnalytics.totalExams },
                 { label: 'Draft', value: eAnalytics.draftCount },
@@ -553,19 +553,19 @@ export default function ExamsPage() {
           <Card>
             <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-4">
-                <div className="flex-1 min-w-[200px]"><Input placeholder="Search exams..." value={eSearch} onChange={(e) => { setESearch(e.target.value); setEPage(1); }} /></div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+                <div className="w-full sm:flex-1 sm:min-w-[200px]"><Input placeholder="Search exams..." value={eSearch} onChange={(e) => { setESearch(e.target.value); setEPage(1); }} /></div>
                 <Select value={eStatusFilter} onValueChange={(v) => { setEStatusFilter(v); setEPage(1); }}>
-                  <SelectTrigger className="w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ALL">All Statuses</SelectItem>
                     {EXAM_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Select value={eSubjectFilter} onValueChange={(v) => { setESubjectFilter(v); setEPage(1); }}>
-                  <SelectTrigger className="w-[180px]"><SelectValue placeholder="Subject" /></SelectTrigger>
+                <Select value={eSubjectFilter} onValueChange={(v) => { setESubjectFilter(v === '__NONE__' ? '' : v); setEPage(1); }}>
+                  <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Subject" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Subjects</SelectItem>
+                    <SelectItem value="__NONE__">All Subjects</SelectItem>
                     {subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -627,9 +627,9 @@ export default function ExamsPage() {
           </Card>
 
           {eMeta.totalPages > 1 && (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">Showing {(eMeta.page - 1) * eMeta.limit + 1}-{Math.min(eMeta.page * eMeta.limit, eMeta.total)} of {eMeta.total}</p>
-              <div className="flex gap-2 items-center">
+              <div className="flex flex-wrap gap-2 items-center">
                 <Select value={String(eLimit)} onValueChange={(v) => { setELimit(Number(v)); setEPage(1); }}>
                   <SelectTrigger className="w-[80px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -652,7 +652,7 @@ export default function ExamsPage() {
           <DialogHeader><DialogTitle>{editQId ? 'Edit' : 'Create'} Question</DialogTitle><DialogDescription>Fill in the question details</DialogDescription></DialogHeader>
           <div className="grid gap-4">
             <div><Label>Question Text *</Label><Textarea value={qForm.questionText || ''} onChange={(e) => setQForm({ ...qForm, questionText: e.target.value })} /></div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
               <div><Label>Type *</Label>
                 <Select value={qForm.type || 'MCQ'} onValueChange={(v) => setQForm({ ...qForm, type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -710,7 +710,7 @@ export default function ExamsPage() {
           {viewQ && (
             <div className="grid gap-3">
               <div><Label>Question Text</Label><p className="text-sm whitespace-pre-wrap">{viewQ.questionText}</p></div>
-              <div className="grid grid-cols-3 gap-2 text-sm">
+              <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                 <div><Label>Type</Label><p><Badge className={questionTypeColors[viewQ.type] || ''}>{viewQ.type?.replace('_', ' ')}</Badge></p></div>
                 <div><Label>Difficulty</Label><p><Badge className={difficultyColors[viewQ.difficulty] || ''}>{viewQ.difficulty}</Badge></p></div>
                 <div><Label>Marks</Label><p>{viewQ.marks}</p></div>
@@ -734,7 +734,7 @@ export default function ExamsPage() {
           <DialogHeader><DialogTitle>{editEId ? 'Edit' : 'Create'} Exam</DialogTitle><DialogDescription>Fill in the exam details</DialogDescription></DialogHeader>
           <div className="grid gap-4">
             <div><Label>Title *</Label><Input value={eForm.title || ''} onChange={(e) => setEForm({ ...eForm, title: e.target.value })} /></div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
               <div><Label>Subject *</Label>
                 <Select value={eForm.subjectId || ''} onValueChange={(v) => setEForm({ ...eForm, subjectId: v })}>
                   <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
@@ -754,11 +754,11 @@ export default function ExamsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
               <div><Label>Duration (min) *</Label><Input type="number" value={eForm.duration || '60'} onChange={(e) => setEForm({ ...eForm, duration: e.target.value })} /></div>
               <div><Label>Total Marks *</Label><Input type="number" value={eForm.totalMarks || '100'} onChange={(e) => setEForm({ ...eForm, totalMarks: e.target.value })} /></div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
               <div><Label>Start Date *</Label><Input type="date" value={eForm.startDate || ''} onChange={(e) => setEForm({ ...eForm, startDate: e.target.value })} /></div>
               <div><Label>End Date *</Label><Input type="date" value={eForm.endDate || ''} onChange={(e) => setEForm({ ...eForm, endDate: e.target.value })} /></div>
             </div>
@@ -842,10 +842,10 @@ export default function ExamsPage() {
           <DialogHeader><DialogTitle>Add Questions</DialogTitle><DialogDescription>{addQExamTitle}</DialogDescription></DialogHeader>
           <div className="flex flex-wrap gap-2 mb-4">
             <div className="flex-1 min-w-[180px]">
-              <Select value={aqSubjectFilter} onValueChange={(v) => { setAqSubjectFilter(v); fetchAvailableQs(); }}>
+              <Select value={aqSubjectFilter} onValueChange={(v) => { setAqSubjectFilter(v === '__NONE__' ? '' : v); fetchAvailableQs(); }}>
                 <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Subjects</SelectItem>
+                  <SelectItem value="__NONE__">All Subjects</SelectItem>
                   {subjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>

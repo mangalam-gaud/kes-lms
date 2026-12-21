@@ -39,9 +39,9 @@ export default function BatchesPage() {
           {batches.map((b) => (
             <Card key={b.id}>
               <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{b.name}</CardTitle>
-                  <Badge variant={statusBadge[b.status] || 'default'}>{b.status}</Badge>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="min-w-0 text-base sm:text-lg">{b.name}</CardTitle>
+                  <Badge className="shrink-0" variant={statusBadge[b.status] || 'default'}>{b.status}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">{b.code}</p>
               </CardHeader>

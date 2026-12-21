@@ -1,12 +1,10 @@
-import { useState } from 'react';
-import { useGetAllSecurityLogsQuery, useGetDevicesQuery, useRemoveDeviceMutation, useGetSessionsQuery, useRevokeSessionMutation } from '../../features/auth/api/authApi';
+import { useGetDevicesQuery, useRemoveDeviceMutation, useGetSessionsQuery, useRevokeSessionMutation } from '../../features/auth/api/authApi';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function SecurityPage() {
-  const [logPage, setLogPage] = useState(1);
-  const { data: logsData, isLoading: logsLoading } = useGetAllSecurityLogsQuery({ page: logPage, limit: 20 });
   const { data: devices, isLoading: devicesLoading } = useGetDevicesQuery();
   const { data: sessions, isLoading: sessionsLoading } = useGetSessionsQuery();
   const [removeDevice] = useRemoveDeviceMutation();
@@ -24,112 +22,97 @@ export default function SecurityPage() {
   const handleRevokeSession = async (sessionId: string) => {
     try {
       await revokeSession(sessionId).unwrap();
-      toast.success('Session revoked');
+      toast.success('Session signed out');
     } catch {
-      toast.error('Failed to revoke session');
+      toast.error('Failed to sign out session');
     }
   };
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Security</h1>
+      <div>
+        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+          Access & Sessions
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Manage your active sessions and trusted devices. Switch accounts by signing out first.
+        </p>
+      </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Active Sessions</CardTitle>
-          <CardDescription>Manage active user sessions</CardDescription>
+          <CardTitle className="text-base font-medium">Active Sessions</CardTitle>
+          <CardDescription>Review browsers signed in to this account</CardDescription>
         </CardHeader>
         <CardContent>
           {sessionsLoading ? (
             <p className="text-sm text-muted-foreground">Loading sessions...</p>
           ) : sessions && sessions.length > 0 ? (
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {sessions.map((s) => (
-                <div key={s.id} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="text-sm">
-                    <p className="font-medium">{s.userAgent || 'Unknown device'}</p>
-                    <p className="text-xs text-muted-foreground">{s.ipAddress} &middot; {new Date(s.createdAt).toLocaleDateString()}</p>
+                <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="truncate font-medium text-foreground">
+                      {s.userAgent ? s.userAgent.split(' ')[0] : 'Browser session'}
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      Signed in {new Date(s.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
-                  <Button variant="destructive" size="sm" onClick={() => handleRevokeSession(s.id)}>
-                    Revoke
+                  <Button className="shrink-0" variant="outline" size="sm" onClick={() => handleRevokeSession(s.id)}>
+                    Sign out
                   </Button>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No active sessions</p>
+            <p className="text-sm text-muted-foreground">No additional active sessions.</p>
           )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Devices</CardTitle>
-          <CardDescription>Manage remembered devices</CardDescription>
+          <CardTitle className="text-base font-medium">Trusted Devices</CardTitle>
+          <CardDescription>Devices remembered for this account</CardDescription>
         </CardHeader>
         <CardContent>
           {devicesLoading ? (
             <p className="text-sm text-muted-foreground">Loading devices...</p>
           ) : devices && devices.length > 0 ? (
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {devices.map((d) => (
-                <div key={d.id} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="text-sm">
-                    <p className="font-medium">{d.deviceName || 'Unknown device'}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {d.browser || ''} {d.operatingSystem || ''} &middot; Last used {new Date(d.lastUsedAt).toLocaleDateString()}
+                <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="truncate font-medium text-foreground">
+                      {d.deviceName || 'Recognized device'}
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {[d.browser, d.operatingSystem].filter(Boolean).join(' · ') || 'Web browser'} · Last used{' '}
+                      {new Date(d.lastUsedAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <Button variant="destructive" size="sm" onClick={() => handleRemoveDevice(d.id)}>
+                  <Button className="shrink-0" variant="outline" size="sm" onClick={() => handleRemoveDevice(d.id)}>
                     Remove
                   </Button>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No remembered devices</p>
+            <p className="text-sm text-muted-foreground">No remembered devices.</p>
           )}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Security Logs</CardTitle>
-          <CardDescription>Recent security events</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {logsLoading ? (
-            <p className="text-sm text-muted-foreground">Loading logs...</p>
-          ) : logsData && logsData.logs.length > 0 ? (
-            <div className="space-y-1">
-              {logsData.logs.map((log) => (
-                <div key={log.id} className="flex items-start gap-4 p-2 text-sm border-b last:border-0">
-                  <span className="px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary whitespace-nowrap">
-                    {log.eventType}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="truncate">{log.description || log.eventType}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {log.username && <span>{log.username} &middot; </span>}
-                      {log.ipAddress} &middot; {new Date(log.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {logsData.total > 20 && (
-                <div className="flex justify-center gap-2 pt-2">
-                  <Button variant="outline" size="sm" disabled={logPage <= 1} onClick={() => setLogPage((p) => p - 1)}>
-                    Previous
-                  </Button>
-                  <Button variant="outline" size="sm" disabled={logPage * 20 >= logsData.total} onClick={() => setLogPage((p) => p + 1)}>
-                    Next
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No security logs</p>
-          )}
+        <CardContent className="flex items-start gap-3 p-5">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#00b090]" />
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-foreground">Strict role protection active</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Detailed security logs and network records are hidden from the portal interface and managed privately by campus IT.
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

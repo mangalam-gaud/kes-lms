@@ -370,12 +370,12 @@ export default function ExamAttemptPage() {
 
   const getPaletteColor = (state: string): string => {
     switch (state) {
-      case ANSWER_STATES.NOT_VISITED: return 'bg-gray-100 text-gray-700 border border-gray-300';
-      case ANSWER_STATES.NOT_ANSWERED: return 'bg-red-100 text-red-700 border border-red-400';
-      case ANSWER_STATES.ANSWERED: return 'bg-green-500 text-white';
-      case ANSWER_STATES.MARKED_FOR_REVIEW: return 'bg-purple-100 text-purple-700 border border-purple-400';
-      case ANSWER_STATES.ANSWERED_AND_MARKED: return 'bg-purple-500 text-white';
-      default: return 'bg-gray-100 text-gray-700 border border-gray-300';
+      case ANSWER_STATES.NOT_VISITED: return 'bg-secondary text-muted-foreground border border-border';
+      case ANSWER_STATES.NOT_ANSWERED: return 'bg-[#b0183a]/10 text-[#9f1239] dark:text-[#fda4af] border border-[#b0183a]/35';
+      case ANSWER_STATES.ANSWERED: return 'bg-[#15803d] text-white border border-[#15803d]';
+      case ANSWER_STATES.MARKED_FOR_REVIEW: return 'bg-[#1d4ed8]/10 text-[#1d4ed8] dark:text-[#93c5fd] border border-[#1d4ed8]/35';
+      case ANSWER_STATES.ANSWERED_AND_MARKED: return 'bg-[#1d4ed8] text-white border border-[#1d4ed8]';
+      default: return 'bg-secondary text-muted-foreground border border-border';
     }
   };
 
@@ -406,26 +406,26 @@ export default function ExamAttemptPage() {
   const isLowTime = remainingSeconds !== null && remainingSeconds < 300;
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      <header className="flex items-center justify-between px-6 py-3 border-b bg-white shrink-0 z-10">
-        <div className="flex items-center gap-4">
-          <h1 className="text-lg font-semibold">{exam.title}</h1>
+    <div className="min-h-screen lg:h-screen flex flex-col bg-background">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-border bg-card shrink-0 z-10">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-base sm:text-lg font-semibold truncate">{exam.title}</h1>
           {saveStatus === 'saving' && <span className="text-xs text-muted-foreground animate-pulse">Saving...</span>}
-          {saveStatus === 'saved' && <span className="text-xs text-green-600">Saved</span>}
+          {saveStatus === 'saved' && <span className="text-xs text-[#15803d] dark:text-[#4ade80]">Saved</span>}
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           {!isFullscreen && (
-            <span className="text-xs text-red-600 flex items-center gap-1">
+            <span className="text-xs text-[#9f1239] dark:text-[#fda4af] flex items-center gap-1">
               <AlertTriangle className="h-3 w-3" /> Not fullscreen
             </span>
           )}
           {violationCount > 0 && (
-            <span className="text-xs text-orange-600 flex items-center gap-1">
+            <span className="text-xs text-[#b45309] dark:text-[#fbbf24] flex items-center gap-1">
               <AlertTriangle className="h-3 w-3" /> Warnings: {violationCount}/3
             </span>
           )}
-          <div className={`flex items-center gap-2 font-mono text-lg font-bold ${isLowTime ? 'text-red-600 animate-pulse' : ''}`}>
-            <Clock className="h-5 w-5" />
+          <div className={`flex items-center gap-2 font-mono text-base sm:text-lg font-semibold ${isLowTime ? 'text-[#b0183a] dark:text-[#fb7185] animate-pulse' : 'text-foreground'}`}>
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
             {remainingSeconds !== null ? formatTime(remainingSeconds) : '--:--:--'}
           </div>
           <Button variant="default" size="sm" onClick={() => setShowSubmitDialog(true)} disabled={isSubmitting}>
@@ -435,17 +435,17 @@ export default function ExamAttemptPage() {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex flex-1 flex-col lg:flex-row lg:overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {currentQuestion && (
             <div className="max-w-3xl mx-auto space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-muted-foreground">
                     Question {currentQuestion.questionNumber} of {exam.questions?.length}
                   </span>
-                  <Badge className="bg-gray-100 text-gray-800">{currentQuestion.questionType.replace(/_/g, ' ')}</Badge>
-                  <Badge className="bg-blue-100 text-blue-800">{currentQuestion.marks} marks</Badge>
+                  <Badge className="bg-secondary text-muted-foreground border border-border">{currentQuestion.questionType.replace(/_/g, ' ')}</Badge>
+                  <Badge className="bg-primary-soft text-primary-soft-foreground border border-primary/30">{currentQuestion.marks} marks</Badge>
                 </div>
               </div>
 
@@ -515,14 +515,14 @@ export default function ExamAttemptPage() {
                 />
               )}
 
-              <div className="flex items-center justify-between pt-4 border-t">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={handleNavigatePrev} disabled={currentIndex === 0}>
                     <ChevronLeft className="h-4 w-4 mr-1" /> Previous
                   </Button>
                 </div>
-                <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" className="text-purple-600" onClick={handleMarkForReview}>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="ghost" size="sm" className="text-[#1d4ed8] dark:text-[#93c5fd]" onClick={handleMarkForReview}>
                     <Flag className="h-4 w-4 mr-1" /> Mark for Review
                   </Button>
                   <Button variant="ghost" size="sm" onClick={handleClearResponse}>
@@ -537,14 +537,14 @@ export default function ExamAttemptPage() {
           )}
         </div>
 
-        <div className="w-72 border-l bg-white p-4 overflow-y-auto shrink-0">
+        <div className="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-border bg-card p-4 overflow-y-auto shrink-0">
           <h3 className="text-sm font-semibold mb-3">Question Palette</h3>
-          <div className="grid grid-cols-5 gap-2 mb-4">
+          <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2 mb-4">
             {exam.questions?.map((q, idx) => (
               <button
                 key={q.id}
                 className={`w-10 h-10 rounded-md text-xs font-medium transition-colors ${getPaletteColor(answerStates[q.id] || ANSWER_STATES.NOT_VISITED)} ${
-                  idx === currentIndex ? 'ring-2 ring-primary ring-offset-2' : ''
+                  idx === currentIndex ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : ''
                 }`}
                 onClick={() => handleQuestionClick(idx)}
               >
@@ -553,21 +553,21 @@ export default function ExamAttemptPage() {
             ))}
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-gray-100 border border-gray-300" /> Not Visited</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-red-100 border border-red-400" /> Not Answered</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-green-500" /> Answered</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-purple-100 border border-purple-400" /> Marked &amp; Review</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-purple-500" /> Ans &amp; Marked</div>
+          <div className="space-y-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-secondary border border-border" /> Not Visited</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#b0183a]/10 border border-[#b0183a]/35" /> Not Answered</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#15803d]" /> Answered</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#1d4ed8]/10 border border-[#1d4ed8]/35" /> Marked &amp; Review</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#1d4ed8]" /> Ans &amp; Marked</div>
           </div>
 
-          <hr className="my-4" />
+          <hr className="my-4 border-border" />
 
           <div className="space-y-1 text-sm">
-            <div className="flex justify-between"><span>Total</span><span className="font-semibold">{summary.total}</span></div>
-            <div className="flex justify-between"><span>Answered</span><span className="font-semibold text-green-600">{summary.answered}</span></div>
-            <div className="flex justify-between"><span>Not Answered</span><span className="font-semibold text-red-600">{summary.notAnswered}</span></div>
-            <div className="flex justify-between"><span>Marked for Review</span><span className="font-semibold text-purple-600">{summary.markedForReview}</span></div>
+            <div className="flex justify-between"><span>Total</span><span className="font-semibold tabular-nums">{summary.total}</span></div>
+            <div className="flex justify-between"><span>Answered</span><span className="font-semibold tabular-nums text-[#15803d] dark:text-[#4ade80]">{summary.answered}</span></div>
+            <div className="flex justify-between"><span>Not Answered</span><span className="font-semibold tabular-nums text-[#9f1239] dark:text-[#fda4af]">{summary.notAnswered}</span></div>
+            <div className="flex justify-between"><span>Marked for Review</span><span className="font-semibold tabular-nums text-[#1d4ed8] dark:text-[#93c5fd]">{summary.markedForReview}</span></div>
           </div>
         </div>
       </div>

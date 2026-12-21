@@ -66,7 +66,7 @@ function BatchFormFields({ form, setForm, courses, semesters }: {
   const filteredSemesters = semesters.filter((s) => !form.courseId || s.id.startsWith(''));
   return (
     <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Batch Name *</Label>
           <Input id="name" value={form.name || ''} onChange={(e) => update('name', e.target.value)} required />
@@ -80,29 +80,29 @@ function BatchFormFields({ form, setForm, courses, semesters }: {
         <Label htmlFor="description">Description</Label>
         <Input id="description" value={form.description || ''} onChange={(e) => update('description', e.target.value)} />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="courseId">Course</Label>
-          <Select value={form.courseId || ''} onValueChange={(v) => update('courseId', v)}>
+          <Select value={form.courseId || ''} onValueChange={(v) => update('courseId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {courses.map((c) => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
           <Label htmlFor="semesterId">Semester</Label>
-          <Select value={form.semesterId || ''} onValueChange={(v) => update('semesterId', v)}>
+          <Select value={form.semesterId || ''} onValueChange={(v) => update('semesterId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select semester" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {filteredSemesters.map((s) => (<SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>))}
             </SelectContent>
           </Select>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="status">Status</Label>
           <Select value={form.status || 'UPCOMING'} onValueChange={(v) => update('status', v)}>
@@ -349,9 +349,9 @@ export default function BatchesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Batch Management</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting}>
             <Download className="mr-2 h-4 w-4" /> CSV
           </Button>
@@ -365,13 +365,13 @@ export default function BatchesPage() {
       <Card>
         <CardHeader><CardTitle>Filters</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4 items-end">
-            <div className="relative flex-1 min-w-[200px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search batches..." className="pl-10"
                 value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </div>
-            <div className="w-40">
+            <div className="w-full sm:w-40">
               <Select value={filters.status} onValueChange={(v) => { setFilters({ ...filters, status: v }); setPage(1); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -379,11 +379,11 @@ export default function BatchesPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-40">
-              <Select value={filters.courseId} onValueChange={(v) => { setFilters({ ...filters, courseId: v }); setPage(1); }}>
+            <div className="w-full sm:w-40">
+              <Select value={filters.courseId} onValueChange={(v) => { setFilters({ ...filters, courseId: v === '__NONE__' ? '' : v }); setPage(1); }}>
                 <SelectTrigger><SelectValue placeholder="Course" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Courses</SelectItem>
+                  <SelectItem value="__NONE__">All Courses</SelectItem>
                   {courses.map((c) => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}
                 </SelectContent>
               </Select>
@@ -397,7 +397,7 @@ export default function BatchesPage() {
       </Card>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -452,9 +452,9 @@ export default function BatchesPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {(meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
+          Showing {meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
         </div>
         <div className="flex items-center gap-2">
           <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -491,7 +491,7 @@ export default function BatchesPage() {
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>Batch Details</DialogTitle></DialogHeader>
           {viewBatch && (
-            <div className="grid grid-cols-2 gap-4 py-4">
+            <div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-2">
               <div><Label>Batch Code</Label><p className="font-medium">{viewBatch.code}</p></div>
               <div><Label>Name</Label><p className="font-medium">{viewBatch.name}</p></div>
               <div><Label>Description</Label><p>{viewBatch.description || '-'}</p></div>
@@ -500,13 +500,13 @@ export default function BatchesPage() {
               <div><Label>Status</Label><Badge variant={statusBadgeVariant[viewBatch.status] || 'default'}>{viewBatch.status}</Badge></div>
               <div><Label>Start Date</Label><p>{viewBatch.startDate ? new Date(viewBatch.startDate).toLocaleDateString() : '-'}</p></div>
               <div><Label>End Date</Label><p>{viewBatch.endDate ? new Date(viewBatch.endDate).toLocaleDateString() : '-'}</p></div>
-              <div className="col-span-2"><Label>Students ({viewBatch.students?.length || 0})</Label>
+              <div className="sm:col-span-2"><Label>Students ({viewBatch.students?.length || 0})</Label>
                 <p className="text-sm text-muted-foreground">{viewBatch.students?.slice(0, 10).map((s) => `${s.student.user.firstName} ${s.student.user.lastName}`).join(', ') || 'None'}{viewBatch.students?.length > 10 ? '...' : ''}</p>
               </div>
-              <div className="col-span-2"><Label>Teachers ({viewBatch.teachers?.length || 0})</Label>
+              <div className="sm:col-span-2"><Label>Teachers ({viewBatch.teachers?.length || 0})</Label>
                 <p className="text-sm text-muted-foreground">{viewBatch.teachers?.map((t) => `${t.teacher.firstName} ${t.teacher.lastName}`).join(', ') || 'None'}</p>
               </div>
-              <div className="col-span-2"><Label>Subjects ({viewBatch.subjects?.length || 0})</Label>
+              <div className="sm:col-span-2"><Label>Subjects ({viewBatch.subjects?.length || 0})</Label>
                 <p className="text-sm text-muted-foreground">{viewBatch.subjects?.map((s) => s.subject.name).join(', ') || 'None'}</p>
               </div>
             </div>

@@ -228,9 +228,9 @@ export default function LecturesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Lecture Management</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={handleExport} disabled={exporting}>
             <Download className="mr-2 h-4 w-4" /> Export
           </Button>
@@ -241,13 +241,13 @@ export default function LecturesPage() {
       <Card>
         <CardHeader><CardTitle>Filters</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4 items-end">
-            <div className="relative flex-1 min-w-[200px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search lectures..." className="pl-10" value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Select value={filters.status} onValueChange={(v) => { setFilters({ ...filters, status: v }); setPage(1); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -255,7 +255,7 @@ export default function LecturesPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-32">
+            <div className="w-full sm:w-32">
               <Select value={filters.type} onValueChange={(v) => { setFilters({ ...filters, type: v }); setPage(1); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -263,20 +263,20 @@ export default function LecturesPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-44">
-              <Select value={filters.subjectId} onValueChange={(v) => { setFilters({ ...filters, subjectId: v }); setPage(1); }}>
+            <div className="w-full sm:w-44">
+              <Select value={filters.subjectId} onValueChange={(v) => { setFilters({ ...filters, subjectId: v === '__NONE__' ? '' : v }); setPage(1); }}>
                 <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Subjects</SelectItem>
+                  <SelectItem value="__NONE__">All Subjects</SelectItem>
                   {subjects.map((s) => (<SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-44">
-              <Select value={filters.batchId} onValueChange={(v) => { setFilters({ ...filters, batchId: v }); setPage(1); }}>
+            <div className="w-full sm:w-44">
+              <Select value={filters.batchId} onValueChange={(v) => { setFilters({ ...filters, batchId: v === '__NONE__' ? '' : v }); setPage(1); }}>
                 <SelectTrigger><SelectValue placeholder="Batch" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Batches</SelectItem>
+                  <SelectItem value="__NONE__">All Batches</SelectItem>
                   {batches.map((b) => (<SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>))}
                 </SelectContent>
               </Select>
@@ -327,14 +327,14 @@ export default function LecturesPage() {
                       {l.status === 'SCHEDULED' && (
                         <>
                           <Button variant="ghost" size="icon" onClick={() => openEdit(l)} title="Edit"><Pencil className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleStart(l.id)} title="Start Class"><Play className="h-4 w-4 text-green-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleStart(l.id)} title="Start Class"><Play className="h-4 w-4 text-mint-400" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openReschedule(l)} title="Reschedule"><RotateCcw className="h-4 w-4 text-amber-600" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => openCancel(l)} title="Cancel"><XCircle className="h-4 w-4 text-red-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => openCancel(l)} title="Cancel"><XCircle className="h-4 w-4 text-[#fd8bad]" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openResources(l)} title="Resources"><FileUp className="h-4 w-4" /></Button>
                         </>
                       )}
                       {l.status === 'LIVE' && (
-                        <Button variant="ghost" size="icon" onClick={() => handleEnd(l.id)} title="End Class"><Square className="h-4 w-4 text-red-600" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleEnd(l.id)} title="End Class"><Square className="h-4 w-4 text-[#fd8bad]" /></Button>
                       )}
                       {(l.status === 'COMPLETED' || l.status === 'CANCELLED' || l.status === 'RESCHEDULED') && (
                         <Button variant="ghost" size="icon" onClick={() => handleDelete(l.id)} title="Delete"><Trash2 className="h-4 w-4" /></Button>
@@ -348,11 +348,11 @@ export default function LecturesPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-muted-foreground">
           Showing {(meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
             <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -381,7 +381,7 @@ export default function LecturesPage() {
               <Label>Description</Label>
               <Input value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={1000} />
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label>Subject *</Label>
                 <Select value={form.subjectId} onValueChange={(v) => setForm({ ...form, subjectId: v })}>
@@ -410,7 +410,7 @@ export default function LecturesPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Type</Label>
                 <Select value={form.lectureType || 'LIVE'} onValueChange={(v) => setForm({ ...form, lectureType: v })}>
@@ -426,7 +426,7 @@ export default function LecturesPage() {
                 <Input type="datetime-local" value={form.scheduledAt || ''} onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })} required />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Start Time</Label>
                 <Input type="time" value={form.startTime || ''} onChange={(e) => setForm({ ...form, startTime: e.target.value })} />
@@ -448,9 +448,9 @@ export default function LecturesPage() {
         <DialogContent className="max-w-xl">
           <DialogHeader><DialogTitle>Lecture Details</DialogTitle></DialogHeader>
           {viewLecture && (
-            <div className="grid grid-cols-2 gap-4 py-4">
-              <div className="col-span-2"><Label>Title</Label><p className="font-medium">{viewLecture.title}</p></div>
-              {viewLecture.description && <div className="col-span-2"><Label>Description</Label><p>{viewLecture.description}</p></div>}
+            <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-2 sm:gap-4">
+              <div className="sm:col-span-2"><Label>Title</Label><p className="font-medium break-words">{viewLecture.title}</p></div>
+              {viewLecture.description && <div className="sm:col-span-2"><Label>Description</Label><p className="break-words">{viewLecture.description}</p></div>}
               <div><Label>Subject</Label><p>{viewLecture.subject.name}</p></div>
               <div><Label>Teacher</Label><p>{viewLecture.teacher.firstName} {viewLecture.teacher.lastName}</p></div>
               <div><Label>Batch</Label><p>{viewLecture.batch.name}</p></div>
@@ -460,7 +460,7 @@ export default function LecturesPage() {
               <div><Label>Duration</Label><p>{viewLecture.duration ? `${viewLecture.duration} min` : '-'}</p></div>
               <div><Label>Status</Label><Badge variant={statusVariant[viewLecture.status] || 'default'}>{viewLecture.status}</Badge></div>
               {viewLecture.joinCode && <div><Label>Join Code</Label><p className="font-mono">{viewLecture.joinCode}</p></div>}
-              {viewLecture.cancelReason && <div className="col-span-2"><Label>Cancel Reason</Label><p className="text-destructive">{viewLecture.cancelReason}</p></div>}
+              {viewLecture.cancelReason && <div className="sm:col-span-2"><Label>Cancel Reason</Label><p className="text-destructive break-words">{viewLecture.cancelReason}</p></div>}
               <div><Label>Attendance</Label><p>{viewLecture._count?.attendance || 0}</p></div>
               <div><Label>Resources</Label><p>{viewLecture.resources.length}</p></div>
               {viewLecture.recording && <div><Label>Recording</Label><p>{viewLecture.recording.status}</p></div>}
@@ -481,7 +481,7 @@ export default function LecturesPage() {
                 <Input type="datetime-local" value={rescheduleForm.scheduledAt || ''}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, scheduledAt: e.target.value })} required />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Start Time *</Label>
                   <Input type="time" value={rescheduleForm.startTime || ''}
@@ -529,12 +529,12 @@ export default function LecturesPage() {
               {viewLecture.resources.length === 0 ? <p className="text-sm text-muted-foreground">No resources</p> : (
                 <div className="space-y-2">
                   {viewLecture.resources.map((r) => (
-                    <div key={r.id} className="flex items-center justify-between p-2 border rounded-md">
-                      <div>
-                        <p className="text-sm font-medium">{r.title}</p>
-                        <p className="text-xs text-muted-foreground">{r.fileName} ({r.fileType})</p>
+                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2 border rounded-md">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{r.title}</p>
+                        <p className="truncate text-xs text-muted-foreground">{r.fileName} ({r.fileType})</p>
                       </div>
-                      <span className="text-xs text-muted-foreground">{r.fileSize ? `${(r.fileSize / 1024).toFixed(1)}KB` : ''}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{r.fileSize ? `${(r.fileSize / 1024).toFixed(1)}KB` : ''}</span>
                     </div>
                   ))}
                 </div>

@@ -33,30 +33,30 @@ const TARGET_AUDIENCES = [
 ] as const;
 
 const STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  PUBLISHED: 'bg-green-100 text-green-800',
-  SCHEDULED: 'bg-blue-100 text-blue-800',
-  EXPIRED: 'bg-yellow-100 text-yellow-800',
-  ARCHIVED: 'bg-red-100 text-red-800',
+  DRAFT: 'bg-secondary text-muted-foreground border border-border',
+  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SCHEDULED: 'bg-primary/15 text-brand-300 border border-primary/30',
+  EXPIRED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
   LOW: 'bg-gray-100 text-gray-600',
-  NORMAL: 'bg-blue-100 text-blue-800',
-  HIGH: 'bg-orange-100 text-orange-800',
-  URGENT: 'bg-red-100 text-red-800',
+  NORMAL: 'bg-primary/15 text-brand-300 border border-primary/30',
+  HIGH: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  URGENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  GENERAL: 'bg-gray-100 text-gray-800',
-  ACADEMIC: 'bg-blue-100 text-blue-800',
-  EXAMINATION: 'bg-purple-100 text-purple-800',
-  ASSIGNMENT: 'bg-indigo-100 text-indigo-800',
-  ATTENDANCE: 'bg-teal-100 text-teal-800',
-  EVENT: 'bg-pink-100 text-pink-800',
-  PLACEMENT: 'bg-green-100 text-green-800',
-  SYSTEM: 'bg-slate-100 text-slate-800',
-  EMERGENCY: 'bg-red-100 text-red-800',
+  GENERAL: 'bg-secondary text-muted-foreground border border-border',
+  ACADEMIC: 'bg-primary/15 text-brand-300 border border-primary/30',
+  EXAMINATION: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  ASSIGNMENT: 'bg-primary/15 text-brand-300 border border-primary/30',
+  ATTENDANCE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  EVENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  PLACEMENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SYSTEM: 'bg-secondary text-muted-foreground border border-border',
+  EMERGENCY: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 type Notice = {
@@ -182,27 +182,27 @@ export default function NoticesPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Megaphone className="h-6 w-6" /> Class Notices</h1>
-          <p className="text-sm text-gray-500 mt-1">Post announcements and notices for students</p>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl"><Megaphone className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" /> Class Notices</h1>
+          <p className="mt-1 text-sm text-gray-500">Post announcements and notices for students</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4 mr-1" /> Filters</Button>
-          <Button onClick={openCreate}><Plus className="h-4 w-4 mr-1" /> Create Notice</Button>
+          <Button size="sm" onClick={openCreate}><Plus className="h-4 w-4 mr-1" /> Create Notice</Button>
         </div>
       </div>
 
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex flex-wrap gap-3 items-center">
-            <div className="relative flex-1 min-w-[200px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input className="pl-9" placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
-              <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-24"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="20">20</SelectItem>
                 <SelectItem value="50">50</SelectItem>
@@ -213,7 +213,7 @@ export default function NoticesPage() {
           {showFilters && (
             <div className="flex flex-wrap gap-3 mt-3">
               <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(1); }}>
-                <SelectTrigger className="w-48"><SelectValue placeholder="Category" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All Categories</SelectItem>
                   {NOTICE_CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
@@ -256,7 +256,7 @@ export default function NoticesPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => { setViewNotice(n); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
-                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-green-600" /></Button></>}
+                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-mint-400" /></Button></>}
                         {n.status === 'PUBLISHED' && <Button variant="ghost" size="sm" onClick={() => handleArchive(n.id)}><Archive className="h-4 w-4" /></Button>}
                         {(n.status === 'DRAFT' || n.status === 'ARCHIVED') && <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-red-500" /></Button>}
                       </div>
@@ -267,7 +267,7 @@ export default function NoticesPage() {
             </Table>
           )}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t">
               <p className="text-sm text-gray-500">Page {page} of {meta.totalPages} ({meta.total} total)</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
@@ -290,7 +290,7 @@ export default function NoticesPage() {
               <Label>Description *</Label>
               <Textarea rows={5} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={5000} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label>Category</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
@@ -310,7 +310,7 @@ export default function NoticesPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label>Target Audience</Label>
                 <Select value={form.targetAudience} onValueChange={(v) => setForm({ ...form, targetAudience: v })}>
@@ -325,7 +325,7 @@ export default function NoticesPage() {
                 <Input value={form.targetIds} onChange={(e) => setForm({ ...form, targetIds: e.target.value })} placeholder="batch/student IDs" />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label>Publish Date/Time</Label>
                 <Input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} />
@@ -355,7 +355,7 @@ export default function NoticesPage() {
               </div>
               <p className="text-sm whitespace-pre-wrap">{viewNotice.description}</p>
               <div className="text-xs text-gray-500 space-y-1">
-                <p>Target: {viewNotice.targetAudience.replace(/_/g, ' ')}{viewNotice.targetIds ? ` - ${viewNotice.targetIds}` : ''}</p>
+                <p className="break-words">Target: {viewNotice.targetAudience.replace(/_/g, ' ')}{viewNotice.targetIds ? ` - ${viewNotice.targetIds}` : ''}</p>
                 <p>Created: {new Date(viewNotice.createdAt).toLocaleString()}</p>
                 {viewNotice.publishAt && <p>Publish: {new Date(viewNotice.publishAt).toLocaleString()}</p>}
                 {viewNotice.expiresAt && <p>Expires: {new Date(viewNotice.expiresAt).toLocaleString()}</p>}

@@ -110,21 +110,21 @@ export default function HolidaysPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Holiday Management</h1>
-        <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Add Holiday</Button>
+        <Button onClick={openCreate} className="w-fit"><Plus className="mr-2 h-4 w-4" /> Add Holiday</Button>
       </div>
 
       <Card>
         <CardHeader><CardTitle>Filters</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4 items-end">
-            <div className="relative flex-1 min-w-[200px]">
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search holidays..." className="pl-10" value={search}
                 onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -186,7 +186,7 @@ export default function HolidaysPage() {
               <Label htmlFor="description">Description</Label>
               <Input id="description" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="startDate">Start Date *</Label>
                 <Input id="startDate" type="date" value={form.startDate || ''} onChange={(e) => setForm({ ...form, startDate: e.target.value })} required />
@@ -196,7 +196,7 @@ export default function HolidaysPage() {
                 <Input id="endDate" type="date" value={form.endDate || ''} onChange={(e) => setForm({ ...form, endDate: e.target.value })} required />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Type *</Label>
                 <Select value={form.type || 'PUBLIC_HOLIDAY'} onValueChange={(v) => setForm({ ...form, type: v })}>

@@ -14,31 +14,31 @@ import toast from 'react-hot-toast';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 const typeColors: Record<string, string> = {
-  MCQ: 'bg-blue-100 text-blue-800',
-  TRUE_FALSE: 'bg-purple-100 text-purple-800',
-  SHORT_ANSWER: 'bg-orange-100 text-orange-800',
-  LONG_ANSWER: 'bg-red-100 text-red-800',
+  MCQ: 'bg-primary/15 text-brand-300 border border-primary/30',
+  TRUE_FALSE: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  SHORT_ANSWER: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  LONG_ANSWER: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const difficultyColors: Record<string, string> = {
-  EASY: 'bg-green-100 text-green-800',
-  MEDIUM: 'bg-yellow-100 text-yellow-800',
-  HARD: 'bg-red-100 text-red-800',
+  EASY: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  MEDIUM: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  HARD: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const examStatusColors: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-800',
-  PUBLISHED: 'bg-green-100 text-green-800',
-  LIVE: 'bg-blue-100 text-blue-800',
-  COMPLETED: 'bg-purple-100 text-purple-800',
-  ARCHIVED: 'bg-red-100 text-red-800',
+  DRAFT: 'bg-secondary text-muted-foreground border border-border',
+  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  LIVE: 'bg-primary/15 text-brand-300 border border-primary/30',
+  COMPLETED: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
+  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const attemptStatusColors: Record<string, string> = {
-  SUBMITTED: 'bg-blue-100 text-blue-800',
-  IN_PROGRESS: 'bg-yellow-100 text-yellow-800',
-  AUTO_SUBMITTED: 'bg-orange-100 text-orange-800',
-  EVALUATED: 'bg-green-100 text-green-800',
+  SUBMITTED: 'bg-primary/15 text-brand-300 border border-primary/30',
+  IN_PROGRESS: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  AUTO_SUBMITTED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  EVALUATED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
 };
 
 function normalizeQuestions(arr: any[]) {
@@ -378,23 +378,23 @@ export default function ExamsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Examinations</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold sm:text-2xl">Examinations</h1>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-0 border-b">
-        <button className={tabClass('questions')} onClick={() => setActiveTab('questions')}>
+      <div className="flex gap-0 overflow-x-auto border-b">
+        <button className={`${tabClass('questions')} shrink-0 whitespace-nowrap`} onClick={() => setActiveTab('questions')}>
           <FileText className="h-4 w-4 inline mr-1" />Question Bank
         </button>
-        <button className={tabClass('exams')} onClick={() => setActiveTab('exams')}>
+        <button className={`${tabClass('exams')} shrink-0 whitespace-nowrap`} onClick={() => setActiveTab('exams')}>
           <ListTodo className="h-4 w-4 inline mr-1" />My Exams
         </button>
       </div>
 
       {activeTab === 'questions' && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Question Bank</h2>
             <Button size="sm" onClick={() => openQForm()}><Plus className="h-4 w-4 mr-1" />Create Question</Button>
           </div>
@@ -402,9 +402,9 @@ export default function ExamsPage() {
           <Card>
             <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-3">
-                <Input placeholder="Search by text or tags..." value={qSearch} onChange={(e) => { setQSearch(e.target.value); setQPage(1); }} className="max-w-xs" />
-                <div className="w-40">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Input placeholder="Search by text or tags..." value={qSearch} onChange={(e) => { setQSearch(e.target.value); setQPage(1); }} className="w-full sm:max-w-xs" />
+                <div className="w-full sm:w-40">
                   <Select value={qTypeFilter} onValueChange={(v) => { setQTypeFilter(v); setQPage(1); }}>
                     <SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger>
                     <SelectContent>
@@ -416,7 +416,7 @@ export default function ExamsPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="w-40">
+                <div className="w-full sm:w-40">
                   <Select value={qDiffFilter} onValueChange={(v) => { setQDiffFilter(v); setQPage(1); }}>
                     <SelectTrigger><SelectValue placeholder="Difficulty" /></SelectTrigger>
                     <SelectContent>
@@ -479,16 +479,16 @@ export default function ExamsPage() {
           </Card>
 
           {/* Question Pagination */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Rows per page:</span>
-              <select className="border rounded px-2 py-1 text-sm" value={qPageSize} onChange={(e) => { setQPageSize(Number(e.target.value)); setQPage(1); }}>
+              <select className="border rounded px-2 py-1 text-sm bg-background" value={qPageSize} onChange={(e) => { setQPageSize(Number(e.target.value)); setQPage(1); }}>
                 <option value={10}>10</option>
                 <option value={20}>20</option>
                 <option value={50}>50</option>
               </select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">Page {qPage} of {Math.max(1, Math.ceil(qTotal / qPageSize))}</span>
               <Button variant="outline" size="sm" disabled={qPage <= 1} onClick={() => setQPage((p) => Math.max(1, p - 1))}>Prev</Button>
               <Button variant="outline" size="sm" disabled={qPage >= Math.ceil(qTotal / qPageSize)} onClick={() => setQPage((p) => p + 1)}>Next</Button>
@@ -502,7 +502,7 @@ export default function ExamsPage() {
               {viewQ && (
                 <div className="grid gap-4 text-sm">
                   <div><Label>Question Text</Label><p className="mt-1 whitespace-pre-wrap">{viewQ.questionText}</p></div>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                     <div><Label>Type</Label><p className="mt-1"><Badge className={typeColors[viewQ.type] || ''}>{viewQ.type}</Badge></p></div>
                     <div><Label>Difficulty</Label><p className="mt-1"><Badge className={difficultyColors[viewQ.difficulty] || ''}>{viewQ.difficulty}</Badge></p></div>
                     <div><Label>Marks</Label><p className="mt-1 font-semibold">{viewQ.marks}</p></div>
@@ -524,7 +524,7 @@ export default function ExamsPage() {
               <DialogHeader><DialogTitle>{editQId ? 'Edit Question' : 'Create Question'}</DialogTitle></DialogHeader>
               <div className="grid gap-4">
                 <div><Label>Question Text *</Label><Textarea value={qForm.questionText || ''} onChange={(e) => setQForm({ ...qForm, questionText: e.target.value })} rows={3} /></div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div><Label>Type *</Label>
                     <Select value={qForm.type || 'MCQ'} onValueChange={(v) => setQForm({ ...qForm, type: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -574,27 +574,27 @@ export default function ExamsPage() {
 
       {activeTab === 'exams' && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">My Exams</h2>
             <Button size="sm" onClick={() => openEForm()}><Plus className="h-4 w-4 mr-1" />Create Exam</Button>
           </div>
 
           {/* Analytics Cards */}
           {analytics && (
-            <div className="grid grid-cols-4 gap-4">
-              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total Exams</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.totalExams || 0}</p></CardContent></Card>
-              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Draft</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.draftExams || 0}</p></CardContent></Card>
-              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Published</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.publishedExams || 0}</p></CardContent></Card>
-              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Live</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.liveExams || 0}</p></CardContent></Card>
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total Exams</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.totalExams || 0}</p></CardContent></Card>
+              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Draft</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.draftExams || 0}</p></CardContent></Card>
+              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Published</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.publishedExams || 0}</p></CardContent></Card>
+              <Card><CardHeader className="p-3"><CardTitle className="text-xs">Live</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.liveExams || 0}</p></CardContent></Card>
             </div>
           )}
 
           <Card>
             <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-3">
-                <Input placeholder="Search by title..." value={eSearch} onChange={(e) => { setESearch(e.target.value); setEPage(1); }} className="max-w-xs" />
-                <div className="w-40">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Input placeholder="Search by title..." value={eSearch} onChange={(e) => { setESearch(e.target.value); setEPage(1); }} className="w-full sm:max-w-xs" />
+                <div className="w-full sm:w-40">
                   <Select value={eStatusFilter} onValueChange={(v) => { setEStatusFilter(v); setEPage(1); }}>
                     <SelectTrigger><SelectValue placeholder="Status" /></SelectTrigger>
                     <SelectContent>
@@ -665,16 +665,16 @@ export default function ExamsPage() {
           </Card>
 
           {/* Exam Pagination */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Rows per page:</span>
-              <select className="border rounded px-2 py-1 text-sm" value={ePageSize} onChange={(e) => { setEPageSize(Number(e.target.value)); setEPage(1); }}>
+              <select className="border rounded px-2 py-1 text-sm bg-background" value={ePageSize} onChange={(e) => { setEPageSize(Number(e.target.value)); setEPage(1); }}>
                 <option value={10}>10</option>
                 <option value={20}>20</option>
                 <option value={50}>50</option>
               </select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">Page {ePage} of {Math.max(1, Math.ceil(eTotal / ePageSize))}</span>
               <Button variant="outline" size="sm" disabled={ePage <= 1} onClick={() => setEPage((p) => Math.max(1, p - 1))}>Prev</Button>
               <Button variant="outline" size="sm" disabled={ePage >= Math.ceil(eTotal / ePageSize)} onClick={() => setEPage((p) => p + 1)}>Next</Button>
@@ -687,7 +687,7 @@ export default function ExamsPage() {
               <DialogHeader><DialogTitle>{editEId ? 'Edit Exam' : 'Create Exam'}</DialogTitle></DialogHeader>
               <div className="grid gap-4">
                 <div><Label>Title *</Label><Input value={eForm.title || ''} onChange={(e) => setEForm({ ...eForm, title: e.target.value })} /></div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div><Label>Subject *</Label>
                     <Select value={eForm.subjectId || ''} onValueChange={(v) => setEForm({ ...eForm, subjectId: v })}>
                       <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
@@ -701,11 +701,11 @@ export default function ExamsPage() {
                     </Select>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div><Label>Duration (minutes) *</Label><Input type="number" value={eForm.durationMinutes || ''} onChange={(e) => setEForm({ ...eForm, durationMinutes: e.target.value })} /></div>
                   <div><Label>Pass Percentage</Label><Input type="number" value="40" disabled className="opacity-60" /></div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div><Label>Start Date *</Label><Input type="datetime-local" value={eForm.startDate || ''} onChange={(e) => setEForm({ ...eForm, startDate: e.target.value })} /></div>
                   <div><Label>End Date *</Label><Input type="datetime-local" value={eForm.endDate || ''} onChange={(e) => setEForm({ ...eForm, endDate: e.target.value })} /></div>
                 </div>
@@ -725,7 +725,7 @@ export default function ExamsPage() {
               <DialogHeader><DialogTitle>{viewExam?.title}</DialogTitle></DialogHeader>
               {viewExam && (
                 <div className="grid gap-4 text-sm">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                     <div><Label>Subject</Label><p className="mt-1">{viewExam.subject?.name || '-'}</p></div>
                     <div><Label>Batch</Label><p className="mt-1">{viewExam.batch?.name || '-'}</p></div>
                     <div><Label>Duration</Label><p className="mt-1">{viewExam.durationMinutes} minutes</p></div>
@@ -741,11 +741,11 @@ export default function ExamsPage() {
                     {viewExam.questions && viewExam.questions.length > 0 ? (
                       <div className="mt-1 border rounded divide-y">
                         {(viewExam.questions || []).map((q: any, i: number) => (
-                          <div key={q.id || i} className="p-2 flex items-center gap-3 text-xs">
-                            <span className="text-muted-foreground w-6">{i + 1}.</span>
-                            <span className="flex-1 truncate">{q.questionText || q.question?.questionText}</span>
-                            <Badge className={typeColors[q.type || q.question?.type] || ''}>{q.type || q.question?.type}</Badge>
-                            <span className="font-medium w-12 text-right">{q.marks || q.question?.marks} marks</span>
+                          <div key={q.id || i} className="p-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+                            <span className="text-muted-foreground w-5 shrink-0">{i + 1}.</span>
+                            <span className="min-w-0 flex-1 truncate">{q.questionText || q.question?.questionText}</span>
+                            <Badge className={`${typeColors[q.type || q.question?.type] || ''} shrink-0`}>{q.type || q.question?.type}</Badge>
+                            <span className="font-medium shrink-0 text-right">{q.marks || q.question?.marks} marks</span>
                           </div>
                         ))}
                       </div>
@@ -833,7 +833,7 @@ export default function ExamsPage() {
                         <TableCell>{a.percentage !== null && a.percentage !== undefined ? `${a.percentage}%` : '-'}</TableCell>
                         <TableCell>
                           {a.percentage !== null && a.percentage !== undefined ? (
-                            <Badge className={a.percentage >= 40 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                            <Badge className={a.percentage >= 40 ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30'}>
                               {a.percentage >= 40 ? 'Pass' : 'Fail'}
                             </Badge>
                           ) : '-'}
@@ -865,7 +865,7 @@ export default function ExamsPage() {
                 <div className="py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></div>
               ) : gradingAttempt ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span>Status: <Badge className={attemptStatusColors[gradingAttempt.status] || ''}>{gradingAttempt.status}</Badge></span>
                     <span>Score: <strong>{gradingAttempt.score ?? '-'}</strong> / {gradingAttempt.totalMarks || gradingAttempt.exam?.totalMarks || '-'}</span>
                     <span>Percentage: <strong>{gradingAttempt.percentage ?? '-'}%</strong></span>
@@ -881,11 +881,11 @@ export default function ExamsPage() {
                         const isAutogradable = question?.questionType === 'MCQ' || question?.questionType === 'TRUE_FALSE';
                         return (
                           <div key={answer.id} className="border rounded-lg p-4 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium text-sm">{question?.questionText || 'Unknown question'}</span>
-                              <Badge className={typeColors[question?.questionType] || ''}>{question?.questionType}</Badge>
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <span className="min-w-0 flex-1 font-medium text-sm">{question?.questionText || 'Unknown question'}</span>
+                              <Badge className={`${typeColors[question?.questionType] || ''} shrink-0`}>{question?.questionType}</Badge>
                             </div>
-                            <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                               <div>
                                 <Label>Student's Answer</Label>
                                 <p className="mt-1 p-2 bg-muted rounded text-sm">

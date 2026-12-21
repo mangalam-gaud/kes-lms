@@ -70,7 +70,7 @@ export default function LectureCalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Lecture Calendar</h1>
         <div className="flex items-center gap-2">
           <div className="flex rounded-md border">
@@ -84,9 +84,9 @@ export default function LectureCalendarPage() {
 
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-4">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <Button variant="outline" size="sm" onClick={() => navigate(-1)}><ChevronLeft className="h-4 w-4" /></Button>
-            <h2 className="text-lg font-semibold">
+            <h2 className="truncate text-center text-base font-semibold sm:text-lg">
               {view === 'month' && `${MONTHS[currentDate.getMonth()]} ${currentDate.getFullYear()}`}
               {view === 'week' && `Week of ${currentDate.toLocaleDateString()}`}
               {view === 'day' && currentDate.toLocaleDateString()}
@@ -97,46 +97,48 @@ export default function LectureCalendarPage() {
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>
           ) : view === 'month' ? (
-            <div>
-              <div className="grid grid-cols-7 mb-1">
-                {DAYS.map((d) => (<div key={d} className="text-center text-sm font-medium py-2">{d}</div>))}
-              </div>
-              <div className="grid grid-cols-7 gap-px bg-border">
-                {getMonthGrid().map((date, i) => {
-                  const isToday = date && date.toISOString().split('T')[0] === todayStr;
-                  const dayLectures = date ? lecturesForDate(date) : [];
-                  return (
-                    <div key={i} className={`min-h-[100px] bg-card p-1 ${isToday ? 'ring-2 ring-primary ring-inset' : ''} ${!date ? 'bg-muted/50' : ''}`}>
-                      {date && (
-                        <>
-                          <p className={`text-xs font-medium mb-1 ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>{date.getDate()}</p>
-                          <div className="space-y-0.5">
-                            {dayLectures.slice(0, 3).map((l) => (
-                              <div key={l.id} className="text-[10px] px-1 py-0.5 rounded truncate bg-primary/10 border border-primary/20"
-                                title={`${l.title}\n${l.subject.name}\n${l.teacher.firstName} ${l.teacher.lastName}\n${l.batch.name}`}>
-                                {l.subject.code} - {l.batch.name}
-                              </div>
-                            ))}
-                            {dayLectures.length > 3 && <p className="text-[10px] text-muted-foreground">+{dayLectures.length - 3} more</p>}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+            <div className="overflow-x-auto pb-1">
+              <div className="min-w-[640px]">
+                <div className="grid grid-cols-7 mb-1">
+                  {DAYS.map((d) => (<div key={d} className="text-center text-xs font-medium py-2 sm:text-sm">{d}</div>))}
+                </div>
+                <div className="grid grid-cols-7 gap-px bg-border">
+                  {getMonthGrid().map((date, i) => {
+                    const isToday = date && date.toISOString().split('T')[0] === todayStr;
+                    const dayLectures = date ? lecturesForDate(date) : [];
+                    return (
+                      <div key={i} className={`min-h-[84px] sm:min-h-[100px] bg-card p-1 ${isToday ? 'ring-2 ring-primary ring-inset' : ''} ${!date ? 'bg-muted/50' : ''}`}>
+                        {date && (
+                          <>
+                            <p className={`text-xs font-medium mb-1 ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>{date.getDate()}</p>
+                            <div className="space-y-0.5">
+                              {dayLectures.slice(0, 3).map((l) => (
+                                <div key={l.id} className="text-[10px] px-1 py-0.5 rounded truncate bg-primary/10 border border-primary/20"
+                                  title={`${l.title}\n${l.subject.name}\n${l.teacher.firstName} ${l.teacher.lastName}\n${l.batch.name}`}>
+                                  {l.subject.code} - {l.batch.name}
+                                </div>
+                              ))}
+                              {dayLectures.length > 3 && <p className="text-[10px] text-muted-foreground">+{dayLectures.length - 3} more</p>}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           ) : (
             <div className="space-y-2">
               {lectures.length === 0 ? <p className="text-center py-8 text-muted-foreground">No lectures for this period</p> : (
                 lectures.map((l) => (
-                  <div key={l.id} className="flex items-center gap-3 p-3 border rounded-md">
-                    <Badge variant={statusVariant[l.status] || 'default'} className="w-20 justify-center">{l.status}</Badge>
-                    <div className="flex-1">
+                  <div key={l.id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:gap-3">
+                    <Badge variant={statusVariant[l.status] || 'default'} className="w-fit shrink-0 justify-center sm:w-24">{l.status}</Badge>
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm">{l.title}</p>
                       <p className="text-xs text-muted-foreground">{l.subject.name} · {l.batch.name} · {l.teacher.firstName} {l.teacher.lastName}</p>
                     </div>
-                    <div className="text-right text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground sm:shrink-0 sm:text-right">
                       <p>{new Date(l.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                       {l.startTime && l.endTime && <p>{l.startTime}-{l.endTime}</p>}
                     </div>

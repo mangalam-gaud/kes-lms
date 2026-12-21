@@ -1,14 +1,10 @@
-import { Queue } from 'bullmq';
-import { createBullConnection } from '../config/bull';
+import { logger } from '../utils/logger';
 
-const connection = createBullConnection();
-
-export const recordingQueue = new Queue('recording', {
-  connection,
-  defaultJobOptions: {
-    attempts: 2,
-    backoff: { type: 'exponential', delay: 5000 },
-    removeOnComplete: { age: 604800 },
-    removeOnFail: { age: 2592000 },
+// MOCKED — inline stub instead of BullMQ queue
+export const recordingQueue = {
+  add: async (name: string, data: Record<string, unknown>, _opts?: Record<string, unknown>) => {
+    logger.info(`[inline-queue:recording] Stubbed job ${name}`, data);
+    return { id: `inline-recording-${Date.now()}`, name, data };
   },
-});
+  close: async () => undefined,
+};

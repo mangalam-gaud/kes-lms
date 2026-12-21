@@ -1,31 +1,116 @@
 import { DashboardRepository } from './repository';
 import { NotFoundError } from '../../utils/errors';
+import { logger } from '../../utils/logger';
 
 const repo = new DashboardRepository();
 
+const CACHE_TTL_MS = 15_000;
+const MAX_CACHE_ENTRIES = 200;
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const dashboardCache = new Map<string, CacheEntry<unknown>>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+
+function isTransientDbError(err: unknown): boolean {
+  const message = err instanceof Error ? `${err.message} ${(err as any).code || ''}` : String(err);
+  return /Closed|P1017|P1001|P1002|P2024|ECONNRESET|ETIMEDOUT|EPIPE|Connection terminated|socket hang up/i.test(
+    message,
+  );
+}
+
+async function withTransientDbRetry<T>(
+  operation: () => Promise<T>,
+  label: string,
+  maxAttempts = 3,
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await operation();
+    } catch (err) {
+      lastError = err;
+      if (!isTransientDbError(err) || attempt === maxAttempts) {
+        throw err;
+      }
+      const delayMs = attempt * 350;
+      logger.warn(
+        { label, attempt, delayMs, err: err instanceof Error ? err.message : String(err) },
+        'Transient database error loading dashboard, retrying',
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  throw lastError;
+}
+
+function pruneCache() {
+  if (dashboardCache.size <= MAX_CACHE_ENTRIES) return;
+  const now = Date.now();
+  for (const [key, entry] of dashboardCache.entries()) {
+    if (entry.expiresAt <= now) dashboardCache.delete(key);
+  }
+  if (dashboardCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = dashboardCache.keys().next().value;
+    if (oldestKey) dashboardCache.delete(oldestKey);
+  }
+}
+
+async function getCachedDashboard<T>(
+  cacheKey: string,
+  loader: () => Promise<T>,
+  forceRefresh = false,
+): Promise<T> {
+  const now = Date.now();
+  if (!forceRefresh) {
+    const cached = dashboardCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return cached.value as T;
+    }
+  }
+
+  const flightKey = forceRefresh ? `${cacheKey}:refresh` : cacheKey;
+  const existingFlight = inFlightRequests.get(flightKey);
+  if (existingFlight) {
+    return existingFlight as Promise<T>;
+  }
+
+  const promise = withTransientDbRetry(loader, cacheKey)
+    .then((data) => {
+      pruneCache();
+      dashboardCache.set(cacheKey, { value: data, expiresAt: Date.now() + CACHE_TTL_MS });
+      return data;
+    })
+    .finally(() => {
+      inFlightRequests.delete(flightKey);
+    });
+
+  inFlightRequests.set(flightKey, promise);
+  return promise;
+}
+
 export class DashboardService {
-  async getAdminDashboard() {
-    const [kpis, widgets] = await Promise.all([
-      repo.getAdminKPIs(),
-      repo.getAdminWidgets(),
-    ]);
-    return { kpis, widgets };
+  async getAdminDashboard(forceRefresh = false) {
+    return getCachedDashboard('admin', () => repo.getAdminDashboardData(), forceRefresh);
   }
 
-  async getTeacherDashboard(userId: string) {
-    const [kpis, widgets] = await Promise.all([
-      repo.getTeacherKPIs(userId),
-      repo.getTeacherWidgets(userId),
-    ]);
-    return { kpis, widgets };
+  async getTeacherDashboard(userId: string, forceRefresh = false) {
+    return getCachedDashboard(
+      `teacher:${userId}`,
+      () => repo.getTeacherDashboardData(userId),
+      forceRefresh,
+    );
   }
 
-  async getStudentDashboard(userId: string) {
-    const [kpis, widgets] = await Promise.all([
-      repo.getStudentKPIs(userId),
-      repo.getStudentWidgets(userId),
-    ]);
-    return { kpis, widgets };
+  async getStudentDashboard(userId: string, forceRefresh = false) {
+    return getCachedDashboard(
+      `student:${userId}`,
+      () => repo.getStudentDashboardData(userId),
+      forceRefresh,
+    );
   }
 
   async getAttendanceAnalytics(filters: any) {

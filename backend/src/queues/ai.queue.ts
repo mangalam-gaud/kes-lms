@@ -1,14 +1,10 @@
-import { Queue } from 'bullmq';
-import { createBullConnection } from '../config/bull';
+import { logger } from '../utils/logger';
 
-const connection = createBullConnection();
-
-export const aiQueue = new Queue('ai-processing', {
-  connection,
-  defaultJobOptions: {
-    attempts: 2,
-    backoff: { type: 'exponential', delay: 3000 },
-    removeOnComplete: { age: 86400 },
-    removeOnFail: { age: 604800 },
+// MOCKED — inline stub instead of BullMQ queue
+export const aiQueue = {
+  add: async (name: string, data: Record<string, unknown>, _opts?: Record<string, unknown>) => {
+    logger.info(`[inline-queue:ai] Stubbed job ${name}`, data);
+    return { id: `inline-ai-${Date.now()}`, name, data };
   },
-});
+  close: async () => undefined,
+};

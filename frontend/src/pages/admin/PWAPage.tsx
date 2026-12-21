@@ -58,7 +58,7 @@ export default function PWAPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">PWA Settings & Analytics</h1>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">App Installs</CardTitle>
@@ -111,8 +111,8 @@ export default function PWAPage() {
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={analytics.eventCounts}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="eventType" tick={{ fontSize: 10 }} angle={-20} textAnchor="end" height={60} />
-                  <YAxis />
+                  <XAxis dataKey="eventType" tick={{ fontSize: 10 }} angle={-20} textAnchor="end" height={60} minTickGap={8} />
+                  <YAxis width={32} tick={{ fontSize: 10 }} />
                   <Tooltip />
                   <Bar dataKey="count" fill="#3b82f6" name="Events" />
                 </BarChart>
@@ -146,7 +146,7 @@ export default function PWAPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">PWA Configuration</CardTitle></CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1">
               <p className="text-sm font-medium">Application Name</p>
               <p className="text-sm text-muted-foreground">KES LMS</p>

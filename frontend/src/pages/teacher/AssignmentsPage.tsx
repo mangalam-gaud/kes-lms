@@ -26,8 +26,8 @@ interface Submission {
 }
 
 const statusColors: Record<string, string> = {
-  DRAFT: 'bg-yellow-100 text-yellow-800', PUBLISHED: 'bg-green-100 text-green-800',
-  CLOSED: 'bg-gray-100 text-gray-800', ARCHIVED: 'bg-red-100 text-red-800',
+  DRAFT: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30', PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  CLOSED: 'bg-secondary text-muted-foreground border border-border', ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 export default function TeacherAssignmentsPage() {
@@ -133,16 +133,16 @@ export default function TeacherAssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">My Assignments</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold sm:text-2xl">My Assignments</h1>
         <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}><Plus className="h-4 w-4 mr-1" />Create Assignment</Button>
       </div>
 
       {analytics && (
-        <div className="grid grid-cols-3 gap-4">
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.totalAssignments}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Published</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.publishedAssignments}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Pending Review</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.pendingReviews}</p></CardContent></Card>
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3 sm:gap-4">
+          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.totalAssignments}</p></CardContent></Card>
+          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Published</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.publishedAssignments}</p></CardContent></Card>
+          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Pending Review</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.pendingReviews}</p></CardContent></Card>
         </div>
       )}
 
@@ -202,7 +202,7 @@ export default function TeacherAssignmentsPage() {
           <DialogHeader><DialogTitle>Create Assignment</DialogTitle></DialogHeader>
           <div className="grid gap-4">
             <div><Label>Title *</Label><Input value={form.title || ''} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div><Label>Batch *</Label>
                 <Select value={form.batchId || ''} onValueChange={(v) => setForm({ ...form, batchId: v })}>
                   <SelectTrigger><SelectValue placeholder="Batch" /></SelectTrigger>
@@ -216,7 +216,7 @@ export default function TeacherAssignmentsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div><Label>Total Marks *</Label><Input type="number" value={form.totalMarks || ''} onChange={(e) => setForm({ ...form, totalMarks: e.target.value })} /></div>
               <div><Label>Due Date *</Label><Input type="datetime-local" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
             </div>
@@ -236,7 +236,7 @@ export default function TeacherAssignmentsPage() {
           <DialogHeader><DialogTitle>{viewAssignment?.title}</DialogTitle></DialogHeader>
           {viewAssignment && (
             <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div><Label>Subject</Label><p>{viewAssignment.subject?.name}</p></div>
                 <div><Label>Batch</Label><p>{viewAssignment.batch?.name}</p></div>
                 <div><Label>Marks</Label><p>{viewAssignment.totalMarks}</p></div>
@@ -274,9 +274,9 @@ export default function TeacherAssignmentsPage() {
                 ) : submissions.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell>{s.student?.firstName} {s.student?.lastName} ({s.student?.studentId})</TableCell>
-                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-green-100 text-green-800' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}>{s.status}</Badge></TableCell>
+                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'bg-primary/15 text-brand-300 border border-primary/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.status}</Badge></TableCell>
                     <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-orange-100 text-orange-800">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge className="bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30">Late</Badge> : '-'}</TableCell>
                     <TableCell>{s.fileName ? <a href={`${API_BASE}/assignments/teacher/submissions/${s.id}/download`} className="text-blue-600 underline text-xs" target="_blank">Download</a> : '-'}</TableCell>
                     <TableCell>{s.marks !== null && s.marks !== undefined ? s.marks : '-'}</TableCell>
                     <TableCell className="max-w-[150px] truncate">{s.feedback || '-'}</TableCell>

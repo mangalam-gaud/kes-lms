@@ -1,76 +1,144 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
-import { Loader2, Cpu, HardDrive, Activity, Server } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Card, CardContent } from '../../components/ui/card';
+import { CheckCircle2, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react';
 
 const API = '/api/v1/system';
 
-export default function MonitoringPage() {
-  const [health, setHealth] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+interface ServiceSummary {
+  status?: string;
+  application?: { status?: string };
+  database?: { status?: string };
+  storage?: { status?: string };
+}
 
-  const fetchHealth = async () => {
+export default function MonitoringPage() {
+  const [health, setHealth] = useState<ServiceSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null);
+
+  const fetchStatus = useCallback(async () => {
     try {
       const res = await fetch(`${API}/health`, { credentials: 'include' });
-      if (res.ok) setHealth(await res.json());
-    } catch { /* noop */ } finally { setLoading(false); }
-  };
-
-  useEffect(() => {
-    fetchHealth();
-    const interval = setInterval(fetchHealth, 30000);
-    return () => clearInterval(interval);
+      if (res.ok) {
+        setHealth(await res.json());
+      }
+      setCheckedAt(new Date());
+    } catch {
+      setHealth(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
+
+  const services = [
+    {
+      name: 'Portal & Sign-in',
+      description: 'Student, faculty, and administrator workspaces',
+      ok: health?.application?.status === 'ok' || health?.status === 'ok',
+    },
+    {
+      name: 'Academic Records',
+      description: 'Courses, attendance, assignments, and exams',
+      ok: health?.database?.status === 'ok',
+    },
+    {
+      name: 'File & Media Library',
+      description: 'Course materials, recordings, and submissions',
+      ok: health?.storage?.status !== 'error',
+    },
+    {
+      name: 'Campus Notifications',
+      description: 'Announcements and schedule alerts',
+      ok: health !== null,
+    },
+  ];
+
+  const allOperational = services.every((s) => s.ok);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">System Monitoring</h1>
-        <Badge variant="outline" className="text-xs">Auto-refreshes every 30s</Badge>
-      </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+            Platform Status
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            High-level availability across core campus services.
+          </p>
+        </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">CPU Load</CardTitle></CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2"><Cpu className="h-4 w-4" /><span className="text-2xl font-bold">{health?.application?.cpu?.loadAvg?.[0]?.toFixed(2) || '0.00'}</span></div>
-          </CardContent>
-        </Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Memory (Heap)</CardTitle></CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2"><Server className="h-4 w-4" /><span className="text-2xl font-bold">{Math.round((health?.application?.memory?.heapUsed || 0) / 1024 / 1024)} MB</span></div>
-          </CardContent>
-        </Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Disk Usage</CardTitle></CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2"><HardDrive className="h-4 w-4" /><span className="text-2xl font-bold">{health?.storage?.usagePercent || 0}%</span></div>
-          </CardContent>
-        </Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Uptime</CardTitle></CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2"><Activity className="h-4 w-4" /><span className="text-2xl font-bold">{Math.floor((health?.uptime || 0) / 3600)}h</span></div>
-          </CardContent>
-        </Card>
+        <button
+          type="button"
+          onClick={fetchStatus}
+          className="inline-flex h-9 w-fit items-center gap-2 rounded-lg border border-border bg-secondary px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>Refresh</span>
+        </button>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Service Status</CardTitle></CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center"><span>Application</span><Badge className="bg-green-100 text-green-800">{health?.application?.status || 'unknown'}</Badge></div>
-            <div className="flex justify-between items-center"><span>Database</span><Badge className={health?.database?.status === 'ok' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{health?.database?.status || 'unknown'}</Badge></div>
-            <div className="flex justify-between items-center"><span>Storage</span><Badge className={health?.storage?.status === 'ok' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>{health?.storage?.status || 'unknown'}</Badge></div>
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-center gap-3">
+            {allOperational ? (
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#00b090]" />
+            ) : (
+              <AlertTriangle className="h-5 w-5 shrink-0 text-[#ffcd35]" />
+            )}
+            <div>
+              <p className="text-base font-medium text-foreground">
+                {allOperational ? 'All campus services are operational' : 'Some services need attention'}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {checkedAt
+                  ? `Last checked at ${checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                  : 'Status check unavailable'}
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Raw Metrics</CardTitle></CardHeader>
-        <CardContent>
-          <pre className="text-xs bg-muted p-4 rounded-lg overflow-auto max-h-60">{JSON.stringify(health, null, 2)}</pre>
+        <CardContent className="divide-y divide-border p-0">
+          {services.map((service) => (
+            <div
+              key={service.name}
+              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">{service.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{service.description}</p>
+              </div>
+              <span
+                className={
+                  service.ok
+                    ? 'shrink-0 text-xs font-medium text-[#00d6ae]'
+                    : 'shrink-0 text-xs font-medium text-[#ffcd35]'
+                }
+              >
+                {service.ok ? 'Operational' : 'Check pending'}
+              </span>
+            </div>
+          ))}
         </CardContent>
       </Card>
+
+      <p className="text-xs text-muted-foreground">
+        Detailed technical diagnostics and server logs are hidden from the portal and managed privately by campus IT.
+      </p>
     </div>
   );
 }

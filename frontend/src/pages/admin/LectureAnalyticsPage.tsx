@@ -30,13 +30,13 @@ export default function LectureAnalyticsPage() {
   if (!data) return <p className="text-muted-foreground">Failed to load analytics</p>;
 
   const cards = [
-    { title: 'Total Lectures', value: data.totalLectures, icon: BookOpen, color: 'text-blue-600' },
-    { title: "Today's Lectures", value: data.todayLectures, icon: Calendar, color: 'text-green-600' },
-    { title: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, color: 'text-purple-600' },
-    { title: 'Completed', value: data.completedLectures, icon: CheckCircle, color: 'text-emerald-600' },
-    { title: 'Cancelled', value: data.cancelledLectures, icon: XCircle, color: 'text-red-600' },
-    { title: 'Avg Duration', value: `${Math.round(data.averageDuration)} min`, icon: Clock, color: 'text-amber-600' },
-    { title: 'Recordings', value: data.recordingsAvailable, icon: Video, color: 'text-cyan-600' },
+    { title: 'Total Lectures', value: data.totalLectures, icon: BookOpen, color: 'text-[#1d4ed8] dark:text-[#93c5fd]' },
+    { title: "Today's Lectures", value: data.todayLectures, icon: Calendar, color: 'text-[#15803d] dark:text-[#4ade80]' },
+    { title: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, color: 'text-[#b45309] dark:text-[#fbbf24]' },
+    { title: 'Completed', value: data.completedLectures, icon: CheckCircle, color: 'text-[#15803d] dark:text-[#4ade80]' },
+    { title: 'Cancelled', value: data.cancelledLectures, icon: XCircle, color: 'text-[#9f1239] dark:text-[#fda4af]' },
+    { title: 'Avg Duration', value: `${Math.round(data.averageDuration)} min`, icon: Clock, color: 'text-slate-600 dark:text-slate-300' },
+    { title: 'Recordings', value: data.recordingsAvailable, icon: Video, color: 'text-primary' },
   ];
 
   return (

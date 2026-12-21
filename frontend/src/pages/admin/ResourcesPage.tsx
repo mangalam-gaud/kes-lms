@@ -105,7 +105,7 @@ export default function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Resources</h1>
         <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
           <DialogTrigger asChild>
@@ -120,10 +120,10 @@ export default function ResourcesPage() {
               </div>
               <div>
                 <label className="text-sm font-medium">Subject (optional)</label>
-                <Select value={subjectId} onValueChange={setSubjectId}>
+                <Select value={subjectId} onValueChange={(v) => setSubjectId(v === '__NONE__' ? '' : v)}>
                   <SelectTrigger><SelectValue placeholder="All subjects" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All subjects</SelectItem>
+                    <SelectItem value="__NONE__">All subjects</SelectItem>
                     {subjects.map((s) => (
                       <SelectItem key={s.id} value={s.id}>{s.name} ({s.code})</SelectItem>
                     ))}
@@ -143,12 +143,12 @@ export default function ResourcesPage() {
         </Dialog>
       </div>
 
-      <div className="flex gap-2">
-        <Input placeholder="Search resources..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-sm" />
-        <Select value={selectedSubject} onValueChange={(v) => { setSelectedSubject(v); setPage(1); }}>
-          <SelectTrigger className="w-[200px]"><SelectValue placeholder="All subjects" /></SelectTrigger>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input placeholder="Search resources..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="sm:max-w-sm" />
+        <Select value={selectedSubject} onValueChange={(v) => { setSelectedSubject(v === '__NONE__' ? '' : v); setPage(1); }}>
+          <SelectTrigger className="w-full sm:w-[200px]"><SelectValue placeholder="All subjects" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All subjects</SelectItem>
+            <SelectItem value="__NONE__">All subjects</SelectItem>
             {subjects.map((s) => (
               <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
             ))}
@@ -201,7 +201,7 @@ export default function ResourcesPage() {
       </Card>
 
       {total > limit && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">{total} total resources</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>

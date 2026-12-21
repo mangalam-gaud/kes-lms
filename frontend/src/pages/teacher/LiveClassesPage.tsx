@@ -46,9 +46,9 @@ export default function LiveClassesPage() {
           {lectures.map((l) => (
             <Card key={l.id} className="border-green-500/50">
               <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{l.title}</CardTitle>
-                  <Badge className="bg-green-500 animate-pulse">LIVE</Badge>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle className="min-w-0 text-base sm:text-lg">{l.title}</CardTitle>
+                  <Badge className="shrink-0 bg-green-500 animate-pulse">LIVE</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -57,7 +57,7 @@ export default function LiveClassesPage() {
                   <p><span className="text-muted-foreground">Batch:</span> {l.batch.name}</p>
                   {l.joinCode && <p><span className="text-muted-foreground">Join Code:</span> <span className="font-mono">{l.joinCode}</span></p>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="destructive" onClick={() => endClass(l.id)}>
                     <Square className="mr-1 h-4 w-4" /> End Class
                   </Button>

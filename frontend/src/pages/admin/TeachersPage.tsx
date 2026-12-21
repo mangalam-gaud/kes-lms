@@ -70,7 +70,7 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
   const update = (key: string, value: string) => setForm({ ...form, [key]: value });
   return (
     <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="teacherId">Teacher ID *</Label>
           <Input id="teacherId" value={form.teacherId || ''} onChange={(e) => update('teacherId', e.target.value)} disabled={isEdit} required />
@@ -87,7 +87,7 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
           </Select>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="firstName">First Name *</Label>
           <Input id="firstName" value={form.firstName || ''} onChange={(e) => update('firstName', e.target.value)} required />
@@ -97,7 +97,7 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
           <Input id="lastName" value={form.lastName || ''} onChange={(e) => update('lastName', e.target.value)} required />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="email">Email *</Label>
           <Input id="email" type="email" value={form.email || ''} onChange={(e) => update('email', e.target.value)} required />
@@ -107,13 +107,13 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
           <Input id="phone" value={form.phone || ''} onChange={(e) => update('phone', e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="gender">Gender</Label>
-          <Select value={form.gender || ''} onValueChange={(v) => update('gender', v)}>
+          <Select value={form.gender || ''} onValueChange={(v) => update('gender', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               <SelectItem value="MALE">Male</SelectItem>
               <SelectItem value="FEMALE">Female</SelectItem>
               <SelectItem value="OTHER">Other</SelectItem>
@@ -125,7 +125,7 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
           <Input id="dateOfBirth" type="date" value={form.dateOfBirth || ''} onChange={(e) => update('dateOfBirth', e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="qualification">Qualification</Label>
           <Input id="qualification" value={form.qualification || ''} onChange={(e) => update('qualification', e.target.value)} />
@@ -135,17 +135,17 @@ function TeacherFormFields({ form, setForm, departments, isEdit }: {
           <Input id="designation" value={form.designation || ''} onChange={(e) => update('designation', e.target.value)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="experience">Experience (years)</Label>
           <Input id="experience" type="number" min={0} max={60} value={form.experience || ''} onChange={(e) => update('experience', e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="departmentId">Department</Label>
-          <Select value={form.departmentId || ''} onValueChange={(v) => update('departmentId', v)}>
+          <Select value={form.departmentId || ''} onValueChange={(v) => update('departmentId', v === '__NONE__' ? '' : v)}>
             <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">None</SelectItem>
+              <SelectItem value="__NONE__">None</SelectItem>
               {departments.map((d) => (
                 <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
               ))}
@@ -397,9 +397,9 @@ export default function TeachersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">Teacher Management</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting}>
             <Download className="mr-2 h-4 w-4" /> CSV
           </Button>
@@ -415,24 +415,24 @@ export default function TeachersPage() {
           <CardTitle>Filters</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4 items-end">
-            <div className="relative flex-1 min-w-[200px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search teachers..." className="pl-10"
                 value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               />
             </div>
-            <div className="w-40">
-              <Select value={filters.departmentId} onValueChange={(v) => { setFilters({ ...filters, departmentId: v }); setPage(1); }}>
+            <div className="w-full sm:w-40">
+              <Select value={filters.departmentId} onValueChange={(v) => { setFilters({ ...filters, departmentId: v === '__NONE__' ? '' : v }); setPage(1); }}>
                 <SelectTrigger><SelectValue placeholder="Department" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Departments</SelectItem>
+                  <SelectItem value="__NONE__">All Departments</SelectItem>
                   {departments.map((d) => (<SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Select value={filters.status} onValueChange={(v) => { setFilters({ ...filters, status: v }); setPage(1); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -440,7 +440,7 @@ export default function TeachersPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <Select value={filters.availability} onValueChange={(v) => { setFilters({ ...filters, availability: v }); setPage(1); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -457,7 +457,7 @@ export default function TeachersPage() {
       </Card>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -511,9 +511,9 @@ export default function TeachersPage() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {(meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
+          Showing {meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1}-{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
         </div>
         <div className="flex items-center gap-2">
           <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -552,10 +552,10 @@ export default function TeachersPage() {
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>Teacher Profile</DialogTitle></DialogHeader>
           {viewTeacher && (
-            <div className="grid grid-cols-2 gap-4 py-4">
+            <div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-2">
               <div><Label>Teacher ID</Label><p className="font-medium">{viewTeacher.teacherId}</p></div>
               <div><Label>Name</Label><p className="font-medium">{viewTeacher.firstName} {viewTeacher.lastName}</p></div>
-              <div><Label>Email</Label><p>{viewTeacher.user?.email}</p></div>
+              <div><Label>Email</Label><p className="break-all">{viewTeacher.user?.email}</p></div>
               <div><Label>Phone</Label><p>{viewTeacher.phone || '-'}</p></div>
               <div><Label>Gender</Label><p>{viewTeacher.gender || '-'}</p></div>
               <div><Label>Date of Birth</Label><p>{viewTeacher.dateOfBirth ? new Date(viewTeacher.dateOfBirth).toLocaleDateString() : '-'}</p></div>
@@ -565,11 +565,11 @@ export default function TeachersPage() {
               <div><Label>Department</Label><p>{viewTeacher.department?.name || '-'}</p></div>
               <div><Label>Status</Label><Badge variant={statusBadgeVariant[viewTeacher.status] || 'default'}>{viewTeacher.status}</Badge></div>
               <div><Label>Availability</Label><Badge variant={availabilityBadgeVariant[viewTeacher.availability] || 'default'}>{viewTeacher.availability}</Badge></div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <Label>Assigned Subjects</Label>
                 <p>{viewTeacher.subjects.length > 0 ? viewTeacher.subjects.map((s) => s.subject.name).join(', ') : 'None'}</p>
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <Label>Assigned Batches</Label>
                 <p>{viewTeacher.batches.length > 0 ? viewTeacher.batches.map((b) => b.batch.name).join(', ') : 'None'}</p>
               </div>

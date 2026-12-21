@@ -5,9 +5,10 @@ import { reportQuerySchema, createReportSchema, scheduleReportSchema, analyticsQ
 const service = new DashboardService();
 
 export class DashboardController {
-  async getAdminDashboard(_req: Request, res: Response, next: NextFunction) {
+  async getAdminDashboard(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = await service.getAdminDashboard();
+      const forceRefresh = req.query.refresh === 'true';
+      const data = await service.getAdminDashboard(forceRefresh);
       res.json({ success: true, data });
     } catch (err) { next(err); }
   }
@@ -15,7 +16,8 @@ export class DashboardController {
   async getTeacherDashboard(req: Request, res: Response, next: NextFunction) {
     try {
       const user = (req as any).user;
-      const data = await service.getTeacherDashboard(user.id);
+      const forceRefresh = req.query.refresh === 'true';
+      const data = await service.getTeacherDashboard(user.id, forceRefresh);
       res.json({ success: true, data });
     } catch (err) { next(err); }
   }
@@ -23,7 +25,8 @@ export class DashboardController {
   async getStudentDashboard(req: Request, res: Response, next: NextFunction) {
     try {
       const user = (req as any).user;
-      const data = await service.getStudentDashboard(user.id);
+      const forceRefresh = req.query.refresh === 'true';
+      const data = await service.getStudentDashboard(user.id, forceRefresh);
       res.json({ success: true, data });
     } catch (err) { next(err); }
   }

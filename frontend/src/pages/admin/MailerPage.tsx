@@ -12,10 +12,10 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  SENT: 'bg-green-100 text-green-800',
-  FAILED: 'bg-red-100 text-red-800',
-  RETRYING: 'bg-orange-100 text-orange-800',
+  PENDING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  SENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  FAILED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  RETRYING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
 };
 
 type Email = {
@@ -70,13 +70,13 @@ export default function MailerPage() {
   }, [search]);
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Mail className="h-6 w-6" /> Email Logs</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Mail className="h-6 w-6 shrink-0" /> Email Logs</h1>
           <p className="text-sm text-gray-500 mt-1">Track email delivery status and history</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
+        <Button variant="outline" size="sm" className="w-fit shrink-0" onClick={() => setShowFilters(!showFilters)}>
           <Filter className="h-4 w-4 mr-1" /> Filters
         </Button>
       </div>
@@ -151,7 +151,7 @@ export default function MailerPage() {
             </Table>
           )}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-500">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
@@ -168,12 +168,12 @@ export default function MailerPage() {
           {viewEmail && (
             <div className="space-y-3 text-sm">
               <div><span className="font-medium">Subject:</span> <p className="mt-1">{viewEmail.subject}</p></div>
-              <div><span className="font-medium">Recipient:</span> <p className="mt-1">{viewEmail.recipient}</p></div>
+              <div><span className="font-medium">Recipient:</span> <p className="mt-1 break-all">{viewEmail.recipient}</p></div>
               <div><span className="font-medium">Status:</span> <Badge className={STATUS_COLORS[viewEmail.status] || ''}><span className="ml-1">{viewEmail.status}</span></Badge></div>
               {viewEmail.user && <div><span className="font-medium">User:</span> <p className="mt-1">{viewEmail.user.username}</p></div>}
               <div><span className="font-medium">Created:</span> <p className="mt-1">{new Date(viewEmail.createdAt).toLocaleString()}</p></div>
               {viewEmail.sentAt && <div><span className="font-medium">Sent At:</span> <p className="mt-1">{new Date(viewEmail.sentAt).toLocaleString()}</p></div>}
-              {viewEmail.errorMessage && <div><span className="font-medium text-red-600">Error:</span> <p className="mt-1 text-red-600">{viewEmail.errorMessage}</p></div>}
+              {viewEmail.errorMessage && <div><span className="font-medium text-[#fd8bad]">Error:</span> <p className="mt-1 text-[#fd8bad]">{viewEmail.errorMessage}</p></div>}
             </div>
           )}
         </DialogContent>

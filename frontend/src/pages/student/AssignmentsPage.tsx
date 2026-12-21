@@ -99,20 +99,20 @@ export default function StudentAssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Assignments</h1>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Assignments</h1>
+        <div className="flex flex-wrap gap-2">
           <Button variant={tab === 'assignments' ? 'default' : 'outline'} size="sm" onClick={() => setTab('assignments')}>Assignments</Button>
           <Button variant={tab === 'submissions' ? 'default' : 'outline'} size="sm" onClick={() => setTab('submissions')}>My Submissions</Button>
         </div>
       </div>
 
       {analytics && (
-        <div className="grid grid-cols-4 gap-4">
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.total}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Submitted</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.submitted}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Graded</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.graded}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Pending</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{analytics.pending}</p></CardContent></Card>
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-4">
+          <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground">Total</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.total}</p></CardContent></Card>
+          <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground">Submitted</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.submitted}</p></CardContent></Card>
+          <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground">Graded</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.graded}</p></CardContent></Card>
+          <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground">Pending</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.pending}</p></CardContent></Card>
         </div>
       )}
 
@@ -134,7 +134,7 @@ export default function StudentAssignmentsPage() {
                 {loading ? (
                   <TableRow><TableCell colSpan={6} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
                 ) : assignments.length === 0 ? (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No assignments</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="text-center py-10 text-muted-foreground">No assignments published yet. New coursework from your faculty will appear here.</TableCell></TableRow>
                 ) : assignments.map((a: any) => (
                   <TableRow key={a.id}>
                     <TableCell className="font-medium">{a.title}</TableCell>
@@ -143,9 +143,9 @@ export default function StudentAssignmentsPage() {
                     <TableCell>{a.totalMarks}</TableCell>
                     <TableCell>
                       {a.submissions?.[0] ? (
-                        <Badge className={a.submissions[0].status === 'GRADED' ? 'bg-green-100 text-green-800' : a.submissions[0].status === 'SUBMITTED' || a.submissions[0].status === 'LATE_SUBMITTED' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}>{a.submissions[0].status}</Badge>
+                        <Badge className={a.submissions[0].status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : a.submissions[0].status === 'SUBMITTED' || a.submissions[0].status === 'LATE_SUBMITTED' ? 'bg-primary/15 text-brand-300 border border-primary/30' : 'bg-secondary text-muted-foreground border border-border'}>{a.submissions[0].status}</Badge>
                       ) : (
-                        <Badge className="bg-gray-100 text-gray-800">Not Submitted</Badge>
+                        <Badge className="bg-secondary text-muted-foreground border border-border">Not Submitted</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -185,10 +185,10 @@ export default function StudentAssignmentsPage() {
                     <TableCell className="font-medium">{s.assignment?.title}</TableCell>
                     <TableCell>{s.assignment?.subject?.name}</TableCell>
                     <TableCell>{s.marks !== null && s.marks !== undefined ? `${s.marks}/${s.assignment?.totalMarks}` : '-'}</TableCell>
-                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}>{s.status}</Badge></TableCell>
+                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-primary/15 text-brand-300 border border-primary/30'}>{s.status}</Badge></TableCell>
                     <TableCell>{s.fileName ? <span className="text-xs text-muted-foreground">{s.fileName}</span> : '-'}</TableCell>
                     <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-orange-100 text-orange-800">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge className="bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30">Late</Badge> : '-'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -202,7 +202,7 @@ export default function StudentAssignmentsPage() {
           <DialogHeader><DialogTitle>{viewAssignment?.title}</DialogTitle></DialogHeader>
           {viewAssignment && (
             <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div><span className="font-medium">Subject:</span> {viewAssignment.subject?.name}</div>
                 <div><span className="font-medium">Total Marks:</span> {viewAssignment.totalMarks}</div>
                 <div><span className="font-medium">Due Date:</span> {new Date(viewAssignment.dueDate).toLocaleDateString()}</div>
@@ -227,14 +227,14 @@ export default function StudentAssignmentsPage() {
             </div>
             <div className="relative">
               <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-              <span className="relative flex justify-center text-xs text-muted-foreground bg-white px-2">or type your answer</span>
+              <span className="relative flex justify-center text-xs text-muted-foreground bg-popover px-2">or type your answer</span>
             </div>
             <div>
               <label className="text-sm font-medium">Your Answer</label>
               <textarea className="flex min-h-[150px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm mt-1" value={submitContent} onChange={(e) => setSubmitContent(e.target.value)} placeholder="Type your answer here..." />
             </div>
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => { setShowSubmit(false); setSubmitFile(null); }}>Cancel</Button>
             <Button onClick={handleSubmit} disabled={submitting || (!submitContent.trim() && !submitFile)}>{submitting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}Submit</Button>
           </div>

@@ -53,12 +53,12 @@ export default function AvailabilityPage() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <CardTitle>Current Status</CardTitle>
               <p className="text-sm text-muted-foreground mt-1">{profile.firstName} {profile.lastName}</p>
             </div>
-            <Badge variant={STATUS_MAP[selected]?.variant || 'default'} className="text-sm px-3 py-1">{STATUS_MAP[selected]?.label || selected}</Badge>
+            <Badge variant={STATUS_MAP[selected]?.variant || 'default'} className="shrink-0 text-sm px-3 py-1">{STATUS_MAP[selected]?.label || selected}</Badge>
           </div>
         </CardHeader>
         <CardContent>

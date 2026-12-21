@@ -3,9 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Button } from '../../components/ui/button';
 import { Label } from '../../components/ui/label';
 import { Switch } from '../../components/ui/switch';
-import { Badge } from '../../components/ui/badge';
 import { useTheme } from '../../contexts/ThemeContext';
-import { Moon, Sun, Bell, BellOff, HardDrive, Smartphone, Loader2 } from 'lucide-react';
+import { Moon, Sun, Bell, BellOff, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useOnlineStatus } from '../../pwa/registerSW';
 
@@ -97,7 +96,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Theme</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
               <span className="text-sm">Appearance</span>
@@ -117,35 +116,35 @@ export default function SettingsPage() {
             <p className="text-sm text-muted-foreground">Loading preferences...</p>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4" />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Bell className="h-4 w-4 shrink-0" />
                   <Label className="text-sm">Push Notifications</Label>
                 </div>
-                <Switch checked={prefs.pushNotifications} onCheckedChange={() => togglePref('pushNotifications')} disabled={saving} />
+                <Switch className="shrink-0" checked={prefs.pushNotifications} onCheckedChange={() => togglePref('pushNotifications')} disabled={saving} />
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BellOff className="h-4 w-4" />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <BellOff className="h-4 w-4 shrink-0" />
                   <Label className="text-sm">Email Notifications</Label>
                 </div>
-                <Switch checked={prefs.emailNotifications} onCheckedChange={() => togglePref('emailNotifications')} disabled={saving} />
+                <Switch className="shrink-0" checked={prefs.emailNotifications} onCheckedChange={() => togglePref('emailNotifications')} disabled={saving} />
               </div>
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">Assignment Alerts</Label>
-                <Switch checked={prefs.assignmentAlerts} onCheckedChange={() => togglePref('assignmentAlerts')} disabled={saving} />
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 text-sm">Assignment Alerts</Label>
+                <Switch className="shrink-0" checked={prefs.assignmentAlerts} onCheckedChange={() => togglePref('assignmentAlerts')} disabled={saving} />
               </div>
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">Exam Alerts</Label>
-                <Switch checked={prefs.examAlerts} onCheckedChange={() => togglePref('examAlerts')} disabled={saving} />
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 text-sm">Exam Alerts</Label>
+                <Switch className="shrink-0" checked={prefs.examAlerts} onCheckedChange={() => togglePref('examAlerts')} disabled={saving} />
               </div>
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">Attendance Alerts</Label>
-                <Switch checked={prefs.attendanceAlerts} onCheckedChange={() => togglePref('attendanceAlerts')} disabled={saving} />
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 text-sm">Attendance Alerts</Label>
+                <Switch className="shrink-0" checked={prefs.attendanceAlerts} onCheckedChange={() => togglePref('attendanceAlerts')} disabled={saving} />
               </div>
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">General Announcements</Label>
-                <Switch checked={prefs.generalAnnouncements} onCheckedChange={() => togglePref('generalAnnouncements')} disabled={saving} />
+              <div className="flex items-center justify-between gap-4">
+                <Label className="min-w-0 text-sm">General Announcements</Label>
+                <Switch className="shrink-0" checked={prefs.generalAnnouncements} onCheckedChange={() => togglePref('generalAnnouncements')} disabled={saving} />
               </div>
               <div className="pt-2">
                 <Button size="sm" variant="outline" onClick={handlePushSubscribe}>Request Push Permission</Button>
@@ -156,36 +155,21 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Storage & Connectivity</CardTitle></CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <Smartphone className="h-4 w-4" />
-                <span className="text-sm">PWA Installed</span>
-              </div>
-              <Badge variant="outline">{window.matchMedia('(display-mode: standalone)').matches ? 'Yes' : 'No'}</Badge>
-            </div>
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <HardDrive className="h-4 w-4" />
-                <span className="text-sm">Online Status</span>
-              </div>
-              <Badge className={online ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{online ? 'Online' : 'Offline'}</Badge>
-            </div>
+        <CardHeader><CardTitle className="text-base font-medium">Portal Access</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <span className="text-muted-foreground">Connection</span>
+            <span className={online ? 'text-xs font-medium text-[#00d6ae]' : 'text-xs font-medium text-[#fd8bad]'}>
+              {online ? 'Connected' : 'Offline mode'}
+            </span>
           </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader><CardTitle className="text-base">Application Information</CardTitle></CardHeader>
-        <CardContent>
-          <div className="grid gap-3 md:grid-cols-2">
-            <div><p className="text-sm font-medium">Name</p><p className="text-sm text-muted-foreground">KES LMS</p></div>
-            <div><p className="text-sm font-medium">Version</p><p className="text-sm text-muted-foreground">1.0.0</p></div>
-            <div><p className="text-sm font-medium">Browser</p><p className="text-sm text-muted-foreground">{navigator.userAgent.split('/')[0]}</p></div>
-            <div><p className="text-sm font-medium">Platform</p><p className="text-sm text-muted-foreground">{navigator.platform}</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <span className="text-muted-foreground">Portal address</span>
+            <span className="break-all font-mono text-xs text-foreground">keslms.ai.studio</span>
           </div>
+          <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+            To switch to a different account, sign out first and sign in again with the next account’s credentials.
+          </p>
         </CardContent>
       </Card>
     </div>

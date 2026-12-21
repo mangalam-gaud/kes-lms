@@ -12,16 +12,16 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const TYPE_COLORS: Record<string, string> = {
-  INFORMATION: 'bg-blue-100 text-blue-800',
-  SUCCESS: 'bg-green-100 text-green-800',
-  WARNING: 'bg-yellow-100 text-yellow-800',
-  ERROR: 'bg-red-100 text-red-800',
+  INFORMATION: 'bg-primary/15 text-brand-300 border border-primary/30',
+  SUCCESS: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  WARNING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  ERROR: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  UNREAD: 'bg-blue-100 text-blue-800',
-  READ: 'bg-gray-100 text-gray-800',
-  ARCHIVED: 'bg-yellow-100 text-yellow-800',
+  UNREAD: 'bg-primary/15 text-brand-300 border border-primary/30',
+  READ: 'bg-secondary text-muted-foreground border border-border',
+  ARCHIVED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
 };
 
 type Notification = {
@@ -111,15 +111,15 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Bell className="h-6 w-6" /> Notification Center</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Bell className="h-6 w-6 shrink-0" /> Notification Center</h1>
           <p className="text-sm text-gray-500 mt-1">
             {meta.unreadCount > 0 ? <span className="font-semibold text-blue-600">{meta.unreadCount} unread</span> : 'No unread notifications'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4 mr-1" /> Filters</Button>
           <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={meta.unreadCount === 0}><CheckCheck className="h-4 w-4 mr-1" /> Mark All Read</Button>
         </div>
@@ -209,7 +209,7 @@ export default function NotificationsPage() {
             </Table>
           )}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+            <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-500">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
@@ -235,7 +235,7 @@ export default function NotificationsPage() {
                 <p>Received: {new Date(viewNotif.createdAt).toLocaleString()}</p>
                 {viewNotif.readAt && <p>Read: {new Date(viewNotif.readAt).toLocaleString()}</p>}
                 {viewNotif.referenceType && <p>Reference: {viewNotif.referenceType} {viewNotif.referenceId && `(${viewNotif.referenceId.slice(0, 8)}...)`}</p>}
-                {viewNotif.link && <p>Link: <a href={viewNotif.link} className="text-blue-600 underline" target="_blank" rel="noopener">{viewNotif.link}</a></p>}
+                {viewNotif.link && <p className="break-all">Link: <a href={viewNotif.link} className="text-blue-600 underline" target="_blank" rel="noopener">{viewNotif.link}</a></p>}
               </div>
             </div>
           )}

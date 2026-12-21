@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0E1F3D"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" stroke="#C9A24B" stroke-opacity="0.38" stroke-width="1.25"/>
+  <!-- Rising scholarship star / beacon -->
+  <path d="M32 10L34.3 16.2L40.5 18.5L34.3 20.8L32 27L29.7 20.8L23.5 18.5L29.7 16.2L32 10Z" fill="#D4AF5A"/>
+  <!-- Open book left wing -->
+  <path d="M30.5 32.5C25.5 28.8 18.8 28.2 13 30.2V45.8C18.8 43.9 25.5 44.5 30.5 48.2V32.5Z" fill="#FFFFFF"/>
+  <!-- Open book right wing -->
+  <path d="M33.5 32.5C38.5 28.8 45.2 28.2 51 30.2V45.8C45.2 43.9 38.5 44.5 33.5 48.2V32.5Z" fill="#DCE4F0"/>
+  <!-- Subtle gold spine rule -->
+  <path d="M13 49.4C19.2 47.4 26 48 32 52C38 48 44.8 47.4 51 49.4" stroke="#C9A24B" stroke-width="2" stroke-linecap="round"/>
+</svg>
