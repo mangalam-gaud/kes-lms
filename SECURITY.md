@@ -53,11 +53,6 @@ The project implements the following security controls:
 - **Data encryption** — AES-256-GCM for AI API keys and backups
 - **File validation** — extension + MIME type check; script blocklist
 - **Helmet.js** — security headers (CSP, HSTS, X-Frame-Options)
-- **HTTPS enforced** — production requires TLS (Cloudflare Full Strict or Let's Encrypt)
+- **HTTPS enforced** — production requires TLS
 
-See [docs/SECURITY_ASSESSMENT.md](docs/SECURITY_ASSESSMENT.md) for the full security audit.
-
-## Known Security Defects
-
-Tracked in [docs/DEFECT_REPORT.md](docs/DEFECT_REPORT.md) with severity ratings.  
-Critical and High-severity items are prioritized for the next release.
+Reports are reviewed confidentially and prioritized by severity. Do not disclose details publicly until a fix is released.

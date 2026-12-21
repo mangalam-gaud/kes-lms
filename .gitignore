@@ -10,12 +10,22 @@ build/
 
 # --- Environment files ---
 .env
-.env.local
-.env.production
-.env.development
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+
+# --- Local tooling & agent artifacts ---
+.neon
+.agents/
+.aistudio/
+skills-lock.json
 
 # --- Logs ---
 logs/
+backend/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
