@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { Slider } from '../ui/slider';
 import { Button } from '../ui/button';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
 
 interface WatermarkConfig {
   name: string;
@@ -137,7 +137,7 @@ export function VideoPlayer({
   };
 
   return (
-    <div ref={containerRef} className={cn('relative group bg-black rounded-lg overflow-hidden', className)}>
+    <div ref={containerRef} className={cn('relative group overflow-hidden rounded-sm border border-border bg-surface-0', className)}>
       <video
         ref={videoRef}
         src={src}
@@ -154,8 +154,8 @@ export function VideoPlayer({
       />
 
       {watermark && (
-        <div className="absolute top-4 left-4 pointer-events-none z-10">
-          <div className="bg-black/60 text-white text-xs px-2 py-1 rounded" style={{ opacity: 0.5 }}>
+        <div className="absolute top-3 left-3 pointer-events-none z-10">
+          <div className="rounded-sm border border-linen-100/15 bg-surface-0/75 px-2 py-1 font-mono text-[11px] tabular-nums text-linen-100/60">
             {watermark.name} | {watermark.studentId} | {new Date().toLocaleDateString()}
           </div>
         </div>
@@ -165,18 +165,19 @@ export function VideoPlayer({
         <Button
           variant="ghost"
           size="icon"
-          className="pointer-events-auto w-16 h-16 rounded-full bg-black/50 hover:bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+          aria-label={isPlaying ? 'Pause video' : 'Play video'}
+          className="pointer-events-auto h-14 w-14 rounded-sm border border-linen-100/25 bg-surface-0/75 text-linen-100 opacity-0 transition-opacity hover:bg-surface-0/90 hover:text-linen-50 group-hover:opacity-100"
           onClick={togglePlay}
         >
           {isPlaying ? (
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           )}
         </Button>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute bottom-0 left-0 right-0 border-t border-linen-100/15 bg-surface-0/85 p-3 backdrop-blur-sm opacity-0 transition-opacity group-hover:opacity-100">
         <Slider
           value={[duration > 0 ? (currentTime / duration) * 100 : 0]}
           onValueChange={handleSliderChange}
@@ -184,18 +185,30 @@ export function VideoPlayer({
           step={0.1}
           className="mb-2"
         />
-        <div className="flex items-center justify-between text-white text-sm">
+        <div className="flex items-center justify-between text-linen-100 text-xs">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-white hover:text-white/80" onClick={togglePlay}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              className="h-8 w-8 text-linen-100 hover:bg-linen-100/10 hover:text-linen-50"
+              onClick={togglePlay}
+            >
               {isPlaying ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
               ) : (
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               )}
             </Button>
-            <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
+            <span className="font-mono tabular-nums">{formatTime(currentTime)} / {formatTime(duration)}</span>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-white hover:text-white/80" onClick={toggleFullscreen}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle fullscreen"
+            className="h-8 w-8 text-linen-100 hover:bg-linen-100/10 hover:text-linen-50"
+            onClick={toggleFullscreen}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
           </Button>
         </div>

@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { Loader2, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -15,6 +16,13 @@ interface Recording {
   watchCount: number; completionCount: number; createdAt: string;
   lecture?: { id: string; title: string; subject: { name: string }; batch: { name: string } };
 }
+
+const statusVariants: Record<string, 'warning' | 'success' | 'destructive' | 'secondary'> = {
+  PROCESSING: 'warning',
+  AVAILABLE: 'success',
+  FAILED: 'destructive',
+  DELETED: 'secondary',
+};
 
 export default function TeacherRecordingsPage() {
   const [recordings, setRecordings] = useState<Recording[]>([]);
@@ -41,19 +49,16 @@ export default function TeacherRecordingsPage() {
     } catch (err: any) { toast.error(err.message); }
   }
 
-  const sc: Record<string, string> = {
-    PROCESSING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
-    AVAILABLE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25',
-    FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25',
-    DELETED: 'bg-secondary text-muted-foreground border border-border',
-  };
-
   function fmtDuration(s: number | null) { if (!s) return '-'; const m = Math.floor(s / 60); return `${m}m ${s % 60}s`; }
   function fmtSize(b: number | null) { if (!b) return '-'; return b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`; }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">My Recordings</h1>
+      <DashboardHero
+        eyebrow="Lecture archive"
+        title="My Recordings"
+        description="Archived session captures, processing status, and on-demand playback."
+      />
 
       <Card>
         <CardContent className="p-0">
@@ -70,19 +75,21 @@ export default function TeacherRecordingsPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-12 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : recordings.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12 text-muted-foreground">No recordings</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-12 text-center font-mono text-xs text-muted-foreground">No recordings</TableCell></TableRow>
               ) : recordings.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.lecture?.title || r.fileName}</TableCell>
-                  <TableCell><span className="text-xs text-muted-foreground">{r.lecture?.subject?.name} / {r.lecture?.batch?.name}</span></TableCell>
-                  <TableCell><Badge className={sc[r.status] || 'bg-secondary text-muted-foreground border border-border'}>{r.status}</Badge></TableCell>
-                  <TableCell>{fmtDuration(r.duration)}</TableCell>
-                  <TableCell>{fmtSize(r.storageSize)}</TableCell>
+                  <TableCell className="font-medium text-foreground">{r.lecture?.title || r.fileName}</TableCell>
+                  <TableCell><span className="text-[12.5px] text-muted-foreground">{r.lecture?.subject?.name} / {r.lecture?.batch?.name}</span></TableCell>
+                  <TableCell><Badge variant={statusVariants[r.status] || 'secondary'}>{r.status}</Badge></TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{fmtDuration(r.duration)}</TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{fmtSize(r.storageSize)}</TableCell>
                   <TableCell className="text-right">
                     {r.status === 'AVAILABLE' && (
-                      <Button size="icon" variant="ghost" onClick={() => getPlayUrl(r.id)}><Play className="h-4 w-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label="Play recording" title="Play recording" onClick={() => getPlayUrl(r.id)}>
+                        <Play className="h-4 w-4 text-primary" />
+                      </Button>
                     )}
                   </TableCell>
                 </TableRow>
@@ -96,11 +103,11 @@ export default function TeacherRecordingsPage() {
         <DialogContent className="sm:max-w-4xl">
           <DialogHeader><DialogTitle>Play Recording</DialogTitle></DialogHeader>
           {playUrl ? (
-            <video controls className="w-full rounded-lg" autoPlay>
+            <video controls className="w-full rounded-sm border border-border bg-foreground" autoPlay>
               <source src={playUrl} type="video/mp4" />
             </video>
           ) : (
-            <p className="text-center text-muted-foreground py-8">No URL available</p>
+            <p className="py-8 text-center font-mono text-xs text-muted-foreground">No URL available</p>
           )}
         </DialogContent>
       </Dialog>

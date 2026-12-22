@@ -6,6 +6,7 @@ import { AppError } from '../../middleware/errorHandler';
 import { LoginResponse, AuthTokens, UserSessionResponse, UserDeviceResponse, SecurityLogResponse } from './auth.types';
 import { logger } from '../../utils/logger';
 import { getRedis } from '../../config/redis';
+import { getPermissionsForRole } from '../../config/rbac';
 import { DashboardService } from '../dashboard/service';
 import crypto from 'crypto';
 
@@ -24,7 +25,7 @@ function setMeCache(userId: string, value: Record<string, unknown>) {
   meCache.set(userId, { value, expiresAt: Date.now() + ME_CACHE_TTL_MS });
 }
 
-function invalidateMeCache(userId: string) {
+export function invalidateMeCache(userId: string) {
   meCache.delete(userId);
 }
 
@@ -114,6 +115,13 @@ export class AuthService {
 
     const profile = user.teacherProfile || user.studentProfile;
     const roleName = user.role.name;
+    const permissions = getPermissionsForRole(roleName);
+    const resolvedProfile = {
+      firstName: profile?.firstName || user.firstName || '',
+      lastName: profile?.lastName || user.lastName || '',
+      phone: profile?.phone ?? user.phone ?? null,
+      imageUrl: profile?.profilePhoto || user.profilePhoto || null,
+    };
 
     setMeCache(user.id, {
       id: user.id,
@@ -123,11 +131,10 @@ export class AuthService {
       emailVerified: user.emailVerified,
       mustChangePassword: user.mustChangePassword,
       status: 'ACTIVE',
+      permissions,
       profile: {
         id: profile?.id,
-        firstName: profile?.firstName || '',
-        lastName: profile?.lastName || '',
-        imageUrl: profile?.profilePhoto || null,
+        ...resolvedProfile,
       },
     });
 
@@ -141,11 +148,8 @@ export class AuthService {
         id: user.id,
         role: roleName,
         email: user.email,
-        profile: {
-          firstName: profile?.firstName || '',
-          lastName: profile?.lastName || '',
-          imageUrl: profile?.profilePhoto || null,
-        },
+        permissions,
+        profile: resolvedProfile,
       },
       mustChangePassword: user.mustChangePassword,
       accessToken: tokens.accessToken,
@@ -315,20 +319,24 @@ export class AuthService {
     if (!user) throw new AppError(404, 'User not found');
 
     const profile = user.teacherProfile || user.studentProfile;
+    const roleName = user.role.name;
+    const permissions = getPermissionsForRole(roleName);
 
     const payload = {
       id: user.id,
       username: user.username,
-      role: user.role.name,
+      role: roleName,
       email: user.email,
       emailVerified: user.emailVerified,
       mustChangePassword: user.mustChangePassword,
       status: user.status,
+      permissions,
       profile: {
         id: profile?.id,
-        firstName: profile?.firstName || '',
-        lastName: profile?.lastName || '',
-        imageUrl: profile?.profilePhoto || null,
+        firstName: profile?.firstName || user.firstName || '',
+        lastName: profile?.lastName || user.lastName || '',
+        phone: profile?.phone ?? user.phone ?? null,
+        imageUrl: profile?.profilePhoto || user.profilePhoto || null,
       },
     };
     setMeCache(userId, payload);

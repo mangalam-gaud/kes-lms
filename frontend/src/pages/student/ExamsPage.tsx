@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card, CardContent } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
@@ -134,52 +134,109 @@ export default function ExamsPage() {
   });
 
   const getStatusBadge = (status: string) => {
-    const colors: Record<string, string> = {
-      PUBLISHED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-      LIVE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-      UPCOMING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-      COMPLETED: 'bg-secondary text-muted-foreground border border-border',
-      CANCELLED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
-    };
-    return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{status}</Badge>;
+    const variant: 'success' | 'warning' | 'destructive' | 'secondary' | 'default' =
+      status === 'LIVE'
+        ? 'success'
+        : status === 'PUBLISHED'
+        ? 'default'
+        : status === 'UPCOMING'
+        ? 'warning'
+        : status === 'CANCELLED'
+        ? 'destructive'
+        : 'secondary';
+    return <Badge variant={variant}>{status}</Badge>;
   };
 
   const getAttemptStatusBadge = (status: string, passed?: boolean) => {
-    const colors: Record<string, string> = {
-      NOT_STARTED: 'bg-secondary text-muted-foreground border border-border',
-      IN_PROGRESS: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-      SUBMITTED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-      AUTO_SUBMITTED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-      EVALUATED: passed ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
-    };
-    const label = status === 'EVALUATED' ? (passed ? 'PASS' : 'FAIL') : status;
-    return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{label}</Badge>;
+    const variant: 'success' | 'warning' | 'destructive' | 'secondary' | 'default' =
+      status === 'SUBMITTED'
+        ? 'success'
+        : status === 'IN_PROGRESS'
+        ? 'default'
+        : status === 'AUTO_SUBMITTED'
+        ? 'warning'
+        : status === 'EVALUATED'
+        ? passed
+          ? 'success'
+          : 'destructive'
+        : 'secondary';
+    const label = status === 'EVALUATED' ? (passed ? 'PASS' : 'FAIL') : status.replace(/_/g, ' ');
+    return <Badge variant={variant}>{label}</Badge>;
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold sm:text-2xl">Examinations</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button variant={tab === 'available' ? 'default' : 'outline'} size="sm" onClick={() => setTab('available')}>Available Exams</Button>
-          <Button variant={tab === 'attempts' ? 'default' : 'outline'} size="sm" onClick={() => setTab('attempts')}>My Attempts</Button>
+    <div className="space-y-6 animate-fade-up">
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker flex items-center gap-2 text-brass">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Assessment hall</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Examinations
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground">
+            Scheduled papers, active examination windows, and past attempt records.
+          </p>
+        </div>
+        <div className="flex w-fit shrink-0 divide-x divide-border rounded-sm border border-border bg-secondary/40">
+          <button
+            type="button"
+            onClick={() => setTab('available')}
+            className={`px-3.5 py-2 text-[12.5px] font-medium transition-colors ${
+              tab === 'available'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+            }`}
+          >
+            Available Exams
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('attempts')}
+            className={`px-3.5 py-2 text-[12.5px] font-medium transition-colors ${
+              tab === 'attempts'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+            }`}
+          >
+            My Attempts
+          </button>
         </div>
       </div>
 
       {tab === 'available' && (
         <>
-          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-4">
-            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><BookOpen className="h-3.5 w-3.5 shrink-0" />Available Exams</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.available}</p></CardContent></Card>
-            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><CheckCircle className="h-3.5 w-3.5 shrink-0" />Completed</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.completed}</p></CardContent></Card>
-            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><Clock className="h-3.5 w-3.5 shrink-0" />Pending</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.pending}</p></CardContent></Card>
-            <Card><CardHeader className="p-3 pb-1 sm:p-4 sm:pb-1"><CardTitle className="text-xs font-normal text-muted-foreground flex items-center gap-2"><AlertTriangle className="h-3.5 w-3.5 shrink-0" />Missed</CardTitle></CardHeader><CardContent className="p-3 pt-0 sm:p-4 sm:pt-0"><p className="text-xl sm:text-2xl font-medium tabular-nums">{analytics.missed}</p></CardContent></Card>
+          <div className="grid divide-y divide-border border-b border-foreground/15 sm:grid-cols-2 sm:divide-y-0 md:grid-cols-4 md:divide-x">
+            {[
+              { label: 'Available exams', value: analytics.available, icon: BookOpen, tone: 'text-foreground' },
+              { label: 'Completed', value: analytics.completed, icon: CheckCircle, tone: 'text-pine-600 dark:text-pine-300' },
+              { label: 'Pending', value: analytics.pending, icon: Clock, tone: analytics.pending > 0 ? 'text-brass-600 dark:text-brass-300' : 'text-foreground' },
+              { label: 'Missed', value: analytics.missed, icon: AlertTriangle, tone: analytics.missed > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-foreground' },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className={`px-5 py-4 ${idx % 2 === 1 ? 'sm:border-l sm:border-border md:border-l-0' : ''} ${idx >= 2 ? 'sm:border-t sm:border-border md:border-t-0' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="editorial-kicker text-muted-foreground">{item.label}</span>
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-brass/80" />
+                  </div>
+                  <p className={`mt-2 font-display text-[32px] font-medium leading-none tabular-nums ${item.tone}`}>
+                    {item.value}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
             <div className="w-full sm:flex-1">
-              <Input placeholder="Search by title..." value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder="Search by exam title…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="w-full sm:w-48">
+            <div className="w-full sm:w-52">
               <Select value={subjectFilter} onValueChange={setSubjectFilter}>
                 <SelectTrigger><SelectValue placeholder="All Subjects" /></SelectTrigger>
                 <SelectContent>
@@ -191,7 +248,7 @@ export default function ExamsPage() {
           </div>
 
           <Card>
-            <CardContent className="p-0">
+            <CardContent className="p-0 sm:p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -207,26 +264,27 @@ export default function ExamsPage() {
                 </TableHeader>
                 <TableBody>
                   {loading ? (
-                    <TableRow><TableCell colSpan={8} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-brass" /></TableCell></TableRow>
                   ) : filteredExams.length === 0 ? (
-                    <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">No exams scheduled yet. Upcoming assessments will appear here.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="py-12 text-center font-mono text-[12px] text-muted-foreground">No exams scheduled yet. Upcoming assessments will appear here.</TableCell></TableRow>
                   ) : filteredExams.map(exam => (
                     <TableRow key={exam.id}>
-                      <TableCell className="font-medium">{exam.title}</TableCell>
-                      <TableCell>{exam.subject?.name}</TableCell>
-                      <TableCell>{exam.durationMinutes} min</TableCell>
-                      <TableCell>{exam.totalMarks}</TableCell>
-                      <TableCell>{new Date(exam.startDate).toLocaleDateString()}</TableCell>
-                      <TableCell>{new Date(exam.endDate).toLocaleDateString()}</TableCell>
+                      <TableCell className="font-medium text-foreground">{exam.title}</TableCell>
+                      <TableCell className="text-muted-foreground">{exam.subject?.name}</TableCell>
+                      <TableCell className="font-mono text-[12px] tabular-nums">{exam.durationMinutes} min</TableCell>
+                      <TableCell className="font-mono text-[12px] tabular-nums">{exam.totalMarks}</TableCell>
+                      <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{new Date(exam.startDate).toLocaleDateString()}</TableCell>
+                      <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{new Date(exam.endDate).toLocaleDateString()}</TableCell>
                       <TableCell>{getStatusBadge(exam.status)}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
+                        <div className="flex justify-end gap-1.5">
                           {canStart(exam) && (
                             <Button variant="default" size="sm" disabled={starting === exam.id} onClick={() => handleStartExam(exam)}>
-                              {starting === exam.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                              {starting === exam.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+                              <span>{exam.attempt?.status === 'IN_PROGRESS' ? 'Resume' : 'Begin'}</span>
                             </Button>
                           )}
-                          <Button variant="ghost" size="sm" onClick={() => { setViewExam(exam); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="sm" aria-label={`Inspect ${exam.title}`} onClick={() => { setViewExam(exam); setShowView(true); }}><Eye className="h-3.5 w-3.5" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -240,7 +298,7 @@ export default function ExamsPage() {
 
       {tab === 'attempts' && (
         <Card>
-          <CardContent className="p-0">
+          <CardContent className="p-0 sm:p-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -255,25 +313,26 @@ export default function ExamsPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                  <TableRow><TableCell colSpan={7} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-brass" /></TableCell></TableRow>
                 ) : attempts.length === 0 ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No attempts yet</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={7} className="py-12 text-center font-mono text-[12px] text-muted-foreground">No examination attempts recorded yet.</TableCell></TableRow>
                 ) : attempts.map(attempt => (
                   <TableRow key={attempt.id}>
-                    <TableCell className="font-medium">{attempt.exam?.title}</TableCell>
-                    <TableCell>{attempt.exam?.subject?.name}</TableCell>
+                    <TableCell className="font-medium text-foreground">{attempt.exam?.title}</TableCell>
+                    <TableCell className="text-muted-foreground">{attempt.exam?.subject?.name}</TableCell>
                     <TableCell>{getAttemptStatusBadge(attempt.status, attempt.passed)}</TableCell>
-                    <TableCell>{attempt.score !== undefined && attempt.score !== null ? `${attempt.score}/${attempt.totalMarks || '-'}` : '-'}</TableCell>
-                    <TableCell>{attempt.percentage !== undefined && attempt.percentage !== null ? `${attempt.percentage}%` : '-'}</TableCell>
-                    <TableCell>{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : '-'}</TableCell>
+                    <TableCell className="font-mono text-[12px] tabular-nums">{attempt.score !== undefined && attempt.score !== null ? `${attempt.score}/${attempt.totalMarks || '—'}` : '—'}</TableCell>
+                    <TableCell className="font-mono text-[12px] tabular-nums">{attempt.percentage !== undefined && attempt.percentage !== null ? `${attempt.percentage}%` : '—'}</TableCell>
+                    <TableCell className="font-mono text-[11.5px] text-muted-foreground tabular-nums">{attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleString() : '—'}</TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-1.5">
                         {attempt.status === 'IN_PROGRESS' && (
                           <Button variant="default" size="sm" onClick={() => navigate(`/student/exams/attempt/${attempt.examId}`)}>
-                            <Play className="h-4 w-4 mr-1" />Continue
+                            <Play className="h-3.5 w-3.5" />
+                            <span>Continue</span>
                           </Button>
                         )}
-                        <Button variant="ghost" size="sm" onClick={() => { setViewAttempt(attempt); setShowAttemptView(true); }}><Eye className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="sm" aria-label={`View ${attempt.exam?.title}`} onClick={() => { setViewAttempt(attempt); setShowAttemptView(true); }}><Eye className="h-3.5 w-3.5" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -288,17 +347,17 @@ export default function ExamsPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>{viewExam?.title}</DialogTitle></DialogHeader>
           {viewExam && (
-            <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div><span className="font-medium">Subject:</span> {viewExam.subject?.name}</div>
-                <div><span className="font-medium">Total Marks:</span> {viewExam.totalMarks}</div>
-                <div><span className="font-medium">Duration:</span> {viewExam.durationMinutes} minutes</div>
-                <div><span className="font-medium">Start:</span> {new Date(viewExam.startDate).toLocaleString()}</div>
-                <div><span className="font-medium">End:</span> {new Date(viewExam.endDate).toLocaleString()}</div>
-                <div><span className="font-medium">Status:</span> {getStatusBadge(viewExam.status)}</div>
+            <div className="space-y-4 text-[13.5px]">
+              <div className="grid grid-cols-1 divide-y divide-border rounded-sm border border-border bg-secondary/35 sm:grid-cols-2 sm:divide-y-0">
+                <div className="p-3 sm:border-b sm:border-r sm:border-border"><span className="editorial-kicker block text-muted-foreground">Subject</span><span className="mt-1 block font-medium text-foreground">{viewExam.subject?.name}</span></div>
+                <div className="p-3 sm:border-b sm:border-border"><span className="editorial-kicker block text-muted-foreground">Total marks</span><span className="mt-1 block font-mono tabular-nums text-foreground">{viewExam.totalMarks}</span></div>
+                <div className="p-3 sm:border-b sm:border-r sm:border-border"><span className="editorial-kicker block text-muted-foreground">Duration</span><span className="mt-1 block font-mono tabular-nums text-foreground">{viewExam.durationMinutes} min</span></div>
+                <div className="p-3 sm:border-b sm:border-border"><span className="editorial-kicker block text-muted-foreground">Status</span><div className="mt-1">{getStatusBadge(viewExam.status)}</div></div>
+                <div className="p-3 sm:border-r sm:border-border"><span className="editorial-kicker block text-muted-foreground">Opens</span><span className="mt-1 block font-mono text-[12px] tabular-nums text-foreground">{new Date(viewExam.startDate).toLocaleString()}</span></div>
+                <div className="p-3"><span className="editorial-kicker block text-muted-foreground">Closes</span><span className="mt-1 block font-mono text-[12px] tabular-nums text-foreground">{new Date(viewExam.endDate).toLocaleString()}</span></div>
               </div>
-              {viewExam.description && <div><span className="font-medium">Description:</span><p className="mt-1 whitespace-pre-wrap">{viewExam.description}</p></div>}
-              {viewExam.instructions && <div><span className="font-medium">Instructions:</span><p className="mt-1 whitespace-pre-wrap">{viewExam.instructions}</p></div>}
+              {viewExam.description && <div><span className="editorial-kicker text-muted-foreground">Description</span><p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-foreground">{viewExam.description}</p></div>}
+              {viewExam.instructions && <div><span className="editorial-kicker text-muted-foreground">Instructions</span><p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-foreground">{viewExam.instructions}</p></div>}
             </div>
           )}
         </DialogContent>
@@ -308,14 +367,12 @@ export default function ExamsPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Attempt Details</DialogTitle></DialogHeader>
           {viewAttempt && (
-            <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div><span className="font-medium">Exam:</span> {viewAttempt.exam?.title}</div>
-                <div><span className="font-medium">Status:</span> {getAttemptStatusBadge(viewAttempt.status, viewAttempt.passed)}</div>
-                {viewAttempt.score !== undefined && viewAttempt.score !== null && <div><span className="font-medium">Score:</span> {viewAttempt.score}/{viewAttempt.totalMarks || '-'}</div>}
-                {viewAttempt.percentage !== undefined && viewAttempt.percentage !== null && <div><span className="font-medium">Percentage:</span> {viewAttempt.percentage}%</div>}
-                <div><span className="font-medium">Submitted:</span> {viewAttempt.submittedAt ? new Date(viewAttempt.submittedAt).toLocaleString() : 'Not submitted'}</div>
-              </div>
+            <div className="grid grid-cols-1 divide-y divide-border rounded-sm border border-border bg-secondary/35 text-[13.5px] sm:grid-cols-2 sm:divide-y-0">
+              <div className="p-3 sm:border-b sm:border-r sm:border-border"><span className="editorial-kicker block text-muted-foreground">Exam</span><span className="mt-1 block font-medium text-foreground">{viewAttempt.exam?.title}</span></div>
+              <div className="p-3 sm:border-b sm:border-border"><span className="editorial-kicker block text-muted-foreground">Status</span><div className="mt-1">{getAttemptStatusBadge(viewAttempt.status, viewAttempt.passed)}</div></div>
+              {viewAttempt.score !== undefined && viewAttempt.score !== null && <div className="p-3 sm:border-b sm:border-r sm:border-border"><span className="editorial-kicker block text-muted-foreground">Score</span><span className="mt-1 block font-mono tabular-nums text-foreground">{viewAttempt.score}/{viewAttempt.totalMarks || '—'}</span></div>}
+              {viewAttempt.percentage !== undefined && viewAttempt.percentage !== null && <div className="p-3 sm:border-b sm:border-border"><span className="editorial-kicker block text-muted-foreground">Percentage</span><span className="mt-1 block font-mono tabular-nums text-foreground">{viewAttempt.percentage}%</span></div>}
+              <div className="p-3 sm:col-span-2"><span className="editorial-kicker block text-muted-foreground">Submitted</span><span className="mt-1 block font-mono text-[12px] tabular-nums text-foreground">{viewAttempt.submittedAt ? new Date(viewAttempt.submittedAt).toLocaleString() : 'Not submitted'}</span></div>
             </div>
           )}
         </DialogContent>

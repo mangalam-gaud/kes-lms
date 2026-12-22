@@ -276,12 +276,12 @@ export default function CommandPalette({
       role="dialog"
       aria-modal="true"
       aria-label="Quick command palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#0e1117]/65 px-4 pt-[14vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#0d1210]/70 px-4 pt-[14vh] backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="animate-fade-up w-full max-w-lg overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-2xl">
+      <div className="animate-fade-up w-full max-w-lg overflow-hidden rounded-sm border border-foreground/15 bg-popover text-popover-foreground shadow-[0_24px_60px_-20px_rgba(13,20,16,0.45)]">
         <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
@@ -296,7 +296,7 @@ export default function CommandPalette({
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -318,17 +318,23 @@ export default function CommandPalette({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={item.run}
                   className={cn(
-                    'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                    'relative flex w-full items-center justify-between gap-3 rounded-sm px-3 py-2.5 text-left text-sm transition-colors',
                     isActive
                       ? 'bg-primary-soft text-primary-soft-foreground'
-                      : 'text-foreground hover:bg-accent'
+                      : 'text-foreground hover:bg-secondary/75'
                   )}
                 >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-1.5 left-0 w-[2px] bg-brass"
+                    />
+                  )}
                   <span className="flex min-w-0 items-center gap-3">
-                    <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                    <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-brass' : 'text-muted-foreground')} />
                     <span className="truncate font-medium">{item.label}</span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs opacity-70">
+                  <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] opacity-75">
                     <span>{item.hint}</span>
                     {isActive && <ArrowRight className="h-3.5 w-3.5" />}
                   </span>
@@ -338,9 +344,9 @@ export default function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border bg-secondary/40 px-4 py-2.5 text-xs text-muted-foreground">
           <span>Use ↑ ↓ to navigate · Enter to open</span>
-          <span className="font-mono">Esc</span>
+          <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[10.5px] text-foreground">Esc</span>
         </div>
       </div>
     </div>

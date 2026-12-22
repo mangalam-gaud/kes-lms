@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
 import { Badge } from '../../components/ui/badge';
 import { Card, CardContent } from '../../components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '../../components/ui/table';
-import { Upload, Loader2, Globe, Trash2, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { Upload, Loader2, Globe, Trash2, CheckCircle, Clock, AlertCircle, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../lib/utils';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = '/api/v1/ai';
 
@@ -33,10 +35,10 @@ interface KnowledgeItem {
 }
 
 const statusIcons: Record<string, React.ReactNode> = {
-  PENDING: <Clock className="h-4 w-4 text-brass-600 dark:text-brass-300" />,
-  PROCESSING: <Loader2 className="h-4 w-4 text-harbour-600 dark:text-harbour-300 animate-spin" />,
-  READY: <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-400" />,
-  FAILED: <AlertCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" />,
+  PENDING: <Clock className="h-3.5 w-3.5 text-brass-600 dark:text-brass-300" />,
+  PROCESSING: <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />,
+  READY: <CheckCircle className="h-3.5 w-3.5 text-pine-600 dark:text-pine-300" />,
+  FAILED: <AlertCircle className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" />,
 };
 
 export default function KnowledgePage() {
@@ -125,17 +127,28 @@ export default function KnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold sm:text-2xl">Knowledge Base</h1>
-        <div className="flex flex-wrap gap-2">
-          <input type="file" ref={fileRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv" />
-          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Upload className="h-4 w-4 mr-2" />}Upload Document</Button>
-          <Button size="sm" onClick={() => setShowUrlForm(true)}><Globe className="h-4 w-4 mr-2" />Ingest Website</Button>
-        </div>
-      </div>
+      <DashboardHero
+        eyebrow="Reference corpus"
+        title="Knowledge Base"
+        description="Index course documents and institutional URLs for grounded assistant responses."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <input type="file" ref={fileRef} onChange={handleFileUpload} className="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv" />
+            <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} disabled={uploading}>
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4 text-brass" />}
+              Upload Document
+            </Button>
+            <Button size="sm" onClick={() => setShowUrlForm(true)}>
+              <Globe className="h-4 w-4" />
+              Ingest Website
+            </Button>
+          </div>
+        }
+      />
 
-      <div className="flex items-center gap-4">
-        <Input placeholder="Search knowledge..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-xs" />
+      <div className="relative w-full sm:max-w-xs">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input placeholder="Search knowledge..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-9" />
       </div>
 
       <Card>
@@ -154,19 +167,26 @@ export default function KnowledgePage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : items.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No knowledge sources. Upload a document or ingest a website.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="py-10 text-center font-mono text-xs text-muted-foreground">No knowledge sources. Upload a document or ingest a website.</TableCell></TableRow>
               ) : items.map(item => (
                 <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.title}</TableCell>
+                  <TableCell className="font-medium text-foreground">{item.title}</TableCell>
                   <TableCell><Badge variant="outline">{item.type}</Badge></TableCell>
-                  <TableCell><div className="flex items-center gap-2">{statusIcons[item.status]}<span className="text-sm">{item.status}</span></div></TableCell>
-                  <TableCell className="text-xs max-w-[200px] truncate">{item.fileName || item.sourceUrl || '-'}</TableCell>
-                  <TableCell>{item._count?.chunks || 0}</TableCell>
-                  <TableCell className="text-xs">{formatDate(item.createdAt)}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em]">
+                      {statusIcons[item.status]}
+                      <span>{item.status}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-[200px] truncate font-mono text-[11.5px] text-muted-foreground">{item.fileName || item.sourceUrl || '-'}</TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{item._count?.chunks || 0}</TableCell>
+                  <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{formatDate(item.createdAt)}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(item.id)}><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
+                    <Button variant="outline" size="sm" aria-label="Delete knowledge source" title="Delete" onClick={() => handleDelete(item.id)}>
+                      <Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -176,9 +196,9 @@ export default function KnowledgePage() {
       </Card>
 
       {meta.totalPages > 1 && (
-        <div className="flex flex-wrap justify-center items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border pt-3">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
-          <span className="py-2 text-sm">Page {page} of {meta.totalPages}</span>
+          <span className="font-mono text-[11.5px] text-muted-foreground tabular-nums">Page {page} of {meta.totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
         </div>
       )}
@@ -186,14 +206,14 @@ export default function KnowledgePage() {
       <Dialog open={showUrlForm} onOpenChange={setShowUrlForm}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Ingest Website</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-4">
-            <div><label className="text-sm font-medium">Website URL *</label><Input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://kessc.edu.in/..." /></div>
-            <div><label className="text-sm font-medium">Title (optional)</label><Input value={urlTitle} onChange={e => setUrlTitle(e.target.value)} placeholder="KES Shroff College Info" /></div>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5"><Label htmlFor="kb-url">Website URL *</Label><Input id="kb-url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://kessc.edu.in/..." /></div>
+            <div className="space-y-1.5"><Label htmlFor="kb-title">Title (optional)</Label><Input id="kb-title" value={urlTitle} onChange={e => setUrlTitle(e.target.value)} placeholder="KES Shroff College Info" /></div>
           </div>
-          <div className="flex justify-end gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setShowUrlForm(false)}>Cancel</Button>
-            <Button onClick={handleWebsiteIngest} disabled={ingestingUrl}>{ingestingUrl ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Ingest</Button>
-          </div>
+            <Button onClick={handleWebsiteIngest} disabled={ingestingUrl}>{ingestingUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Ingest</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

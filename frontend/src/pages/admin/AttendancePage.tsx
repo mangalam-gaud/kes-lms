@@ -61,41 +61,65 @@ export default function AdminAttendancePage() {
   const statusColors: Record<string, string> = {
     PRESENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25',
     ABSENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25',
-    RECOVERED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25',
-    EXCUSED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
-    LATE: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
+    RECOVERED: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
+    EXCUSED: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30',
+    LATE: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30',
   };
 
-  const MetricCard = ({ title, value, sub }: { title: string; value: string | number; sub?: string }) => (
-    <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle></CardHeader>
-      <CardContent><div className="text-2xl font-bold">{value}</div>{sub && <p className="text-xs text-muted-foreground">{sub}</p>}</CardContent></Card>
+  const MetricCell = ({ title, value, sub }: { title: string; value: string | number; sub?: string }) => (
+    <div className="flex flex-col justify-between gap-2 px-5 py-4">
+      <span className="editorial-kicker text-muted-foreground">{title}</span>
+      <div>
+        <div className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">{value}</div>
+        {sub && <p className="mt-1 font-mono text-[11px] text-muted-foreground">{sub}</p>}
+      </div>
+    </div>
   );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold sm:text-2xl">Attendance</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button variant={view === 'analytics' ? 'default' : 'outline'} size="sm" onClick={() => setView('analytics')}>Dashboard</Button>
-          <Button variant={view === 'records' ? 'default' : 'outline'} size="sm" onClick={() => setView('records')}>Records</Button>
-          <Button variant={view === 'reports' ? 'default' : 'outline'} size="sm" onClick={() => setView('reports')}>Reports</Button>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic compliance · Register</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Attendance
+          </h1>
+        </div>
+        <div className="flex w-fit divide-x divide-border rounded-sm border border-border bg-card">
+          {([
+            ['analytics', 'Dashboard'],
+            ['records', 'Records'],
+            ['reports', 'Reports'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setView(key)}
+              className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${view === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {view === 'analytics' && analytics && (
-        <>
-          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-4">
-            <MetricCard title="Total Records" value={analytics.total} />
-            <MetricCard title="Present" value={`${analytics.presentPercentage}%`} sub={`${analytics.present} students`} />
-            <MetricCard title="Absent" value={`${analytics.absentPercentage}%`} sub={`${analytics.absent} students`} />
-            <MetricCard title="Recovered" value={`${analytics.recoveryPercentage}%`} sub={`${analytics.recovered} students`} />
+        <div className="space-y-5">
+          <div className="grid divide-y divide-border rounded-sm border border-border bg-card min-[360px]:grid-cols-2 md:grid-cols-4 md:divide-x md:divide-y-0">
+            <MetricCell title="Total records" value={analytics.total} />
+            <MetricCell title="Present" value={`${analytics.presentPercentage}%`} sub={`${analytics.present} students`} />
+            <MetricCell title="Absent" value={`${analytics.absentPercentage}%`} sub={`${analytics.absent} students`} />
+            <MetricCell title="Recovered" value={`${analytics.recoveryPercentage}%`} sub={`${analytics.recovered} students`} />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <MetricCard title="Average Final Score" value={analytics.averageFinalScore} />
-            <MetricCard title="Today's Total" value={analytics.todayTotal} />
-            <MetricCard title="Today's Present" value={analytics.todayPresent} />
+          <div className="grid divide-y divide-border border-b border-foreground/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <MetricCell title="Average final score" value={analytics.averageFinalScore} />
+            <MetricCell title="Today's total" value={analytics.todayTotal} />
+            <MetricCell title="Today's present" value={analytics.todayPresent} />
           </div>
-        </>
+        </div>
       )}
 
       {view === 'records' && (

@@ -9,9 +9,11 @@ export interface LoginResponse {
     id: string;
     role: string;
     email?: string | null;
+    permissions?: string[];
     profile: {
       firstName: string;
       lastName: string;
+      phone?: string | null;
       imageUrl?: string | null;
     };
   };

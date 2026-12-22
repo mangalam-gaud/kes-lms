@@ -5,6 +5,18 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Smartphone, Bell, Download, Activity, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../lib/utils';
+import {
+  CHART_AXIS_TICK,
+  CHART_CURSOR_FILL,
+  CHART_GRID_STROKE,
+  CHART_PALETTE,
+  CHART_TOOLTIP_ITEM_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+  CHART_TOOLTIP_STYLE,
+  ChartEmpty,
+  DashboardHero,
+  MetricLedgerStrip,
+} from '../../components/dashboard/DashboardPrimitives';
 
 const API_BASE = '/api/v1/pwa';
 
@@ -56,65 +68,40 @@ export default function PWAPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">PWA Settings & Analytics</h1>
+      <DashboardHero
+        eyebrow="Distribution · Progressive web app"
+        title="PWA settings & analytics"
+        description="Install adoption, push subscriptions, offline support, and client event activity."
+      />
 
-      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">App Installs</CardTitle>
-            <Smartphone className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{analytics?.installCount ?? 0}</p>
-            <p className="text-xs text-muted-foreground">{analytics?.lastWeekInstallCount ?? 0} this week</p>
-          </CardContent>
-        </Card>
+      <MetricLedgerStrip
+        items={[
+          { label: 'App installs', value: analytics?.installCount ?? 0, icon: Smartphone, hint: `${analytics?.lastWeekInstallCount ?? 0} this week` },
+          { label: 'Push subscriptions', value: analytics?.totalSubscriptions ?? 0, icon: Bell, tone: 'brass' },
+          { label: 'Downloads', value: analytics?.downloadsCount ?? 0, icon: Download },
+          { label: 'Events (7 days)', value: analytics?.lastWeekEventCount ?? 0, icon: Activity, tone: 'emerald' },
+        ]}
+      />
 
+      <div className="grid gap-5 md:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Push Subscriptions</CardTitle>
-            <Bell className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{analytics?.totalSubscriptions ?? 0}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Downloads</CardTitle>
-            <Download className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{analytics?.downloadsCount ?? 0}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Events (7 days)</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{analytics?.lastWeekEventCount ?? 0}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle className="text-base">Event Distribution</CardTitle></CardHeader>
-          <CardContent>
+          <CardHeader className="border-b border-border py-4"><CardTitle>Event Distribution</CardTitle></CardHeader>
+          <CardContent className="pt-5">
             {!analytics?.eventCounts?.length ? (
-              <p className="text-sm text-muted-foreground">No events yet</p>
+              <ChartEmpty text="No events recorded yet." />
             ) : (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={analytics.eventCounts}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="eventType" tick={{ fontSize: 10 }} angle={-20} textAnchor="end" height={60} minTickGap={8} />
-                  <YAxis width={32} tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#3b82f6" name="Events" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_STROKE} vertical={false} />
+                  <XAxis dataKey="eventType" tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} angle={-20} textAnchor="end" height={60} minTickGap={8} />
+                  <YAxis width={32} tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={CHART_TOOLTIP_STYLE}
+                    itemStyle={CHART_TOOLTIP_ITEM_STYLE}
+                    labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                    cursor={CHART_CURSOR_FILL}
+                  />
+                  <Bar dataKey="count" fill={CHART_PALETTE.cobalt} name="Events" radius={[1, 1, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -122,19 +109,19 @@ export default function PWAPage() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">Recent PWA Events</CardTitle></CardHeader>
-          <CardContent className="max-h-[300px] overflow-y-auto">
+          <CardHeader className="border-b border-border py-4"><CardTitle>Recent PWA Events</CardTitle></CardHeader>
+          <CardContent className="max-h-[300px] overflow-y-auto pt-3 scrollbar-hide">
             {!analytics?.recentEvents?.length ? (
-              <p className="text-sm text-muted-foreground">No events yet</p>
+              <ChartEmpty text="No events recorded yet." />
             ) : (
-              <div className="space-y-2">
-                {analytics.recentEvents.map(e => (
-                  <div key={e.id} className="flex items-start gap-2 text-sm border-b pb-2 last:border-0">
-                    <Badge variant="outline" className="shrink-0">{e.eventType}</Badge>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs truncate">{e.username || 'Anonymous'}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(e.createdAt)}</p>
+              <div className="divide-y divide-border">
+                {analytics.recentEvents.map((e) => (
+                  <div key={e.id} className="flex items-start justify-between gap-3 py-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Badge variant="outline" className="shrink-0">{e.eventType}</Badge>
+                      <p className="truncate text-[13px] text-foreground">{e.username || 'Anonymous'}</p>
                     </div>
+                    <p className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{formatDate(e.createdAt)}</p>
                   </div>
                 ))}
               </div>
@@ -144,32 +131,37 @@ export default function PWAPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">PWA Configuration</CardTitle></CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Application Name</p>
-              <p className="text-sm text-muted-foreground">KES LMS</p>
+        <CardHeader className="border-b border-border py-4"><CardTitle>PWA Configuration</CardTitle></CardHeader>
+        <CardContent className="pt-5">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-1 border-b border-border pb-3">
+              <p className="editorial-kicker text-muted-foreground">Application name</p>
+              <p className="text-[13.5px] font-medium text-foreground">KES LMS</p>
+            </div>
+            <div className="space-y-1 border-b border-border pb-3">
+              <p className="editorial-kicker text-muted-foreground">Display mode</p>
+              <p className="text-[13.5px] font-medium text-foreground">Standalone</p>
+            </div>
+            <div className="space-y-1 border-b border-border pb-3">
+              <p className="editorial-kicker text-muted-foreground">Theme color</p>
+              <p className="flex items-center gap-2 text-[13.5px] font-medium text-foreground">
+                <span className="inline-block h-3 w-3 rounded-[1px] border border-border bg-primary" aria-hidden="true" />
+                <span>Oxford Pine</span>
+              </p>
+            </div>
+            <div className="space-y-1 border-b border-border pb-3 sm:border-b-0 sm:pb-0">
+              <p className="editorial-kicker text-muted-foreground">Caching strategy</p>
+              <p className="text-[13px] text-muted-foreground">Network First (API) / Cache First (Static)</p>
+            </div>
+            <div className="space-y-1 border-b border-border pb-3 sm:border-b-0 sm:pb-0">
+              <p className="editorial-kicker text-muted-foreground">Offline support</p>
+              <Badge variant="success">Enabled</Badge>
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium">Display Mode</p>
-              <p className="text-sm text-muted-foreground">Standalone</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Theme Color</p>
-              <p className="text-sm text-muted-foreground">#1e40af</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Caching Strategy</p>
-              <p className="text-sm text-muted-foreground">Network First (API) / Cache First (Static)</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Offline Support</p>
-              <Badge>Enabled</Badge>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Push Notifications</p>
-              <Badge>{analytics?.totalSubscriptions ? 'Active' : 'No subscribers'}</Badge>
+              <p className="editorial-kicker text-muted-foreground">Push notifications</p>
+              <Badge variant={analytics?.totalSubscriptions ? 'success' : 'secondary'}>
+                {analytics?.totalSubscriptions ? 'Active' : 'No subscribers'}
+              </Badge>
             </div>
           </div>
         </CardContent>

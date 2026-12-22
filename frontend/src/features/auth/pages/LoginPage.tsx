@@ -83,12 +83,16 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="font-display text-[30px] font-semibold leading-[1.14] tracking-[-0.025em] text-foreground">
-          Sign in
+      <div className="space-y-2 border-b border-foreground/15 pb-5">
+        <p className="editorial-kicker flex items-center gap-2 text-brass">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Campus ledger access</span>
+        </p>
+        <h1 className="font-display text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground">
+          Sign <em className="italic font-normal text-primary">in</em>
         </h1>
-        <p className="text-[14px] text-muted-foreground">
-          Enter your institute credentials or launch a demo workspace below.
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          Enter your institute credentials or open a demo workspace below.
         </p>
       </div>
 
@@ -96,7 +100,7 @@ export default function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="flex items-start gap-2.5 rounded-sm border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -104,13 +108,14 @@ export default function LoginPage() {
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="username" className="text-[13px] font-medium text-foreground">
+          <Label htmlFor="username" className="editorial-kicker text-muted-foreground">
             Username
           </Label>
           <Input
             id="username"
             autoComplete="username"
             placeholder="Institute ID"
+            className="font-mono"
             {...register('username')}
           />
           {errors.username && (
@@ -120,14 +125,14 @@ export default function LoginPage() {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
+            <Label htmlFor="password" className="editorial-kicker text-muted-foreground">
               Password
             </Label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
             >
-              Forgot password?
+              Forgot?
             </Link>
           </div>
           <div className="relative">
@@ -156,20 +161,20 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92 disabled:opacity-55"
         >
           {isLoading && !activeDemoId && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>{isLoading && !activeDemoId ? 'Signing in...' : 'Sign in'}</span>
+          <span>{isLoading && !activeDemoId ? 'Signing in…' : 'Sign in'}</span>
         </button>
       </form>
 
       <div className="border-t border-border pt-5">
-        <div className="mb-2.5 flex items-center justify-between text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Quick demo access</span>
-          <span>Single click</span>
+        <div className="mb-2.5 flex items-center justify-between">
+          <span className="editorial-kicker text-foreground">Quick demo access</span>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">Single click</span>
         </div>
 
-        <div className="divide-y divide-border rounded-md border border-border bg-background/50">
+        <div className="divide-y divide-border rounded-sm border border-border bg-background/60">
           {DEMO_ACCOUNTS.map((account) => {
             const Icon = ROLE_ICONS[account.role];
             const isBusy = isLoading && activeDemoId === account.id;
@@ -179,21 +184,21 @@ export default function LoginPage() {
                 type="button"
                 disabled={isLoading}
                 onClick={() => void handleDemoLogin(account)}
-                className="group flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-secondary/70 disabled:opacity-60"
+                className="group flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-secondary/75 disabled:opacity-55"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   {isBusy ? (
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brass" />
                   ) : (
-                    <Icon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                    <Icon className="h-4 w-4 shrink-0 text-brass transition-colors group-hover:text-primary" />
                   )}
                   <span className="min-w-0">
                     <span className="text-[13px] font-medium text-foreground">{account.shortName}</span>
                     <span className="mx-1.5 text-muted-foreground/60" aria-hidden="true">·</span>
-                    <span className="text-[12px] text-muted-foreground">{account.subtitle}</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">{account.subtitle}</span>
                   </span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
               </button>
             );
           })}
@@ -204,7 +209,7 @@ export default function LoginPage() {
         Need an official account?{' '}
         <Link
           to="/signup"
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-medium text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
         >
           Request access
         </Link>

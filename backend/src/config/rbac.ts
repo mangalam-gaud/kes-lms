@@ -1,0 +1,272 @@
+export const ROLES = ['ADMIN', 'TEACHER', 'STUDENT'] as const;
+
+export type RoleName = (typeof ROLES)[number];
+
+export const PERMISSIONS = {
+  // Profile
+  PROFILE_READ: 'profile:read',
+  PROFILE_UPDATE: 'profile:update',
+
+  // Users
+  USERS_READ: 'users:read',
+  USERS_MANAGE: 'users:manage',
+
+  // Students
+  STUDENTS_READ: 'students:read',
+  STUDENTS_CREATE: 'students:create',
+  STUDENTS_UPDATE: 'students:update',
+  STUDENTS_DELETE: 'students:delete',
+  STUDENTS_EXPORT: 'students:export',
+  STUDENTS_IMPORT: 'students:import',
+
+  // Teachers
+  TEACHERS_READ: 'teachers:read',
+  TEACHERS_CREATE: 'teachers:create',
+  TEACHERS_UPDATE: 'teachers:update',
+  TEACHERS_DELETE: 'teachers:delete',
+  TEACHERS_EXPORT: 'teachers:export',
+  TEACHERS_AVAILABILITY_UPDATE: 'teachers:availability:update',
+
+  // Academic Structure (institute, departments, years, semesters, courses, subjects, chapters, topics, outcomes, holidays)
+  ACADEMIC_READ: 'academic:read',
+  ACADEMIC_MANAGE: 'academic:manage',
+
+  // Batches
+  BATCHES_READ: 'batches:read',
+  BATCHES_MANAGE: 'batches:manage',
+  BATCHES_EXPORT: 'batches:export',
+
+  // Timetable
+  TIMETABLE_READ: 'timetable:read',
+  TIMETABLE_MANAGE: 'timetable:manage',
+
+  // Lectures & Recordings
+  LECTURES_READ: 'lectures:read',
+  LECTURES_CREATE: 'lectures:create',
+  LECTURES_UPDATE: 'lectures:update',
+  LECTURES_DELETE: 'lectures:delete',
+  LECTURES_CONTROL: 'lectures:control',
+  LECTURES_EXPORT: 'lectures:export',
+  RECORDINGS_READ: 'recordings:read',
+  RECORDINGS_MANAGE: 'recordings:manage',
+
+  // LiveKit
+  LIVEKIT_JOIN: 'livekit:join',
+  LIVEKIT_MANAGE: 'livekit:manage',
+  LIVEKIT_DIAGNOSTICS: 'livekit:diagnostics',
+
+  // Attendance
+  ATTENDANCE_READ: 'attendance:read',
+  ATTENDANCE_MARK: 'attendance:mark',
+  ATTENDANCE_SELF: 'attendance:self',
+  ATTENDANCE_EXPORT: 'attendance:export',
+
+  // Assignments
+  ASSIGNMENTS_READ: 'assignments:read',
+  ASSIGNMENTS_MANAGE: 'assignments:manage',
+  ASSIGNMENTS_SUBMIT: 'assignments:submit',
+  ASSIGNMENTS_GRADE: 'assignments:grade',
+  ASSIGNMENTS_EXPORT: 'assignments:export',
+
+  // Exams
+  EXAMS_READ: 'exams:read',
+  EXAMS_MANAGE: 'exams:manage',
+  EXAMS_TAKE: 'exams:take',
+  EXAMS_GRADE: 'exams:grade',
+  EXAMS_EXPORT: 'exams:export',
+
+  // Notices & Communication
+  NOTICES_READ: 'notices:read',
+  NOTICES_MANAGE: 'notices:manage',
+  NOTICES_PUBLISH_ALL: 'notices:publish_all',
+
+  // Resources & Downloads
+  RESOURCES_READ: 'resources:read',
+  RESOURCES_MANAGE: 'resources:manage',
+  RESOURCES_DELETE: 'resources:delete',
+  DOWNLOADS_SELF: 'downloads:self',
+  DOWNLOADS_READ_ALL: 'downloads:read_all',
+
+  // AI
+  AI_CHAT: 'ai:chat',
+  AI_KNOWLEDGE_READ: 'ai:knowledge:read',
+  AI_KNOWLEDGE_MANAGE: 'ai:knowledge:manage',
+  AI_PROVIDERS_MANAGE: 'ai:providers:manage',
+
+  // Reports & Analytics
+  REPORTS_READ: 'reports:read',
+  REPORTS_MANAGE: 'reports:manage',
+  ANALYTICS_ADMIN: 'analytics:admin',
+
+  // System & PWA
+  SYSTEM_HEALTH_READ: 'system:health:read',
+  SYSTEM_MANAGE: 'system:manage',
+  INSTITUTE_MANAGE: 'institute:manage',
+  PWA_MANAGE: 'pwa:manage',
+
+  // Security
+  SECURITY_LOGS_SELF: 'security:logs:self',
+  SECURITY_LOGS_ALL: 'security:logs:all',
+
+  // Backups
+  BACKUPS_READ: 'backups:read',
+  BACKUPS_MANAGE: 'backups:manage',
+} as const;
+
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+export const ROLE_PERMISSIONS: Readonly<Record<RoleName, readonly Permission[]>> = {
+  ADMIN: [
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.USERS_MANAGE,
+    PERMISSIONS.STUDENTS_READ,
+    PERMISSIONS.STUDENTS_CREATE,
+    PERMISSIONS.STUDENTS_UPDATE,
+    PERMISSIONS.STUDENTS_DELETE,
+    PERMISSIONS.STUDENTS_EXPORT,
+    PERMISSIONS.STUDENTS_IMPORT,
+    PERMISSIONS.TEACHERS_READ,
+    PERMISSIONS.TEACHERS_CREATE,
+    PERMISSIONS.TEACHERS_UPDATE,
+    PERMISSIONS.TEACHERS_DELETE,
+    PERMISSIONS.TEACHERS_EXPORT,
+    PERMISSIONS.TEACHERS_AVAILABILITY_UPDATE,
+    PERMISSIONS.ACADEMIC_READ,
+    PERMISSIONS.ACADEMIC_MANAGE,
+    PERMISSIONS.BATCHES_READ,
+    PERMISSIONS.BATCHES_MANAGE,
+    PERMISSIONS.BATCHES_EXPORT,
+    PERMISSIONS.TIMETABLE_READ,
+    PERMISSIONS.TIMETABLE_MANAGE,
+    PERMISSIONS.LECTURES_READ,
+    PERMISSIONS.LECTURES_CREATE,
+    PERMISSIONS.LECTURES_UPDATE,
+    PERMISSIONS.LECTURES_DELETE,
+    PERMISSIONS.LECTURES_CONTROL,
+    PERMISSIONS.LECTURES_EXPORT,
+    PERMISSIONS.RECORDINGS_READ,
+    PERMISSIONS.RECORDINGS_MANAGE,
+    PERMISSIONS.LIVEKIT_JOIN,
+    PERMISSIONS.LIVEKIT_MANAGE,
+    PERMISSIONS.LIVEKIT_DIAGNOSTICS,
+    PERMISSIONS.ATTENDANCE_READ,
+    PERMISSIONS.ATTENDANCE_MARK,
+    PERMISSIONS.ATTENDANCE_EXPORT,
+    PERMISSIONS.ASSIGNMENTS_READ,
+    PERMISSIONS.ASSIGNMENTS_MANAGE,
+    PERMISSIONS.ASSIGNMENTS_GRADE,
+    PERMISSIONS.ASSIGNMENTS_EXPORT,
+    PERMISSIONS.EXAMS_READ,
+    PERMISSIONS.EXAMS_MANAGE,
+    PERMISSIONS.EXAMS_GRADE,
+    PERMISSIONS.EXAMS_EXPORT,
+    PERMISSIONS.NOTICES_READ,
+    PERMISSIONS.NOTICES_MANAGE,
+    PERMISSIONS.NOTICES_PUBLISH_ALL,
+    PERMISSIONS.RESOURCES_READ,
+    PERMISSIONS.RESOURCES_MANAGE,
+    PERMISSIONS.RESOURCES_DELETE,
+    PERMISSIONS.DOWNLOADS_SELF,
+    PERMISSIONS.DOWNLOADS_READ_ALL,
+    PERMISSIONS.AI_CHAT,
+    PERMISSIONS.AI_KNOWLEDGE_READ,
+    PERMISSIONS.AI_KNOWLEDGE_MANAGE,
+    PERMISSIONS.AI_PROVIDERS_MANAGE,
+    PERMISSIONS.REPORTS_READ,
+    PERMISSIONS.REPORTS_MANAGE,
+    PERMISSIONS.ANALYTICS_ADMIN,
+    PERMISSIONS.SYSTEM_HEALTH_READ,
+    PERMISSIONS.SYSTEM_MANAGE,
+    PERMISSIONS.INSTITUTE_MANAGE,
+    PERMISSIONS.PWA_MANAGE,
+    PERMISSIONS.SECURITY_LOGS_SELF,
+    PERMISSIONS.SECURITY_LOGS_ALL,
+    PERMISSIONS.BACKUPS_READ,
+    PERMISSIONS.BACKUPS_MANAGE,
+  ],
+  TEACHER: [
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.STUDENTS_READ,
+    PERMISSIONS.STUDENTS_CREATE,
+    PERMISSIONS.STUDENTS_UPDATE,
+    PERMISSIONS.STUDENTS_EXPORT,
+    PERMISSIONS.STUDENTS_IMPORT,
+    PERMISSIONS.TEACHERS_READ,
+    PERMISSIONS.TEACHERS_AVAILABILITY_UPDATE,
+    PERMISSIONS.ACADEMIC_READ,
+    PERMISSIONS.BATCHES_READ,
+    PERMISSIONS.BATCHES_EXPORT,
+    PERMISSIONS.TIMETABLE_READ,
+    PERMISSIONS.LECTURES_READ,
+    PERMISSIONS.LECTURES_CREATE,
+    PERMISSIONS.LECTURES_UPDATE,
+    PERMISSIONS.LECTURES_CONTROL,
+    PERMISSIONS.LECTURES_EXPORT,
+    PERMISSIONS.RECORDINGS_READ,
+    PERMISSIONS.LIVEKIT_JOIN,
+    PERMISSIONS.LIVEKIT_MANAGE,
+    PERMISSIONS.ATTENDANCE_READ,
+    PERMISSIONS.ATTENDANCE_MARK,
+    PERMISSIONS.ATTENDANCE_EXPORT,
+    PERMISSIONS.ASSIGNMENTS_READ,
+    PERMISSIONS.ASSIGNMENTS_MANAGE,
+    PERMISSIONS.ASSIGNMENTS_GRADE,
+    PERMISSIONS.EXAMS_READ,
+    PERMISSIONS.EXAMS_MANAGE,
+    PERMISSIONS.EXAMS_GRADE,
+    PERMISSIONS.NOTICES_READ,
+    PERMISSIONS.NOTICES_MANAGE,
+    PERMISSIONS.RESOURCES_READ,
+    PERMISSIONS.RESOURCES_MANAGE,
+    PERMISSIONS.DOWNLOADS_SELF,
+    PERMISSIONS.AI_CHAT,
+    PERMISSIONS.AI_KNOWLEDGE_READ,
+    PERMISSIONS.AI_KNOWLEDGE_MANAGE,
+    PERMISSIONS.REPORTS_READ,
+    PERMISSIONS.SECURITY_LOGS_SELF,
+  ],
+  STUDENT: [
+    PERMISSIONS.PROFILE_READ,
+    PERMISSIONS.PROFILE_UPDATE,
+    PERMISSIONS.ACADEMIC_READ,
+    PERMISSIONS.BATCHES_READ,
+    PERMISSIONS.TIMETABLE_READ,
+    PERMISSIONS.LECTURES_READ,
+    PERMISSIONS.RECORDINGS_READ,
+    PERMISSIONS.LIVEKIT_JOIN,
+    PERMISSIONS.ATTENDANCE_SELF,
+    PERMISSIONS.ASSIGNMENTS_READ,
+    PERMISSIONS.ASSIGNMENTS_SUBMIT,
+    PERMISSIONS.EXAMS_READ,
+    PERMISSIONS.EXAMS_TAKE,
+    PERMISSIONS.NOTICES_READ,
+    PERMISSIONS.RESOURCES_READ,
+    PERMISSIONS.DOWNLOADS_SELF,
+    PERMISSIONS.AI_CHAT,
+    PERMISSIONS.AI_KNOWLEDGE_READ,
+    PERMISSIONS.SECURITY_LOGS_SELF,
+  ],
+};
+
+export function isRole(role: string): role is RoleName {
+  return (ROLES as readonly string[]).includes(role);
+}
+
+export function getPermissionsForRole(role: string): Permission[] {
+  if (!isRole(role)) return [];
+  return [...ROLE_PERMISSIONS[role]];
+}
+
+export function hasPermission(role: string, permission: Permission): boolean {
+  if (!isRole(role)) return false;
+  return ROLE_PERMISSIONS[role].includes(permission);
+}
+
+export function hasAllPermissions(role: string, permissions: readonly Permission[]): boolean {
+  if (!isRole(role)) return false;
+  const granted = ROLE_PERMISSIONS[role];
+  return permissions.every((perm) => granted.includes(perm));
+}

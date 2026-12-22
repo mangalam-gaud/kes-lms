@@ -5,7 +5,7 @@ import { Card, CardContent } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
-import { Loader2, Upload, Download, Trash2 } from 'lucide-react';
+import { Loader2, Upload, Download, Trash2, Image, Film, FileText, FileSpreadsheet, Folder } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
@@ -94,22 +94,29 @@ export default function ResourcesPage() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  function getFileIcon(type: string): string {
-    if (type.startsWith('image/')) return '🖼️';
-    if (type.startsWith('video/')) return '🎬';
-    if (type.includes('pdf')) return '📄';
-    if (type.includes('word') || type.includes('document')) return '📝';
-    if (type.includes('sheet') || type.includes('excel')) return '📊';
-    return '📁';
+  function getFileIcon(type: string) {
+    if (type.startsWith('image/')) return <Image className="h-4 w-4 shrink-0 text-brass" />;
+    if (type.startsWith('video/')) return <Film className="h-4 w-4 shrink-0 text-primary" />;
+    if (type.includes('pdf') || type.includes('word') || type.includes('document')) return <FileText className="h-4 w-4 shrink-0 text-oxblood-600 dark:text-oxblood-300" />;
+    if (type.includes('sheet') || type.includes('excel')) return <FileSpreadsheet className="h-4 w-4 shrink-0 text-pine-600 dark:text-pine-300" />;
+    return <Folder className="h-4 w-4 shrink-0 text-muted-foreground" />;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Resources</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Media library · Syllabus</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Resources
+          </h1>
+        </div>
         <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
           <DialogTrigger asChild>
-            <Button><Upload className="mr-2 h-4 w-4" /> Upload Resource</Button>
+            <Button className="w-fit"><Upload className="h-4 w-4" /> Upload Resource</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader><DialogTitle>Upload Resource</DialogTitle></DialogHeader>
@@ -177,7 +184,9 @@ export default function ResourcesPage() {
                 <TableRow><TableCell colSpan={7} className="text-center py-12 text-muted-foreground">No resources found</TableCell></TableRow>
               ) : resources.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{getFileIcon(r.fileType)} {r.title}</TableCell>
+                  <TableCell className="font-medium">
+                    <span className="inline-flex items-center gap-2">{getFileIcon(r.fileType)}<span>{r.title}</span></span>
+                  </TableCell>
                   <TableCell><span className="text-xs">{r.subject?.name || '-'}</span></TableCell>
                   <TableCell className="text-xs">{r.fileType.split('/').pop()}</TableCell>
                   <TableCell>{formatSize(r.fileSize)}</TableCell>

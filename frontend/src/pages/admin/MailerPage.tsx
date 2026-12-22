@@ -71,13 +71,19 @@ export default function MailerPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Mail className="h-6 w-6 shrink-0" /> Email Logs</h1>
-          <p className="text-sm text-muted-foreground mt-1">Track email delivery status and history</p>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Communication · Dispatch</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Email logs
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground">Track email delivery status and history</p>
         </div>
         <Button variant="outline" size="sm" className="w-fit shrink-0" onClick={() => setShowFilters(!showFilters)}>
-          <Filter className="h-4 w-4 mr-1" /> Filters
+          <Filter className="h-4 w-4" /> Filters
         </Button>
       </div>
 

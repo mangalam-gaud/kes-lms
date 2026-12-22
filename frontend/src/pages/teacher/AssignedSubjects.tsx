@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import PageLoader from '@/components/common/PageLoader';
+import { DashboardHero, ChartEmpty } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -22,23 +23,51 @@ export default function AssignedSubjects() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (loading) return <PageLoader message="Loading assigned subjects..." />;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">My Subjects</h1>
+      <DashboardHero
+        eyebrow="Curriculum assignment"
+        title="My Subjects"
+        description="Papers and courses assigned under your faculty appointment."
+      />
+
       {subjects.length === 0 ? (
-        <Card><CardContent className="py-8 text-center text-muted-foreground">No subjects assigned</CardContent></Card>
+        <ChartEmpty text="No subjects assigned." />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {subjects.map((s) => (
-            <Card key={s.id}>
-              <CardHeader><CardTitle className="text-lg">{s.name}</CardTitle></CardHeader>
-              <CardContent className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Code</span><Badge variant="secondary">{s.code}</Badge></div>
-                {s.credits && <div className="flex justify-between"><span className="text-muted-foreground">Credits</span><span>{s.credits}</span></div>}
-                {s.course && <div className="flex justify-between"><span className="text-muted-foreground">Course</span><span>{s.course.name}</span></div>}
-                {s.semester && <div className="flex justify-between"><span className="text-muted-foreground">Semester</span><span>{s.semester.name}</span></div>}
+            <Card key={s.id} className="flex flex-col border-t-2 border-t-primary/75">
+              <CardHeader className="border-b border-border pb-4">
+                <div className="flex items-start justify-between gap-3">
+                  <CardTitle className="min-w-0 text-[18px] leading-snug">{s.name}</CardTitle>
+                  <Badge variant="outline" className="shrink-0 font-mono">
+                    {s.code}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-3 text-[13px]">
+                <dl className="divide-y divide-border/70">
+                  {s.credits && (
+                    <div className="flex items-center justify-between gap-3 py-2">
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Credits</dt>
+                      <dd className="font-mono font-medium text-foreground tabular-nums">{s.credits}</dd>
+                    </div>
+                  )}
+                  {s.course && (
+                    <div className="flex items-center justify-between gap-3 py-2">
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Course</dt>
+                      <dd className="text-right font-medium text-foreground">{s.course.name}</dd>
+                    </div>
+                  )}
+                  {s.semester && (
+                    <div className="flex items-center justify-between gap-3 py-2">
+                      <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Semester</dt>
+                      <dd className="text-right text-foreground">{s.semester.name}</dd>
+                    </div>
+                  )}
+                </dl>
               </CardContent>
             </Card>
           ))}

@@ -349,16 +349,24 @@ export default function BatchesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Batch Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic registry · Cohorts</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Batch management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting}>
-            <Download className="mr-2 h-4 w-4" /> CSV
+            <Download className="h-4 w-4" /> CSV
           </Button>
           <Button variant="outline" onClick={() => handleExport('excel')} disabled={exporting}>
-            <Download className="mr-2 h-4 w-4" /> Excel
+            <Download className="h-4 w-4" /> Excel
           </Button>
-          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Add Batch</Button>
+          <Button onClick={openCreate}><Plus className="h-4 w-4" /> Add Batch</Button>
         </div>
       </div>
 
@@ -536,7 +544,7 @@ export default function BatchesPage() {
               </div>
               <div className="space-y-2">
                 <Label>Add Students</Label>
-                <div className="border rounded-md max-h-40 overflow-y-auto p-2 space-y-1">
+                <div className="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-border p-2">
                   {allStudents.filter((s: any) => !assignBatch.students.find((bs: any) => bs.student.id === s.id)).map((s: any) => (
                     <label key={s.id} className="flex items-center gap-2 text-sm cursor-pointer">
                       <input type="checkbox" checked={assignStudentIds.includes(s.id)} onChange={(e) => {
@@ -575,7 +583,7 @@ export default function BatchesPage() {
               </div>
               <div className="space-y-2">
                 <Label>Add Teachers</Label>
-                <div className="border rounded-md max-h-40 overflow-y-auto p-2 space-y-1">
+                <div className="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-border p-2">
                   {allTeachers.filter((t: any) => !assignBatch.teachers.find((bt: any) => bt.teacher.id === t.id)).map((t: any) => (
                     <label key={t.id} className="flex items-center gap-2 text-sm cursor-pointer">
                       <input type="checkbox" checked={assignTeacherIds.includes(t.id)} onChange={(e) => {
@@ -614,7 +622,7 @@ export default function BatchesPage() {
               </div>
               <div className="space-y-2">
                 <Label>Add Subjects</Label>
-                <div className="border rounded-md max-h-40 overflow-y-auto p-2 space-y-1">
+                <div className="max-h-40 space-y-1 overflow-y-auto rounded-sm border border-border p-2">
                   {allSubjects.filter((s: any) => !assignBatch.subjects.find((bs: any) => bs.subject.id === s.id)).map((s: any) => (
                     <label key={s.id} className="flex items-center gap-2 text-sm cursor-pointer">
                       <input type="checkbox" checked={assignSubjectIds.includes(s.id)} onChange={(e) => {

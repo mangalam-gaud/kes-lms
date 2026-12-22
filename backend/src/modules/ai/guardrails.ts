@@ -116,7 +116,16 @@ export function isPrivateOrLoopbackHost(rawHost: string): boolean {
   // Block IPv6 private/link-local and IPv4-mapped IPv6 addresses
   if (host.includes(':')) {
     if (host.startsWith('::ffff:')) {
-      return isPrivateOrLoopbackHost(host.slice(7));
+      const mapped = host.slice(7);
+      const hexPair = mapped.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+      if (hexPair) {
+        const hi = parseInt(hexPair[1], 16);
+        const lo = parseInt(hexPair[2], 16);
+        return isPrivateOrLoopbackHost(
+          `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`,
+        );
+      }
+      return isPrivateOrLoopbackHost(mapped);
     }
     if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:')) {
       return true;

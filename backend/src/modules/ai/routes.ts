@@ -26,7 +26,7 @@ router.post('/providers/:id/test', authenticate, authorize('ADMIN'), ctrl.testPr
 router.get('/providers/:id/events', authenticate, authorize('ADMIN'), ctrl.getProviderEvents.bind(ctrl));
 
 router.get('/knowledge', authenticate, ctrl.listKnowledge.bind(ctrl));
-router.get('/knowledge/analytics', authenticate, ctrl.getKnowledgeAnalytics.bind(ctrl));
+router.get('/knowledge/analytics', authenticate, authorize('ADMIN', 'TEACHER'), ctrl.getKnowledgeAnalytics.bind(ctrl));
 router.get('/knowledge/:id', authenticate, ctrl.getKnowledge.bind(ctrl));
 router.delete('/knowledge/:id', authenticate, authorize('ADMIN', 'TEACHER'), ctrl.deleteKnowledge.bind(ctrl));
 

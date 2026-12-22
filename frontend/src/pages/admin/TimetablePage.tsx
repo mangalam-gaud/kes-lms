@@ -185,10 +185,16 @@ export default function TimetablePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">Timetable Management</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Schedule, edit, and reschedule weekly batch sessions.</p>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic schedule · Weekly grid</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Timetable management
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground">Schedule, edit, and reschedule weekly batch sessions.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="w-full sm:w-56">
@@ -200,38 +206,38 @@ export default function TimetablePage() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Add Entry</Button>
+          <Button onClick={openCreate}><Plus className="h-4 w-4" /> Add Entry</Button>
         </div>
       </div>
 
       <Card>
         <CardContent className="p-4">
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-muted-foreground" /></div>
           ) : (
             <div className="overflow-x-auto pb-2">
             <div className="grid min-w-[800px] grid-cols-7 gap-2">
               {DAYS.map((day, idx) => (
-                <div key={idx} className="overflow-hidden rounded-xl border border-border bg-card">
-                  <div className="sticky top-0 border-b border-border bg-secondary/50 py-2.5 text-center text-xs font-medium text-muted-foreground">{day.slice(0, 3)}</div>
+                <div key={idx} className="overflow-hidden rounded-sm border border-border bg-card">
+                  <div className="editorial-kicker sticky top-0 border-b border-border bg-secondary py-2.5 text-center text-muted-foreground">{day.slice(0, 3)}</div>
                   <div className="relative" style={{ height: '648px' }}>
                     {HOURS.map((h) => (
-                      <div key={h} className="border-t border-border/50 pr-1.5 pt-0.5 text-right font-mono text-[10px] text-muted-foreground/70 tabular-nums first:border-t-0" style={{ height: '54px' }}>{h}</div>
+                      <div key={h} className="border-t border-border/60 pr-1.5 pt-0.5 text-right font-mono text-[10px] text-muted-foreground/75 tabular-nums first:border-t-0" style={{ height: '54px' }}>{h}</div>
                     ))}
                     {entriesForDay(idx).map((entry) => (
                       <div
                         key={entry.id}
-                        className="group absolute cursor-pointer overflow-hidden rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 text-xs backdrop-blur-sm transition-colors hover:bg-primary/25"
+                        className="group absolute cursor-pointer overflow-hidden rounded-sm border border-primary/25 border-l-2 border-l-brass bg-primary-soft px-2 py-1 text-xs transition-colors hover:bg-primary-soft/80"
                         style={getOverlapStyle(entry)}
                         title={`${entry.subject.name}\n${entry.teacher.firstName} ${entry.teacher.lastName}\n${entry.batch.name}${entry.room ? `\nRoom: ${entry.room}` : ''}`}
                       >
-                        <div className="font-medium truncate text-foreground">{entry.subject.code}</div>
+                        <div className="truncate font-mono text-[11px] font-medium text-primary-soft-foreground">{entry.subject.code}</div>
                         <div className="truncate text-[10px] text-muted-foreground">{entry.teacher.firstName} {entry.teacher.lastName}</div>
                         <div className="truncate text-[10px] text-muted-foreground">{entry.batch.name}{entry.room ? ` · ${entry.room}` : ''}</div>
-                        <div className="absolute top-0 right-0 hidden group-hover:flex gap-0.5 p-0.5 bg-background/90 rounded-bl-md">
+                        <div className="absolute right-0 top-0 hidden gap-0.5 border-b border-l border-border bg-card p-0.5 group-hover:flex">
                           <button onClick={(e) => { e.stopPropagation(); openEdit(entry); }} className="p-0.5 hover:text-primary"><Pencil className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-brass-600 dark:text-brass-300"><RotateCcw className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-oxblood-600 dark:text-oxblood-300"><XCircle className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-brass-600 dark:hover:text-brass-300"><RotateCcw className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-oxblood-600 dark:hover:text-oxblood-300"><XCircle className="h-3 w-3" /></button>
                           <button onClick={(e) => { e.stopPropagation(); handleDelete(entry.id); }} className="p-0.5 hover:text-destructive"><Trash2 className="h-3 w-3" /></button>
                         </div>
                       </div>
@@ -246,18 +252,18 @@ export default function TimetablePage() {
       </Card>
 
       <Card>
-        <CardContent className="p-4">
-          <h3 className="text-sm font-semibold mb-2">Non-Active Entries</h3>
+        <CardContent className="p-5">
+          <h3 className="editorial-kicker mb-3 text-muted-foreground">Non-active entries</h3>
           {entries.filter((e) => e.status !== 'ACTIVE').length === 0 ? (
-            <p className="text-sm text-muted-foreground">No non-active entries</p>
+            <p className="font-mono text-[12px] text-muted-foreground">No non-active entries.</p>
           ) : (
-            <div className="space-y-1">
+            <div className="divide-y divide-border rounded-sm border border-border">
               {entries.filter((e) => e.status !== 'ACTIVE').map((e) => (
-                <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm p-2 border rounded-md sm:gap-3">
+                <div key={e.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5 text-sm sm:gap-3">
                   <Badge variant={statusBadgeVariant[e.status] || 'default'}>{e.status}</Badge>
-                  <span className="font-medium">{e.subject.code}</span>
+                  <span className="font-mono text-[12px] font-medium">{e.subject.code}</span>
                   <span className="text-muted-foreground">{e.batch.name}</span>
-                  <span className="text-muted-foreground">{DAYS[e.dayOfWeek]} {e.startTime}-{e.endTime}</span>
+                  <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">{DAYS[e.dayOfWeek]} {e.startTime}-{e.endTime}</span>
                   {e.cancelReason && <span className="text-destructive">({e.cancelReason})</span>}
                 </div>
               ))}

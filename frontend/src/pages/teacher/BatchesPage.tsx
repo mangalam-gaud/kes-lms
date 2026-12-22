@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
-import { Loader2, BookOpen, Users, Calendar } from 'lucide-react';
+import { BookOpen, Users, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
+import PageLoader from '@/components/common/PageLoader';
+import { DashboardHero, ChartEmpty } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -27,30 +29,67 @@ export default function BatchesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (loading) return <PageLoader message="Loading batches..." />;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Batches</h1>
+      <DashboardHero
+        eyebrow="Cohort ledger"
+        title="Batches"
+        description="Enrolled cohorts, programme assignments, and subject counts."
+      />
+
       {batches.length === 0 ? (
-        <p className="text-muted-foreground">No batches assigned to you.</p>
+        <ChartEmpty text="No batches assigned to you." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {batches.map((b) => (
-            <Card key={b.id}>
-              <CardHeader className="pb-2">
+            <Card key={b.id} className="flex flex-col border-t-2 border-t-primary/70">
+              <CardHeader className="border-b border-border pb-4">
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="min-w-0 text-base sm:text-lg">{b.name}</CardTitle>
-                  <Badge className="shrink-0" variant={statusBadge[b.status] || 'default'}>{b.status}</Badge>
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-brass">{b.code}</p>
+                    <CardTitle className="min-w-0 text-[18px] leading-snug">{b.name}</CardTitle>
+                  </div>
+                  <Badge className="shrink-0" variant={statusBadge[b.status] || 'default'}>
+                    {b.status}
+                  </Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">{b.code}</p>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-2 text-sm">
-                  {b.course && <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-muted-foreground" />{b.course.name}</div>}
-                  {b.semester && <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" />{b.semester.name}</div>}
-                  <div className="flex items-center gap-2"><Users className="h-4 w-4 text-muted-foreground" />{b.students?.length || 0} Students</div>
-                  <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-muted-foreground" />{b.subjects?.length || 0} Subjects</div>
+              <CardContent className="flex-1 pt-4 text-[13px]">
+                <dl className="space-y-2.5">
+                  {b.course && (
+                    <div className="flex items-center gap-2.5 text-foreground">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0 text-brass/80" />
+                      <span className="truncate">{b.course.name}</span>
+                    </div>
+                  )}
+                  {b.semester && (
+                    <div className="flex items-center gap-2.5 text-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-brass/80" />
+                      <span className="truncate">{b.semester.name}</span>
+                    </div>
+                  )}
+                </dl>
+                <div className="mt-4 grid grid-cols-2 divide-x divide-border border-t border-border pt-3 text-center">
+                  <div className="flex items-center justify-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="font-mono text-[12.5px] font-medium text-foreground tabular-nums">
+                      {b.students?.length || 0}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                      Students
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center gap-1.5">
+                    <BookOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="font-mono text-[12.5px] font-medium text-foreground tabular-nums">
+                      {b.subjects?.length || 0}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">
+                      Subjects
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>

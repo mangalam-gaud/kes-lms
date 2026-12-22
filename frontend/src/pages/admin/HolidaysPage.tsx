@@ -110,9 +110,17 @@ export default function HolidaysPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Holiday Management</h1>
-        <Button onClick={openCreate} className="w-fit"><Plus className="mr-2 h-4 w-4" /> Add Holiday</Button>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic calendar · Closures</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Holiday management
+          </h1>
+        </div>
+        <Button onClick={openCreate} className="w-fit"><Plus className="h-4 w-4" /> Add Holiday</Button>
       </div>
 
       <Card>

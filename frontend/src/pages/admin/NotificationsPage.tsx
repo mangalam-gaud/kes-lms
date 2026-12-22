@@ -12,16 +12,16 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const TYPE_COLORS: Record<string, string> = {
-  INFORMATION: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  INFORMATION: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
   SUCCESS: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  WARNING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  WARNING: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
   ERROR: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  UNREAD: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  UNREAD: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
   READ: 'bg-secondary text-muted-foreground border border-border',
-  ARCHIVED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  ARCHIVED: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
 };
 
 type Notification = {
@@ -106,22 +106,28 @@ export default function NotificationsPage() {
       case 'SUCCESS': return <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-400" />;
       case 'WARNING': return <AlertTriangle className="h-4 w-4 text-brass-600 dark:text-brass-300" />;
       case 'ERROR': return <XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" />;
-      default: return <Info className="h-4 w-4 text-harbour-600 dark:text-harbour-300" />;
+      default: return <Info className="h-4 w-4 text-primary" />;
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Bell className="h-6 w-6 shrink-0" /> Notification Center</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {meta.unreadCount > 0 ? <span className="font-semibold text-primary">{meta.unreadCount} unread</span> : 'No unread notifications'}
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Communication · Inbox</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Notification center
+          </h1>
+          <p className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+            {meta.unreadCount > 0 ? <span className="font-medium text-primary">{meta.unreadCount} unread</span> : 'No unread notifications'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4 mr-1" /> Filters</Button>
-          <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={meta.unreadCount === 0}><CheckCheck className="h-4 w-4 mr-1" /> Mark All Read</Button>
+          <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4" /> Filters</Button>
+          <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={meta.unreadCount === 0}><CheckCheck className="h-4 w-4" /> Mark All Read</Button>
         </div>
       </div>
 

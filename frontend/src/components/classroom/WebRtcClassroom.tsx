@@ -136,7 +136,7 @@ function MediaStreamTile({
   return (
     <div
       className={cn(
-        'relative flex flex-col items-center justify-center overflow-hidden rounded-lg border border-[#262D3B] bg-[#151A22]',
+        'relative flex flex-col items-center justify-center overflow-hidden rounded-sm border border-surface-800 bg-surface-950',
         large ? 'min-h-[300px] flex-1' : 'aspect-video min-h-[160px]'
       )}
     >
@@ -146,7 +146,7 @@ function MediaStreamTile({
         playsInline
         muted={muted}
         className={cn(
-          'h-full w-full bg-[#0E1117]',
+          'h-full w-full bg-surface-0',
           screenOn ? 'object-contain' : 'object-cover',
           !hasVideo && 'hidden'
         )}
@@ -154,7 +154,7 @@ function MediaStreamTile({
 
       {!hasVideo && (
         <div className="flex flex-col items-center gap-2.5 p-4 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-[#262D3B] bg-[#1D232E] font-display text-lg font-semibold text-[#EDF0F5]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-sm border border-surface-800 bg-surface-900 font-display text-lg font-semibold text-linen-100">
             {name
               .split(/\s+/)
               .slice(0, 2)
@@ -162,38 +162,38 @@ function MediaStreamTile({
               .join('') || '?'}
           </div>
           <div className="space-y-0.5">
-            <p className="text-sm font-medium text-[#EDF0F5]">
+            <p className="text-sm font-medium text-linen-100">
               {name} {isSelf ? '(You)' : ''}
             </p>
-            <p className="text-xs text-[#949CAE]">
+            <p className="text-xs text-surface-400">
               {micOn ? 'Audio active · camera off' : isHost ? 'Host · camera off' : role.toLowerCase()}
             </p>
           </div>
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 py-2">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 border-t border-surface-800/80 bg-surface-0/85 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-xs font-medium text-white">
+          <span className="truncate text-xs font-medium text-linen-50">
             {name} {isSelf ? '(You)' : ''}
           </span>
           {isHost && (
-            <span className="rounded bg-[#1B3B6F] px-1.5 py-0.5 text-[10px] font-medium text-white">
+            <span className="rounded-sm border border-brass-400/35 bg-pine-900 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-linen-100">
               Host
             </span>
           )}
           {screenOn && (
-            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white">
+            <span className="rounded-sm border border-linen-100/20 bg-surface-900 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-linen-100">
               Screen
             </span>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {handRaised && <Hand className="h-3.5 w-3.5 text-amber-400" />}
+          {handRaised && <Hand className="h-3.5 w-3.5 text-brass-400" />}
           {micOn ? (
-            <Mic className="h-3.5 w-3.5 text-emerald-400" />
+            <Mic className="h-3.5 w-3.5 text-pine-300" />
           ) : (
-            <MicOff className="h-3.5 w-3.5 text-zinc-400" />
+            <MicOff className="h-3.5 w-3.5 text-surface-400" />
           )}
         </div>
       </div>
@@ -767,14 +767,14 @@ export default function WebRtcClassroom({
 
   if (wsStatus === 'ended' || wsStatus === 'kicked') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E1117] p-4 text-[#EDF0F5]">
-        <Card className="w-full max-w-md border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-0 p-4 text-linen-100">
+        <Card className="w-full max-w-md border-surface-800 bg-surface-950 text-linen-100">
           <CardHeader className="pb-2">
-            <CardTitle className="font-display text-lg">
+            <CardTitle className="font-display text-lg text-linen-50">
               {wsStatus === 'kicked' ? 'Removed from classroom' : 'Classroom session ended'}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-[#949CAE]">
+          <CardContent className="space-y-4 text-sm text-surface-400">
             <p>
               {wsStatus === 'kicked'
                 ? 'You were disconnected from this live session by the host.'
@@ -808,32 +808,32 @@ export default function WebRtcClassroom({
   const sidePeers = peers.filter((p) => p.identity !== spotlightPeer.identity);
 
   return (
-    <div className="flex h-screen min-h-0 flex-col bg-[#0E1117] text-[#EDF0F5]">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262D3B] bg-[#151A22] px-3 py-2.5 sm:px-4">
+    <div className="flex h-screen min-h-0 flex-col bg-surface-0 text-linen-100">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-800 bg-surface-950 px-3 py-2.5 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => navigate(backPath)}
-            className="h-8 shrink-0 px-2 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
+            className="h-8 shrink-0 px-2 text-surface-400 hover:bg-surface-900 hover:text-linen-50"
           >
             <ArrowLeft className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Back</span>
           </Button>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-sm font-semibold text-white sm:text-base">
+              <h1 className="truncate font-display text-sm font-semibold text-linen-50 sm:text-base">
                 {session.lecture.title}
               </h1>
               <Badge variant="destructive" className="shrink-0">
                 Live
               </Badge>
-              <span className="hidden font-mono text-[11px] text-[#949CAE] sm:inline">
+              <span className="hidden font-mono text-[11px] text-surface-400 sm:inline">
                 WebRTC
               </span>
             </div>
-            <p className="truncate text-xs text-[#949CAE]">
+            <p className="truncate text-xs text-surface-400">
               {session.lecture.subject.name} ({session.lecture.subject.code}) · {session.lecture.batch.name}
             </p>
           </div>
@@ -846,9 +846,9 @@ export default function WebRtcClassroom({
               variant="outline"
               size="sm"
               onClick={copyJoinCode}
-              className="hidden h-8 border-[#262D3B] bg-[#0E1117] px-2.5 font-mono text-xs text-[#EDF0F5] hover:bg-[#1D232E] md:inline-flex"
+              className="hidden h-8 border-surface-800 bg-surface-0 px-2.5 font-mono text-xs text-linen-100 hover:bg-surface-900 md:inline-flex"
             >
-              {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-400" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
+              {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-pine-300" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
               {session.lecture.joinCode}
             </Button>
           )}
@@ -861,8 +861,8 @@ export default function WebRtcClassroom({
               onClick={toggleHandRaise}
               className={
                 handRaised
-                  ? 'h-8 bg-amber-500 text-zinc-950 hover:bg-amber-400'
-                  : 'h-8 border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]'
+                  ? 'h-8 border-brass-400 bg-brass-400 text-pine-950 hover:bg-brass-300'
+                  : 'h-8 border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900'
               }
             >
               <Hand className="h-3.5 w-3.5 sm:mr-1.5" />
@@ -875,12 +875,12 @@ export default function WebRtcClassroom({
             variant="outline"
             size="sm"
             onClick={() => setPanelTab((t) => (t === 'participants' ? 'closed' : 'participants'))}
-            className="relative h-8 border-[#262D3B] bg-[#0E1117] px-2.5 text-[#EDF0F5] hover:bg-[#1D232E]"
+            className="relative h-8 border-surface-800 bg-surface-0 px-2.5 text-linen-100 hover:bg-surface-900"
           >
             <Users className="mr-1.5 h-3.5 w-3.5" />
-            <span className="font-mono text-xs">{peers.length}</span>
+            <span className="font-mono text-xs tabular-nums">{peers.length}</span>
             {session.isHost && raisedCount > 0 && (
-              <span className="ml-1 rounded bg-amber-500 px-1 text-[10px] font-semibold text-zinc-950">
+              <span className="ml-1 rounded-sm bg-brass-400 px-1 font-mono text-[10px] font-semibold tabular-nums text-pine-950">
                 {raisedCount}
               </span>
             )}
@@ -891,7 +891,7 @@ export default function WebRtcClassroom({
             variant="outline"
             size="sm"
             onClick={() => setPanelTab((t) => (t === 'chat' ? 'closed' : 'chat'))}
-            className="h-8 border-[#262D3B] bg-[#0E1117] px-2.5 text-[#EDF0F5] hover:bg-[#1D232E]"
+            className="h-8 border-surface-800 bg-surface-0 px-2.5 text-linen-100 hover:bg-surface-900"
           >
             <MessageSquare className="h-3.5 w-3.5 sm:mr-1.5" />
             <span className="hidden sm:inline">Chat</span>
@@ -916,7 +916,7 @@ export default function WebRtcClassroom({
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           {wsStatus === 'disconnected' && (
-            <div className="flex items-center justify-between gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+            <div className="flex items-center justify-between gap-3 rounded-sm border border-brass-400/40 bg-brass-400/10 px-4 py-2 text-xs text-brass-200">
               <span>Classroom connection interrupted. Reconnect to resume audio/video.</span>
               <Button type="button" size="sm" variant="outline" onClick={onRejoin}>
                 Reconnect
@@ -968,9 +968,9 @@ export default function WebRtcClassroom({
         </main>
 
         {panelTab !== 'closed' && (
-          <aside className="flex w-full max-w-xs shrink-0 flex-col border-l border-[#262D3B] bg-[#151A22]">
-            <div className="flex items-center justify-between border-b border-[#262D3B] px-4 py-3">
-              <h2 className="font-display text-sm font-semibold">
+          <aside className="flex w-full max-w-xs shrink-0 flex-col border-l border-surface-800 bg-surface-950">
+            <div className="flex items-center justify-between border-b border-surface-800 px-4 py-3">
+              <h2 className="font-display text-sm font-semibold text-linen-50">
                 {panelTab === 'participants' ? `Participants (${peers.length})` : 'Classroom chat'}
               </h2>
               <div className="flex items-center gap-1">
@@ -981,7 +981,7 @@ export default function WebRtcClassroom({
                     size="sm"
                     disabled={updatingId === '__all__'}
                     onClick={() => void muteAllStudents()}
-                    className="h-7 border-[#262D3B] bg-[#0E1117] px-2 text-[11px] text-[#EDF0F5] hover:bg-[#1D232E]"
+                    className="h-7 border-surface-800 bg-surface-0 px-2 text-[11px] text-linen-100 hover:bg-surface-900"
                   >
                     <VolumeX className="mr-1 h-3 w-3" />
                     Mute all
@@ -992,7 +992,7 @@ export default function WebRtcClassroom({
                   variant="ghost"
                   size="sm"
                   onClick={() => setPanelTab('closed')}
-                  className="h-7 w-7 p-0 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
+                  className="h-7 w-7 p-0 text-surface-400 hover:bg-surface-900 hover:text-linen-50"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -1006,16 +1006,16 @@ export default function WebRtcClassroom({
                   return (
                     <div
                       key={p.identity}
-                      className="flex items-center justify-between gap-2 rounded-md border border-[#262D3B] bg-[#0E1117] px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-sm border border-surface-800 bg-surface-0 px-3 py-2"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-medium text-white">
+                          <span className="truncate text-sm font-medium text-linen-50">
                             {p.name} {isSelf ? '(You)' : ''}
                           </span>
-                          {p.handRaised && <Hand className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
+                          {p.handRaised && <Hand className="h-3.5 w-3.5 shrink-0 text-brass-400" />}
                         </div>
-                        <p className="text-[11px] text-[#949CAE]">{p.role}</p>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-surface-400">{p.role}</p>
                       </div>
 
                       {session.isHost && !isSelf && p.role === 'STUDENT' && (
@@ -1047,7 +1047,7 @@ export default function WebRtcClassroom({
                             disabled={updatingId === p.identity}
                             onClick={() => void removeParticipant(p.identity, p.name)}
                             title={`Remove ${p.name}`}
-                            className="h-7 w-7 p-0 text-[#949CAE] hover:bg-destructive/20 hover:text-destructive"
+                            className="h-7 w-7 p-0 text-surface-400 hover:bg-destructive/20 hover:text-destructive"
                           >
                             <UserX className="h-3.5 w-3.5" />
                           </Button>
@@ -1061,30 +1061,30 @@ export default function WebRtcClassroom({
               <div className="flex min-h-0 flex-1 flex-col">
                 <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
                   {messages.length === 0 ? (
-                    <p className="py-8 text-center text-xs text-[#949CAE]">
+                    <p className="py-8 text-center text-xs text-surface-400">
                       Ask a question or post a note for the class.
                     </p>
                   ) : (
                     messages.map((m) => (
-                      <div key={m.id} className="space-y-0.5 rounded-md border border-[#262D3B] bg-[#0E1117] px-3 py-2">
+                      <div key={m.id} className="space-y-0.5 rounded-sm border border-surface-800 bg-surface-0 px-3 py-2">
                         <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-medium text-[#93B4F5]">{m.senderName}</span>
-                          <span className="font-mono text-[#949CAE]">
+                          <span className="font-medium text-brass-300">{m.senderName}</span>
+                          <span className="font-mono tabular-nums text-surface-400">
                             {new Date(m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <p className="break-words text-xs leading-relaxed text-[#EDF0F5]">{m.text}</p>
+                        <p className="break-words text-xs leading-relaxed text-linen-100">{m.text}</p>
                       </div>
                     ))
                   )}
                 </div>
-                <form onSubmit={handleSendChat} className="flex gap-2 border-t border-[#262D3B] p-3">
+                <form onSubmit={handleSendChat} className="flex gap-2 border-t border-surface-800 p-3">
                   <input
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Type a message..."
                     maxLength={500}
-                    className="h-9 min-w-0 flex-1 rounded-md border border-[#262D3B] bg-[#0E1117] px-3 text-xs text-white placeholder:text-[#949CAE] focus:border-[#5C8DF0] focus:outline-none"
+                    className="h-9 min-w-0 flex-1 rounded-sm border border-surface-800 bg-surface-0 px-3 text-xs text-linen-50 placeholder:text-surface-400 focus:border-brass-400 focus:outline-none"
                   />
                   <Button type="submit" size="sm" className="h-9 px-3">
                     <Send className="h-3.5 w-3.5" />
@@ -1097,7 +1097,7 @@ export default function WebRtcClassroom({
       </div>
 
       {/* Bottom Controls Dock */}
-      <footer className="flex items-center justify-center gap-2.5 border-t border-[#262D3B] bg-[#151A22] px-4 py-3">
+      <footer className="flex items-center justify-center gap-2.5 border-t border-surface-800 bg-surface-950 px-4 py-3">
         <Button
           type="button"
           size="sm"
@@ -1107,7 +1107,7 @@ export default function WebRtcClassroom({
           className={cn(
             'h-9 px-3.5',
             !canPublish && 'opacity-50',
-            !micOn && 'border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]'
+            !micOn && 'border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900'
           )}
         >
           {micOn ? <Mic className="mr-1.5 h-4 w-4" /> : <MicOff className="mr-1.5 h-4 w-4" />}
@@ -1123,7 +1123,7 @@ export default function WebRtcClassroom({
           className={cn(
             'h-9 px-3.5',
             !canPublish && 'opacity-50',
-            !camOn && 'border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]'
+            !camOn && 'border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900'
           )}
         >
           {camOn ? <Video className="mr-1.5 h-4 w-4" /> : <VideoOff className="mr-1.5 h-4 w-4" />}
@@ -1139,7 +1139,7 @@ export default function WebRtcClassroom({
               onClick={() => void toggleScreenShare()}
               className={cn(
                 'h-9 px-3.5',
-                !screenOn && 'border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]'
+                !screenOn && 'border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900'
               )}
             >
               <MonitorUp className="mr-1.5 h-4 w-4" />
@@ -1149,7 +1149,7 @@ export default function WebRtcClassroom({
               type="button"
               onClick={() => setVideoPreset((p) => (p === '360p' ? '720p' : '360p'))}
               title="Toggle classroom video quality"
-              className="hidden h-9 items-center rounded-md border border-[#262D3B] bg-[#0E1117] px-2.5 font-mono text-[11px] text-[#949CAE] transition-colors hover:bg-[#1D232E] hover:text-white sm:inline-flex"
+              className="hidden h-9 items-center rounded-sm border border-surface-800 bg-surface-0 px-2.5 font-mono text-[11px] tabular-nums text-surface-400 transition-colors hover:bg-surface-900 hover:text-linen-50 sm:inline-flex"
             >
               {videoPreset}
             </button>
@@ -1157,20 +1157,20 @@ export default function WebRtcClassroom({
         )}
 
         {!canPublish && (
-          <span className="hidden text-xs text-[#949CAE] sm:inline">
+          <span className="hidden text-xs text-surface-400 sm:inline">
             Listener mode · raise hand to request mic
           </span>
         )}
       </footer>
 
       {confirmEnd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Card className="w-full max-w-sm border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-0/80 p-4 backdrop-blur-[2px]">
+          <Card className="w-full max-w-sm border-surface-800 bg-surface-950 text-linen-100">
             <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base">End this live class?</CardTitle>
+              <CardTitle className="font-display text-base text-linen-50">End this live class?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-[#949CAE]">
+              <p className="text-sm text-surface-400">
                 All participants will be disconnected and the lecture will be marked as completed.
               </p>
               <div className="flex justify-end gap-2">
@@ -1179,7 +1179,7 @@ export default function WebRtcClassroom({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmEnd(false)}
-                  className="border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]"
+                  className="border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900"
                 >
                   Cancel
                 </Button>

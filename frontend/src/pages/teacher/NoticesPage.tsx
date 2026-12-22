@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '../../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import toast from 'react-hot-toast';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = '/api/v1/communication';
 
@@ -32,31 +33,31 @@ const TARGET_AUDIENCES = [
   { value: 'SPECIFIC_STUDENTS', label: 'Specific Students' },
 ] as const;
 
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-secondary text-muted-foreground border border-border',
-  PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  SCHEDULED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  EXPIRED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+const STATUS_VARIANTS: Record<string, 'secondary' | 'success' | 'default' | 'warning' | 'destructive'> = {
+  DRAFT: 'secondary',
+  PUBLISHED: 'success',
+  SCHEDULED: 'default',
+  EXPIRED: 'warning',
+  ARCHIVED: 'destructive',
 };
 
-const PRIORITY_COLORS: Record<string, string> = {
-  LOW: 'bg-secondary text-muted-foreground border border-border',
-  NORMAL: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  HIGH: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  URGENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+const PRIORITY_VARIANTS: Record<string, 'secondary' | 'default' | 'warning' | 'destructive'> = {
+  LOW: 'secondary',
+  NORMAL: 'default',
+  HIGH: 'warning',
+  URGENT: 'destructive',
 };
 
-const CATEGORY_COLORS: Record<string, string> = {
-  GENERAL: 'bg-secondary text-muted-foreground border border-border',
-  ACADEMIC: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  EXAMINATION: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  ASSIGNMENT: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  ATTENDANCE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  EVENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
-  PLACEMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  SYSTEM: 'bg-secondary text-muted-foreground border border-border',
-  EMERGENCY: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+const CATEGORY_VARIANTS: Record<string, 'secondary' | 'default' | 'success' | 'destructive'> = {
+  GENERAL: 'secondary',
+  ACADEMIC: 'default',
+  EXAMINATION: 'success',
+  ASSIGNMENT: 'default',
+  ATTENDANCE: 'success',
+  EVENT: 'destructive',
+  PLACEMENT: 'success',
+  SYSTEM: 'secondary',
+  EMERGENCY: 'destructive',
 };
 
 type Notice = {
@@ -183,22 +184,27 @@ export default function NoticesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl"><Megaphone className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" /> Class Notices</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Post announcements and notices for students</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4 mr-1" /> Filters</Button>
-          <Button size="sm" onClick={openCreate}><Plus className="h-4 w-4 mr-1" /> Create Notice</Button>
-        </div>
-      </div>
+      <DashboardHero
+        eyebrow="Circulars & bulletins"
+        title="Class Notices"
+        description="Post announcements and academic bulletins for your cohorts."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
+              <Filter className="h-4 w-4 text-brass" /> Filters
+            </Button>
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="h-4 w-4" /> Create Notice
+            </Button>
+          </div>
+        }
+      />
 
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="border-b border-border pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <div className="relative w-full sm:min-w-[200px] sm:flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input className="pl-9" placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -211,7 +217,7 @@ export default function NoticesPage() {
             </Select>
           </div>
           {showFilters && (
-            <div className="flex flex-wrap gap-3 mt-3">
+            <div className="mt-3 flex flex-wrap gap-3">
               <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(1); }}>
                 <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>
@@ -222,14 +228,16 @@ export default function NoticesPage() {
             </div>
           )}
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
           ) : notices.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <Megaphone className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p>No notices yet</p>
-              <Button variant="outline" className="mt-3" onClick={openCreate}><Plus className="h-4 w-4 mr-1" /> Create First Notice</Button>
+            <div className="m-5 flex flex-col items-center justify-center rounded-sm border border-dashed border-border bg-secondary/35 py-12 text-center">
+              <Megaphone className="mb-3 h-8 w-8 text-brass/70" />
+              <p className="font-mono text-xs text-muted-foreground">No notices yet</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={openCreate}>
+                <Plus className="h-4 w-4" /> Create First Notice
+              </Button>
             </div>
           ) : (
             <Table>
@@ -247,18 +255,18 @@ export default function NoticesPage() {
               <TableBody>
                 {notices.map((n) => (
                   <TableRow key={n.id}>
-                    <TableCell className="font-medium max-w-xs truncate">{n.title}</TableCell>
-                    <TableCell><Badge className={CATEGORY_COLORS[n.category] || ''}>{n.category}</Badge></TableCell>
-                    <TableCell><Badge className={PRIORITY_COLORS[n.priority] || ''}>{n.priority}</Badge></TableCell>
-                    <TableCell><Badge className={STATUS_COLORS[n.status] || ''}>{n.status}</Badge></TableCell>
-                    <TableCell className="text-sm">{n.targetAudience.replace(/_/g, ' ')}</TableCell>
-                    <TableCell className="text-sm">{n.publishAt ? new Date(n.publishAt).toLocaleDateString() : '-'}</TableCell>
+                    <TableCell className="max-w-xs truncate font-medium text-foreground">{n.title}</TableCell>
+                    <TableCell><Badge variant={CATEGORY_VARIANTS[n.category] || 'secondary'}>{n.category}</Badge></TableCell>
+                    <TableCell><Badge variant={PRIORITY_VARIANTS[n.priority] || 'secondary'}>{n.priority}</Badge></TableCell>
+                    <TableCell><Badge variant={STATUS_VARIANTS[n.status] || 'secondary'}>{n.status}</Badge></TableCell>
+                    <TableCell className="text-[12.5px] text-muted-foreground">{n.targetAudience.replace(/_/g, ' ')}</TableCell>
+                    <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{n.publishAt ? new Date(n.publishAt).toLocaleDateString() : '-'}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => { setViewNotice(n); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
-                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button></>}
-                        {n.status === 'PUBLISHED' && <Button variant="ghost" size="sm" onClick={() => handleArchive(n.id)}><Archive className="h-4 w-4" /></Button>}
-                        {(n.status === 'DRAFT' || n.status === 'ARCHIVED') && <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>}
+                        <Button variant="ghost" size="sm" aria-label="View notice" title="View" onClick={() => { setViewNotice(n); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
+                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" aria-label="Edit notice" title="Edit" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" aria-label="Publish notice" title="Publish" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button></>}
+                        {n.status === 'PUBLISHED' && <Button variant="ghost" size="sm" aria-label="Archive notice" title="Archive" onClick={() => handleArchive(n.id)}><Archive className="h-4 w-4" /></Button>}
+                        {(n.status === 'DRAFT' || n.status === 'ARCHIVED') && <Button variant="ghost" size="sm" aria-label="Delete notice" title="Delete" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -267,8 +275,8 @@ export default function NoticesPage() {
             </Table>
           )}
           {meta.totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t">
-              <p className="text-sm text-muted-foreground">Page {page} of {meta.totalPages} ({meta.total} total)</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3.5">
+              <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums">Page {page} of {meta.totalPages} ({meta.total} total)</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
@@ -281,17 +289,17 @@ export default function NoticesPage() {
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-2xl">
           <DialogHeader><DialogTitle>{editId ? 'Edit Notice' : 'Create Notice'}</DialogTitle></DialogHeader>
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-            <div>
+          <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+            <div className="space-y-1.5">
               <Label>Title *</Label>
               <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={200} />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Description *</Label>
               <Textarea rows={5} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={5000} />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
+              <div className="space-y-1.5">
                 <Label>Category</Label>
                 <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -300,7 +308,7 @@ export default function NoticesPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Priority</Label>
                 <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -311,7 +319,7 @@ export default function NoticesPage() {
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
+              <div className="space-y-1.5">
                 <Label>Target Audience</Label>
                 <Select value={form.targetAudience} onValueChange={(v) => setForm({ ...form, targetAudience: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -320,17 +328,17 @@ export default function NoticesPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Target IDs (comma-separated)</Label>
                 <Input value={form.targetIds} onChange={(e) => setForm({ ...form, targetIds: e.target.value })} placeholder="batch/student IDs" />
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
+              <div className="space-y-1.5">
                 <Label>Publish Date/Time</Label>
                 <Input type="datetime-local" value={form.publishAt} onChange={(e) => setForm({ ...form, publishAt: e.target.value })} />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Expiry Date/Time</Label>
                 <Input type="datetime-local" value={form.expiresAt} onChange={(e) => setForm({ ...form, expiresAt: e.target.value })} />
               </div>
@@ -349,12 +357,12 @@ export default function NoticesPage() {
           {viewNotice && (
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2">
-                <Badge className={CATEGORY_COLORS[viewNotice.category] || ''}>{viewNotice.category}</Badge>
-                <Badge className={PRIORITY_COLORS[viewNotice.priority] || ''}>{viewNotice.priority}</Badge>
-                <Badge className={STATUS_COLORS[viewNotice.status] || ''}>{viewNotice.status}</Badge>
+                <Badge variant={CATEGORY_VARIANTS[viewNotice.category] || 'secondary'}>{viewNotice.category}</Badge>
+                <Badge variant={PRIORITY_VARIANTS[viewNotice.priority] || 'secondary'}>{viewNotice.priority}</Badge>
+                <Badge variant={STATUS_VARIANTS[viewNotice.status] || 'secondary'}>{viewNotice.status}</Badge>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{viewNotice.description}</p>
-              <div className="text-xs text-muted-foreground space-y-1">
+              <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-foreground">{viewNotice.description}</p>
+              <div className="space-y-1 border-t border-border pt-3 font-mono text-[11.5px] text-muted-foreground">
                 <p className="break-words">Target: {viewNotice.targetAudience.replace(/_/g, ' ')}{viewNotice.targetIds ? ` - ${viewNotice.targetIds}` : ''}</p>
                 <p>Created: {new Date(viewNotice.createdAt).toLocaleString()}</p>
                 {viewNotice.publishAt && <p>Publish: {new Date(viewNotice.publishAt).toLocaleString()}</p>}

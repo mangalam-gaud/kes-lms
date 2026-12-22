@@ -107,18 +107,18 @@ export default function PWAInstallPrompt() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="pwa-install-title"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0e1117]/65 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0d1210]/70 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) handleDismiss();
       }}
     >
-      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-t-lg border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:max-w-[430px] sm:rounded-lg sm:pb-0">
-        <div className="relative border-b border-white/10 bg-[#1B3B6F] px-6 py-5 text-white">
+      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-t-sm border border-foreground/15 bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_24px_60px_-20px_rgba(13,20,16,0.45)] sm:max-w-[430px] sm:rounded-sm sm:pb-0">
+        <div className="relative border-b border-brass/35 bg-pine-900 px-6 py-5 text-linen-100">
           <button
             type="button"
             onClick={handleDismiss}
             aria-label="Close install dialog"
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md border border-white/20 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-sm border border-linen-100/20 text-linen-100/80 transition-colors hover:bg-linen-100/10 hover:text-linen-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -128,11 +128,11 @@ export default function PWAInstallPrompt() {
             <div>
               <h2
                 id="pwa-install-title"
-                className="font-display text-[19px] font-semibold leading-tight tracking-[-0.02em] text-white"
+                className="font-display text-[19px] font-semibold leading-tight tracking-[-0.02em] text-linen-50"
               >
                 Install KES Shroff LMS
               </h2>
-              <p className="mt-0.5 text-xs text-white/75">
+              <p className="editorial-kicker mt-1 text-brass-300">
                 Mobile &amp; desktop web app
               </p>
             </div>
@@ -142,11 +142,11 @@ export default function PWAInstallPrompt() {
         <div className="space-y-5 p-6">
           {installedNow || platform.isStandalone ? (
             <div className="flex flex-col items-center gap-3 py-4 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/25 bg-primary-soft text-primary">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-lg font-semibold text-foreground">App installed</p>
+                <p className="font-display text-lg font-medium text-foreground">App installed</p>
                 <p className="text-sm text-muted-foreground">
                   Launch KES Shroff directly from your home screen or dock.
                 </p>
@@ -154,7 +154,7 @@ export default function PWAInstallPrompt() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-sm border border-primary bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 Continue
               </button>
@@ -187,7 +187,7 @@ export default function PWAInstallPrompt() {
                     type="button"
                     disabled={installing}
                     onClick={() => void handleInstallClick()}
-                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
                     <Download className="h-4 w-4" />
                     <span>{installing ? 'Installing...' : 'Install app'}</span>
@@ -195,13 +195,13 @@ export default function PWAInstallPrompt() {
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-10 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    className="inline-flex h-10 items-center justify-center rounded-sm border border-border bg-card px-5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     Not now
                   </button>
                 </div>
               ) : platform.isIOS ? (
-                <div className="space-y-3 rounded-md border border-border bg-secondary/50 p-4">
+                <div className="space-y-3 rounded-sm border border-border bg-secondary/50 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-foreground">
                     <Smartphone className="h-3.5 w-3.5 text-primary" />
                     <span>Install on iPhone or iPad</span>
@@ -219,13 +219,13 @@ export default function PWAInstallPrompt() {
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                    className="inline-flex h-9 w-full items-center justify-center rounded-sm border border-primary bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Got it
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3 rounded-md border border-border bg-secondary/50 p-4">
+                <div className="space-y-3 rounded-sm border border-border bg-secondary/50 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-foreground">
                     <Smartphone className="h-3.5 w-3.5 text-primary" />
                     <span>Install from your browser</span>
@@ -241,7 +241,7 @@ export default function PWAInstallPrompt() {
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                    className="inline-flex h-9 w-full items-center justify-center rounded-sm border border-primary bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Got it
                   </button>

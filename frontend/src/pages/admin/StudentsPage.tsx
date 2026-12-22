@@ -593,20 +593,28 @@ export default function StudentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Student Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic registry · Enrolment</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Student management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={openAddDialog}>
-            <Plus className="mr-2 h-4 w-4" /> Add Student
+            <Plus className="h-4 w-4" /> Add Student
           </Button>
           <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
-            <Upload className="mr-2 h-4 w-4" /> Import
+            <Upload className="h-4 w-4" /> Import
           </Button>
           <Button variant="outline" onClick={() => handleExport('csv')}>
-            <Download className="mr-2 h-4 w-4" /> Export (CSV)
+            <Download className="h-4 w-4" /> Export (CSV)
           </Button>
           <Button variant="outline" onClick={() => handleExport('excel')}>
-            <FileSpreadsheet className="mr-2 h-4 w-4" /> Export (Excel)
+            <FileSpreadsheet className="h-4 w-4" /> Export (Excel)
           </Button>
         </div>
       </div>
@@ -638,7 +646,7 @@ export default function StudentsPage() {
             </div>
 
             {filterOpen && (
-              <div className="flex flex-wrap items-end gap-3 rounded-lg border p-4">
+              <div className="flex flex-wrap items-end gap-3 rounded-sm border border-border bg-secondary/35 p-4">
                 <div className="w-full space-y-1 sm:w-auto">
                   <Label className="text-xs">Department</Label>
                   <Select value={filters.departmentId} onValueChange={(v) => setFilters({ ...filters, departmentId: v === '__NONE__' ? '' : v })}>
@@ -690,7 +698,7 @@ export default function StudentsPage() {
                   <input
                     id="showDeleted"
                     type="checkbox"
-                    className="h-4 w-4 rounded border-input accent-primary"
+                    className="h-4 w-4 rounded-sm border-input accent-primary"
                     checked={filters.includeDeleted}
                     onChange={(e) => setFilters({ ...filters, includeDeleted: e.target.checked })}
                   />
@@ -982,7 +990,7 @@ export default function StudentsPage() {
           {!importPreview && !importResult && (
             <div className="space-y-4">
               <div
-                className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center"
+                className="flex flex-col items-center justify-center rounded-sm border border-dashed border-foreground/25 bg-secondary/30 p-12 text-center"
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
@@ -1027,7 +1035,7 @@ export default function StudentsPage() {
               {importPreview.invalid.length > 0 && (
                 <div>
                   <h4 className="mb-2 text-sm font-medium text-oxblood-600 dark:text-oxblood-300">Invalid Rows</h4>
-                  <div className="max-h-40 overflow-y-auto rounded border">
+                  <div className="max-h-40 overflow-y-auto rounded-sm border border-border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -1056,7 +1064,7 @@ export default function StudentsPage() {
               {importPreview.valid.length > 0 && (
                 <div>
                   <h4 className="mb-2 text-sm font-medium text-pine-700 dark:text-pine-300">Valid Rows ({importPreview.validCount})</h4>
-                  <div className="max-h-40 overflow-y-auto rounded border">
+                  <div className="max-h-40 overflow-y-auto rounded-sm border border-border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -1091,14 +1099,14 @@ export default function StudentsPage() {
           )}
           {importResult && (
             <div className="space-y-4">
-              <div className="rounded-lg border p-6 text-center">
+              <div className="rounded-sm border border-border bg-secondary/30 p-6 text-center">
                 <p className="text-lg font-medium text-pine-700 dark:text-pine-300">Import Complete</p>
                 <p className="text-sm text-muted-foreground mt-2">
                   {importResult.imported} imported, {importResult.failed} failed
                 </p>
               </div>
               {importResult.errors.length > 0 && (
-                <div className="max-h-40 overflow-y-auto rounded border">
+                <div className="max-h-40 overflow-y-auto rounded-sm border border-border">
                   <Table>
                     <TableHeader>
                       <TableRow>

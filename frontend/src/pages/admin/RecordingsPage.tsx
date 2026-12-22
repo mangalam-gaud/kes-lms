@@ -93,8 +93,14 @@ export default function RecordingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold sm:text-2xl">Recordings</h1>
+      <div className="border-b border-foreground/15 pb-5 space-y-1.5">
+        <p className="editorial-kicker text-brass flex items-center gap-2">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Media library · Archive</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          Recordings
+        </h1>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -178,7 +184,7 @@ export default function RecordingsPage() {
         <DialogContent className="sm:max-w-4xl">
           <DialogHeader><DialogTitle>Play Recording</DialogTitle></DialogHeader>
           {playUrl ? (
-            <video controls className="w-full rounded-lg" autoPlay>
+            <video controls className="w-full rounded-sm border border-border" autoPlay>
               <source src={playUrl} type="video/mp4" />
             </video>
           ) : (

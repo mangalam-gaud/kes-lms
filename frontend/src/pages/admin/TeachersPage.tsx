@@ -397,16 +397,24 @@ export default function TeachersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Teacher Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic registry · Faculty</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Teacher management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting}>
-            <Download className="mr-2 h-4 w-4" /> CSV
+            <Download className="h-4 w-4" /> CSV
           </Button>
           <Button variant="outline" onClick={() => handleExport('excel')} disabled={exporting}>
-            <Download className="mr-2 h-4 w-4" /> Excel
+            <Download className="h-4 w-4" /> Excel
           </Button>
-          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Add Teacher</Button>
+          <Button onClick={openCreate}><Plus className="h-4 w-4" /> Add Teacher</Button>
         </div>
       </div>
 

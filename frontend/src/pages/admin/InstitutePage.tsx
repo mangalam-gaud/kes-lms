@@ -156,14 +156,20 @@ export default function InstitutePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold sm:text-2xl">Institute Management</h1>
-          <p className="text-muted-foreground text-sm">Manage your institute profile and settings</p>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Administration · Charter</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Institute management
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground">Manage your institute profile and settings</p>
         </div>
         {!editMode ? (
           <Button className="w-fit" onClick={() => setEditMode(true)}>
-            <Pencil className="h-4 w-4 mr-2" />
+            <Pencil className="h-4 w-4" />
             Edit
           </Button>
         ) : (
@@ -172,7 +178,7 @@ export default function InstitutePage() {
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               {saving ? 'Saving...' : 'Save'}
             </Button>
           </div>
@@ -190,18 +196,18 @@ export default function InstitutePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col items-center text-center">
-                <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-sm border border-border bg-primary-soft">
                   {institute?.logoUrl ? (
-                    <img src={institute.logoUrl} alt={institute.name} className="w-24 h-24 rounded-full object-cover" />
+                    <img src={institute.logoUrl} alt={institute.name} className="h-24 w-24 rounded-sm object-cover" />
                   ) : (
                     <Building2 className="h-10 w-10 text-primary" />
                   )}
                 </div>
-                <h2 className="text-xl font-semibold">{institute?.name}</h2>
+                <h2 className="font-display text-[22px] font-medium leading-snug">{institute?.name}</h2>
                 {institute?.shortName && (
                   <p className="text-sm text-muted-foreground">{institute.shortName}</p>
                 )}
-                <p className="text-xs text-muted-foreground mt-1">Code: {institute?.code}</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Code: {institute?.code}</p>
               </div>
             </CardContent>
           </Card>
@@ -330,7 +336,7 @@ export default function InstitutePage() {
                     <textarea
                       id="description"
                       rows={4}
-                      className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full rounded-sm border border-input bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       value={form.description || ''}
                       onChange={(e) => updateField('description', e.target.value)}
                       maxLength={1000}
@@ -345,7 +351,7 @@ export default function InstitutePage() {
                     <Label htmlFor="timezone">Timezone</Label>
                     <select
                       id="timezone"
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       value={form.timezone || 'Asia/Kolkata'}
                       onChange={(e) => updateField('timezone', e.target.value)}
                     >
@@ -359,7 +365,7 @@ export default function InstitutePage() {
                     <Label htmlFor="academicYearStartMonth">Academic Year Start Month</Label>
                     <select
                       id="academicYearStartMonth"
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                       value={form.academicYearStartMonth || 6}
                       onChange={(e) => updateField('academicYearStartMonth', parseInt(e.target.value))}
                     >

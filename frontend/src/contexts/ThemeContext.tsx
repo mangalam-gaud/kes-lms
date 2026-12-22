@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
-export type AccentTheme = 'cobalt' | 'vermilion' | 'graphite' | 'sage';
+export type AccentTheme = 'pine' | 'oxblood' | 'brass' | 'ink';
 
 export const ACCENT_THEMES: ReadonlyArray<{
   id: AccentTheme;
@@ -10,10 +10,10 @@ export const ACCENT_THEMES: ReadonlyArray<{
   swatchLight: string;
   swatchDark: string;
 }> = [
-  { id: 'cobalt', label: 'Prussian Cobalt', swatchLight: '#1b3b6f', swatchDark: '#5c8df0' },
-  { id: 'vermilion', label: 'Vermilion', swatchLight: '#b43922', swatchDark: '#ee755c' },
-  { id: 'graphite', label: 'Graphite', swatchLight: '#191d24', swatchDark: '#edf0f5' },
-  { id: 'sage', label: 'Sage Ink', swatchLight: '#1b5e46', swatchDark: '#4ec992' },
+  { id: 'pine', label: 'Library Pine', swatchLight: '#0D2B22', swatchDark: '#D4A85A' },
+  { id: 'oxblood', label: 'Press Oxblood', swatchLight: '#6A1B29', swatchDark: '#E57A6B' },
+  { id: 'brass', label: 'Antique Brass', swatchLight: '#8B6022', swatchDark: '#E0B866' },
+  { id: 'ink', label: 'Archival Ink', swatchLight: '#1E1C19', swatchDark: '#F0ECE2' },
 ];
 
 const VALID_ACCENTS: ReadonlySet<string> = new Set(ACCENT_THEMES.map((item) => item.id));
@@ -42,12 +42,12 @@ function getInitialTheme(): ThemeMode {
 }
 
 function getInitialAccent(): AccentTheme {
-  if (typeof window === 'undefined') return 'cobalt';
+  if (typeof window === 'undefined') return 'pine';
   const stored = localStorage.getItem('kes-brand-accent');
   if (stored && VALID_ACCENTS.has(stored)) {
     return stored as AccentTheme;
   }
-  return 'cobalt';
+  return 'pine';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

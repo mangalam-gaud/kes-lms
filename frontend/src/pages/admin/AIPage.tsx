@@ -56,12 +56,12 @@ async function fetchApi(path: string, options?: RequestInit) {
 }
 
 const ERROR_CATEGORY_META: Record<string, { label: string; className: string }> = {
-  EXPIRED_KEY: { label: 'Expired / Invalid Key', className: 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30' },
-  AUTH_FAILED: { label: 'Auth Rejected (403)', className: 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30' },
-  RATE_LIMITED: { label: 'Rate Limited (429)', className: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30' },
-  TIMEOUT: { label: 'Timeout', className: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/30' },
-  NETWORK_ERROR: { label: 'Network Error', className: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/30' },
-  SERVER_ERROR: { label: 'Provider Error', className: 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30' },
+  EXPIRED_KEY: { label: 'Expired / Invalid Key', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
+  AUTH_FAILED: { label: 'Auth Rejected (403)', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
+  RATE_LIMITED: { label: 'Rate Limited (429)', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
+  TIMEOUT: { label: 'Timeout', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
+  NETWORK_ERROR: { label: 'Network Error', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
+  SERVER_ERROR: { label: 'Provider Error', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
 };
 
 const EMPTY_FORM = {
@@ -672,35 +672,41 @@ export default function AIPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">AI Management &amp; Round-Robin Pool</h1>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Intelligence · Key rotation ledger</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            AI management &amp; pool
+          </h1>
+          <p className="max-w-2xl text-[13.5px] text-muted-foreground">
             Run 1 to 20 active keys simultaneously in round-robin rotation (up to 10 keys per provider), with automatic quarantine on errors or expired keys.
           </p>
         </div>
         {tab === 'providers' && (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => openBatchDialog()}>
-              <Layers className="h-4 w-4 mr-2" />
+              <Layers className="h-4 w-4" />
               Add Multiple Keys (1–10)
             </Button>
             <Button onClick={() => openAddDialog()}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4" />
               Add Provider
             </Button>
           </div>
         )}
       </div>
 
-      <div className="flex gap-2 overflow-x-auto border-b pb-2">
-        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'providers' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => setTab('providers')}>
+      <div className="flex gap-6 overflow-x-auto border-b border-border scrollbar-hide">
+        <button className={`whitespace-nowrap border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${tab === 'providers' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`} onClick={() => setTab('providers')}>
           Providers &amp; Queues
         </button>
-        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'knowledge' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('knowledge'); setKPage(1); }}>
+        <button className={`whitespace-nowrap border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${tab === 'knowledge' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`} onClick={() => { setTab('knowledge'); setKPage(1); }}>
           Knowledge
         </button>
-        <button className={`whitespace-nowrap px-4 py-2 rounded-t ${tab === 'analytics' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => setTab('analytics')}>
+        <button className={`whitespace-nowrap border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${tab === 'analytics' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`} onClick={() => setTab('analytics')}>
           Analytics
         </button>
       </div>
@@ -708,82 +714,76 @@ export default function AIPage() {
       {tab === 'providers' && (
         <>
           {/* Live Queue KPI Strip */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="pb-1.5">
-                <CardTitle className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>Active Round-Robin</span>
-                  <ArrowRightLeft className="h-4 w-4 text-primary" />
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tabular-nums">
+          <div className="grid grid-cols-2 divide-x divide-y divide-border border-b border-foreground/15 lg:grid-cols-4 lg:divide-y-0">
+            <div className="flex flex-col justify-between gap-3 px-4 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="editorial-kicker text-muted-foreground">Active round-robin</span>
+                <ArrowRightLeft className="h-3.5 w-3.5 text-brass/80" />
+              </div>
+              <div>
+                <p className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">
                   {stats ? `${stats.activeCount} / ${stats.maxSlots}` : '—'}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
                   {stats?.activeCount
                     ? `Next: ${stats.nextProviderName || '—'}`
                     : 'Min 1 key needed to rotate'}
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className={stats && stats.errorCount > 0 ? 'border-red-500/40' : ''}>
-              <CardHeader className="pb-1.5">
-                <CardTitle className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>Error / Expired Queue</span>
-                  <AlertTriangle className={cn('h-4 w-4', stats && stats.errorCount > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-muted-foreground')} />
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tabular-nums">{stats?.errorCount ?? '—'}</p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <div className={cn('flex flex-col justify-between gap-3 px-4 py-4', stats && stats.errorCount > 0 && 'bg-oxblood-500/5')}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="editorial-kicker text-muted-foreground">Error / expired</span>
+                <AlertTriangle className={cn('h-3.5 w-3.5', stats && stats.errorCount > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-brass/80')} />
+              </div>
+              <div>
+                <p className={cn('font-display text-[32px] font-medium leading-none tabular-nums', stats && stats.errorCount > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-foreground')}>
+                  {stats?.errorCount ?? '—'}
+                </p>
+                <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
                   {stats ? `${stats.expiredCount} expired · ${stats.rateLimitedCount} rate-limited` : 'Auto-quarantined keys'}
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card>
-              <CardHeader className="pb-1.5">
-                <CardTitle className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>Standby Keys</span>
-                  <KeyRound className="h-4 w-4 text-muted-foreground" />
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tabular-nums">{stats?.standbyCount ?? '—'}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+            <div className="flex flex-col justify-between gap-3 px-4 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="editorial-kicker text-muted-foreground">Standby keys</span>
+                <KeyRound className="h-3.5 w-3.5 text-brass/80" />
+              </div>
+              <div>
+                <p className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">{stats?.standbyCount ?? '—'}</p>
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                   Max {stats?.maxKeysPerProvider ?? 10} keys / provider
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card>
-              <CardHeader className="pb-1.5">
-                <CardTitle className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <span>Round-Robin Calls</span>
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tabular-nums">{stats?.totalRotations ?? 0}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+            <div className="flex flex-col justify-between gap-3 px-4 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="editorial-kicker text-muted-foreground">Round-robin calls</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-pine-600 dark:text-pine-300" />
+              </div>
+              <div>
+                <p className="font-display text-[32px] font-medium leading-none tabular-nums text-pine-600 dark:text-pine-300">{stats?.totalRotations ?? 0}</p>
+                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
                   Guardrail: {stats?.requestsPerKeyPerMinuteLimit ?? 60} req/min/key
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Queue Management Panel */}
           <Card>
-            <CardHeader className="space-y-3">
+            <CardHeader className="space-y-3 border-b border-border">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => setQueueTab('active')}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors',
                       queueTab === 'active'
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -796,11 +796,11 @@ export default function AIPage() {
                     type="button"
                     onClick={() => setQueueTab('errors')}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors',
                       queueTab === 'errors'
-                        ? 'border-red-500 bg-red-600 text-white'
+                        ? 'border-destructive bg-destructive text-destructive-foreground'
                         : snapshot && snapshot.errorQueue.length > 0
-                        ? 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400'
+                        ? 'border-oxblood-500/40 bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
                     )}
                   >
@@ -811,7 +811,7 @@ export default function AIPage() {
                     type="button"
                     onClick={() => setQueueTab('standby')}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors',
                       queueTab === 'standby'
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -889,9 +889,9 @@ export default function AIPage() {
                       <TableRow key={item.id}>
                         <TableCell>
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold">#{item.slot}</span>
+                            <span className="font-mono text-xs font-medium tabular-nums">#{item.slot}</span>
                             {item.isNextUp && (
-                              <Badge className="bg-primary/15 text-primary border border-primary/30 text-[10px]">
+                              <Badge className="border border-primary/30 bg-primary-soft text-[10px] text-primary-soft-foreground">
                                 Next
                               </Badge>
                             )}
@@ -921,7 +921,7 @@ export default function AIPage() {
                               <RotateCw className="h-3 w-3" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleRemoveFromQueue(item.id)} title="Move to Standby">
-                              <Pause className="h-3 w-3 text-amber-600" />
+                              <Pause className="h-3 w-3 text-brass-600 dark:text-brass-300" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleDelete(item.id, item.displayName)} title="Delete">
                               <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />
@@ -972,7 +972,7 @@ export default function AIPage() {
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-1">
                               <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleRetryOne(item.id)} title="Retry & Restore to Round-Robin">
-                                {busyId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3 text-emerald-600" />}
+                                {busyId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3 text-pine-600 dark:text-pine-300" />}
                               </Button>
                               <Button variant="outline" size="sm" onClick={() => openEditDialog(item)} title="Replace / Rotate API Key">
                                 <Pencil className="h-3 w-3" />
@@ -1022,7 +1022,7 @@ export default function AIPage() {
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleJoinQueue(item.id)} title="Add to Round-Robin Queue">
-                              <Play className="h-3 w-3 text-emerald-600" />
+                              <Play className="h-3 w-3 text-pine-600 dark:text-pine-300" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleTest(item.id)} title="Test">
                               <TestTube className="h-3 w-3" />
@@ -1044,18 +1044,18 @@ export default function AIPage() {
           </Card>
 
           {/* Active Guardrails Strip */}
-          <Card className="border-pine-600/25 bg-pine-600/5">
+          <Card className="border-l-2 border-l-pine-600 dark:border-l-pine-400">
             <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-pine-600 dark:text-pine-300" />
                 <div>
-                  <p className="text-sm font-medium">AI Guardrails Active</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13.5px] font-medium text-foreground">AI Guardrails Active</p>
+                  <p className="text-[12px] text-muted-foreground">
                     HTTPS &amp; SSRF URL validation · AES-256-GCM key encryption · 1–20 dynamic rotation · max 10 keys/provider · 60 req/min/key limit · auto-quarantine on 401/403/429/timeout · prompt-injection &amp; secret-leak redaction.
                   </p>
                 </div>
               </div>
-              <Badge variant="outline" className="w-fit shrink-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
+              <Badge variant="success" className="w-fit shrink-0">
                 Protected
               </Badge>
             </CardContent>
@@ -1095,7 +1095,7 @@ export default function AIPage() {
                       type="button"
                       onClick={() => setCatalogCategory(category)}
                       className={cn(
-                        'whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                        'whitespace-nowrap rounded-sm border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors',
                         active
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -1115,16 +1115,11 @@ export default function AIPage() {
                   return (
                     <div
                       key={preset.id}
-                      className="flex h-full flex-col justify-between rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                      className="flex h-full flex-col justify-between rounded-sm border border-border bg-card p-4 transition-colors hover:border-foreground/35"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <span
-                            className={cn(
-                              'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
-                              preset.accentClass
-                            )}
-                          >
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-border bg-secondary font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-foreground">
                             {preset.shortCode}
                           </span>
                           {keyCount > 0 ? (
@@ -1174,10 +1169,10 @@ export default function AIPage() {
                   );
                 })}
 
-                <div className="flex h-full flex-col justify-between rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
+                <div className="flex h-full flex-col justify-between rounded-sm border border-dashed border-brass/50 bg-secondary/40 p-4">
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-brass/35 bg-card text-brass">
                         <Wrench className="h-4 w-4" />
                       </span>
                       <Badge variant="outline" className="text-[11px] font-normal">
@@ -1224,7 +1219,7 @@ export default function AIPage() {
 
               <div className="space-y-4 py-2">
                 {!editId && (
-                  <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3.5">
+                  <div className="space-y-3 rounded-sm border border-border bg-secondary/40 p-3.5">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       <div className="relative flex-1">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -1258,11 +1253,11 @@ export default function AIPage() {
                             type="button"
                             onClick={() => applyPreset(preset)}
                             className={cn(
-                              'flex items-center gap-2.5 rounded-lg border p-2 text-left transition-colors',
-                              selected ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary/40'
+                              'flex items-center gap-2.5 rounded-sm border p-2 text-left transition-colors',
+                              selected ? 'border-primary bg-primary-soft' : 'border-border bg-background hover:border-foreground/35'
                             )}
                           >
-                            <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[10px] font-bold', preset.accentClass)}>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-border bg-secondary font-mono text-[10px] font-medium text-foreground">
                               {preset.shortCode}
                             </span>
                             <div className="min-w-0 flex-1">
@@ -1277,13 +1272,13 @@ export default function AIPage() {
                         type="button"
                         onClick={selectCustomProvider}
                         className={cn(
-                          'flex items-center gap-2.5 rounded-lg border border-dashed p-2 text-left transition-colors',
+                          'flex items-center gap-2.5 rounded-sm border border-dashed p-2 text-left transition-colors',
                           selectedPresetId === CUSTOM_PROVIDER_ID
-                            ? 'border-primary bg-primary/10'
-                            : 'border-primary/40 bg-background hover:border-primary'
+                            ? 'border-primary bg-primary-soft'
+                            : 'border-brass/45 bg-background hover:border-brass'
                         )}
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-brass/35 bg-card text-brass">
                           <Wrench className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -1337,8 +1332,8 @@ export default function AIPage() {
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, modelName: model }))}
                         className={cn(
-                          'rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors',
-                          form.modelName === model ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                          'rounded-sm border px-2 py-0.5 font-mono text-[11px] transition-colors',
+                          form.modelName === model ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'border-border bg-secondary/50 text-muted-foreground hover:text-foreground'
                         )}
                       >
                         {model}
@@ -1359,7 +1354,7 @@ export default function AIPage() {
                 </div>
 
                 {!editId && (
-                  <label className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-sm cursor-pointer">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-2.5 text-sm">
                     <input
                       type="checkbox"
                       checked={form.joinQueue}
@@ -1438,14 +1433,14 @@ export default function AIPage() {
                 )}
 
                 {/* Quick paste box */}
-                <div className="space-y-2 rounded-xl border border-dashed border-border bg-muted/30 p-3">
+                <div className="space-y-2 rounded-sm border border-dashed border-border bg-secondary/40 p-3">
                   <Label className="text-xs">Quick Paste (optional — one API key per line, max 10)</Label>
                   <textarea
                     value={batchBulkText}
                     onChange={(e) => setBatchBulkText(e.target.value)}
                     rows={3}
                     placeholder={'Paste key 1\nPaste key 2\nPaste key 3'}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full rounded-sm border border-input bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   <Button type="button" variant="outline" size="sm" onClick={handleImportBulkKeys}>
                     Load Lines into Rows
@@ -1515,7 +1510,7 @@ export default function AIPage() {
                   </div>
                 </div>
 
-                <label className="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-sm cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-2.5 text-sm">
                   <input
                     type="checkbox"
                     checked={batchJoinQueue}
@@ -1542,7 +1537,7 @@ export default function AIPage() {
               <DialogHeader><DialogTitle>Events — {eventsProvider}</DialogTitle></DialogHeader>
               <div className="max-h-80 overflow-y-auto space-y-2">
                 {events.length === 0 ? <p className="text-muted-foreground">No events</p> : events.map((e: any) => (
-                  <div key={e.id} className="border rounded p-3 text-sm">
+                  <div key={e.id} className="rounded-sm border border-border p-3 text-sm">
                     <div className="flex justify-between gap-2">
                       <Badge variant="outline">{e.eventType}</Badge>
                       <span className="text-xs text-muted-foreground">{formatDate(e.createdAt)}</span>
@@ -1630,34 +1625,57 @@ export default function AIPage() {
       )}
 
       {tab === 'analytics' && (
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Total Providers</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold">{analytics?.totalProviders ?? '-'}</p><p className="text-xs text-muted-foreground">Active: {analytics?.activeProvider || 'None'}</p></CardContent></Card>
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Total Chats</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold">{analytics?.totalChats ?? '-'}</p><p className="text-xs text-muted-foreground">{analytics?.totalMessages ?? 0} messages</p></CardContent></Card>
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm text-muted-foreground">Knowledge Sources</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold">{analytics?.totalKnowledge ?? '-'}</p><p className="text-xs text-muted-foreground">Across {analytics?.knowledgeByType?.length || 0} types</p></CardContent></Card>
+        <div className="space-y-6">
+          <div className="grid divide-y divide-border border-b border-foreground/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="flex flex-col gap-2 px-5 py-4 first:pl-0">
+              <span className="editorial-kicker text-muted-foreground">Total providers</span>
+              <p className="font-display text-[36px] font-medium leading-none tabular-nums text-foreground">{analytics?.totalProviders ?? '-'}</p>
+              <p className="font-mono text-[11px] text-muted-foreground">Active: {analytics?.activeProvider || 'None'}</p>
+            </div>
+            <div className="flex flex-col gap-2 px-5 py-4">
+              <span className="editorial-kicker text-muted-foreground">Total chats</span>
+              <p className="font-display text-[36px] font-medium leading-none tabular-nums text-foreground">{analytics?.totalChats ?? '-'}</p>
+              <p className="font-mono text-[11px] tabular-nums text-muted-foreground">{analytics?.totalMessages ?? 0} messages</p>
+            </div>
+            <div className="flex flex-col gap-2 px-5 py-4">
+              <span className="editorial-kicker text-muted-foreground">Knowledge sources</span>
+              <p className="font-display text-[36px] font-medium leading-none tabular-nums text-foreground">{analytics?.totalKnowledge ?? '-'}</p>
+              <p className="font-mono text-[11px] tabular-nums text-muted-foreground">Across {analytics?.knowledgeByType?.length || 0} types</p>
+            </div>
+          </div>
 
-          <Card className="md:col-span-3"><CardHeader><CardTitle>Provider Usage</CardTitle></CardHeader><CardContent>
-            {analytics?.providerUsage?.length ? (
-              <div className="space-y-2">{analytics.providerUsage.map(p => (
-                <div key={p.providerName} className="flex justify-between items-center"><span>{p.providerName}</span><Badge>{p.count} sessions</Badge></div>
-              ))}</div>
-            ) : <p className="text-muted-foreground">No usage data</p>}
-          </CardContent></Card>
+          <Card>
+            <CardHeader className="border-b border-border py-4"><CardTitle>Provider Usage</CardTitle></CardHeader>
+            <CardContent className="pt-4">
+              {analytics?.providerUsage?.length ? (
+                <div className="divide-y divide-border">{analytics.providerUsage.map((p) => (
+                  <div key={p.providerName} className="flex items-center justify-between py-2.5 text-[13.5px]"><span>{p.providerName}</span><Badge>{p.count} sessions</Badge></div>
+                ))}</div>
+              ) : <p className="font-mono text-[12px] text-muted-foreground">No usage data.</p>}
+            </CardContent>
+          </Card>
 
-          <Card className="md:col-span-3"><CardHeader><CardTitle>Top Questions</CardTitle></CardHeader><CardContent>
-            {analytics?.topQuestions?.length ? (
-              <div className="space-y-2">{analytics.topQuestions.map((q, i) => (
-                <div key={i} className="flex items-center justify-between gap-3 text-sm"><span className="min-w-0 truncate">{q.question}</span><Badge variant="outline" className="shrink-0">{q.count} times</Badge></div>
-              ))}</div>
-            ) : <p className="text-muted-foreground">No questions yet</p>}
-          </CardContent></Card>
+          <Card>
+            <CardHeader className="border-b border-border py-4"><CardTitle>Top Questions</CardTitle></CardHeader>
+            <CardContent className="pt-4">
+              {analytics?.topQuestions?.length ? (
+                <div className="divide-y divide-border">{analytics.topQuestions.map((q, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]"><span className="min-w-0 truncate">{q.question}</span><Badge variant="outline" className="shrink-0 tabular-nums">{q.count} times</Badge></div>
+                ))}</div>
+              ) : <p className="font-mono text-[12px] text-muted-foreground">No questions yet.</p>}
+            </CardContent>
+          </Card>
 
-          <Card className="md:col-span-3"><CardHeader><CardTitle>Knowledge by Type</CardTitle></CardHeader><CardContent>
-            {analytics?.knowledgeByType?.length ? (
-              <div className="space-y-2">{analytics.knowledgeByType.map(k => (
-                <div key={k.type} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate">{k.type}</span><Badge variant="outline" className="shrink-0">{k.count}</Badge></div>
-              ))}</div>
-            ) : <p className="text-muted-foreground">No knowledge sources</p>}
-          </CardContent></Card>
+          <Card>
+            <CardHeader className="border-b border-border py-4"><CardTitle>Knowledge by Type</CardTitle></CardHeader>
+            <CardContent className="pt-4">
+              {analytics?.knowledgeByType?.length ? (
+                <div className="divide-y divide-border">{analytics.knowledgeByType.map((k) => (
+                  <div key={k.type} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]"><span className="min-w-0 truncate">{k.type}</span><Badge variant="outline" className="shrink-0 tabular-nums">{k.count}</Badge></div>
+                ))}</div>
+              ) : <p className="font-mono text-[12px] text-muted-foreground">No knowledge sources.</p>}
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

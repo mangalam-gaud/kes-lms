@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Loader2, BookOpen, Calendar, CheckCircle, XCircle, BarChart3, Clock, Video } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DashboardHero, MetricLedgerStrip, SecondaryStatStrip } from '../../components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -26,33 +26,50 @@ export default function LectureAnalyticsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-  if (!data) return <p className="text-muted-foreground">Failed to load analytics</p>;
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-muted-foreground" /></div>;
+  if (!data) return <p className="font-mono text-[12px] text-muted-foreground">Failed to load analytics.</p>;
 
-  const cards = [
-    { title: 'Total Lectures', value: data.totalLectures, icon: BookOpen, color: 'text-harbour-600 dark:text-harbour-300' },
-    { title: "Today's Lectures", value: data.todayLectures, icon: Calendar, color: 'text-pine-600 dark:text-pine-400' },
-    { title: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, color: 'text-brass-600 dark:text-brass-300' },
-    { title: 'Completed', value: data.completedLectures, icon: CheckCircle, color: 'text-pine-600 dark:text-pine-400' },
-    { title: 'Cancelled', value: data.cancelledLectures, icon: XCircle, color: 'text-oxblood-600 dark:text-oxblood-300' },
-    { title: 'Avg Duration', value: `${Math.round(data.averageDuration)} min`, icon: Clock, color: 'text-muted-foreground' },
-    { title: 'Recordings', value: data.recordingsAvailable, icon: Video, color: 'text-primary' },
-  ];
+  const completionRate = data.totalLectures > 0 ? Math.round((data.completedLectures / data.totalLectures) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-medium tracking-tight">Lecture Analytics</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {cards.map((c) => (
-          <Card key={c.title}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">{c.title}</CardTitle>
-              <c.icon className={`h-4 w-4 ${c.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="font-display text-2xl font-medium tabular-nums">{c.value}</div>
-            </CardContent>
-          </Card>
+      <DashboardHero
+        eyebrow="Academic records · Lectures"
+        title="Lecture analytics"
+        description="Summary of scheduled, completed, cancelled, and archived lecture sessions."
+      />
+
+      <MetricLedgerStrip
+        items={[
+          { label: 'Total lectures', value: data.totalLectures, icon: BookOpen, hint: `${data.todayLectures} scheduled today` },
+          { label: 'Completed', value: data.completedLectures, icon: CheckCircle, tone: 'emerald', hint: `${completionRate}% completion rate` },
+          { label: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, tone: 'brass', hint: 'Awaiting delivery' },
+          { label: 'Cancelled', value: data.cancelledLectures, icon: XCircle, tone: data.cancelledLectures > 0 ? 'danger' : 'default', hint: 'Removed from docket' },
+        ]}
+      />
+
+      <SecondaryStatStrip
+        items={[
+          { label: "Today's sessions", value: data.todayLectures },
+          { label: 'Average duration', value: `${Math.round(data.averageDuration)} min` },
+          { label: 'Recordings archived', value: data.recordingsAvailable, tone: 'emerald' },
+        ]}
+      />
+
+      <div className="grid divide-y divide-border rounded-sm border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {[
+          { label: 'Session cadence', value: data.todayLectures, note: 'Lectures running on today’s roster', icon: Calendar },
+          { label: 'Typical length', value: `${Math.round(data.averageDuration)}m`, note: 'Mean duration per lecture entry', icon: Clock },
+          { label: 'Media archive', value: data.recordingsAvailable, note: 'Recorded sessions ready for replay', icon: Video },
+        ].map((item) => (
+          <div key={item.label} className="space-y-2 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="editorial-kicker text-muted-foreground">{item.label}</span>
+              <item.icon className="h-3.5 w-3.5 text-brass" />
+            </div>
+            <p className="font-display text-[30px] font-medium leading-none tabular-nums text-foreground">{item.value}</p>
+            <p className="text-[12.5px] text-muted-foreground">{item.note}</p>
+          </div>
         ))}
       </div>
     </div>

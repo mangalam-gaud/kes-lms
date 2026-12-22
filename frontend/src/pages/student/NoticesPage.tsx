@@ -12,29 +12,29 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  GENERAL: 'bg-secondary text-muted-foreground border border-border',
-  ACADEMIC: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  EXAMINATION: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  ASSIGNMENT: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  ATTENDANCE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  EVENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
-  PLACEMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  SYSTEM: 'bg-secondary text-muted-foreground border border-border',
-  EMERGENCY: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  GENERAL: 'bg-secondary text-muted-foreground border-border',
+  ACADEMIC: 'bg-primary-soft text-primary-soft-foreground border-primary/25',
+  EXAMINATION: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border-pine-600/25 dark:border-pine-400/30',
+  ASSIGNMENT: 'bg-brass-500/12 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border-brass-500/30 dark:border-brass-400/30',
+  ATTENDANCE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border-pine-600/25 dark:border-pine-400/30',
+  EVENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border-oxblood-500/25 dark:border-oxblood-400/30',
+  PLACEMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border-pine-600/25 dark:border-pine-400/30',
+  SYSTEM: 'bg-secondary text-muted-foreground border-border',
+  EMERGENCY: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  LOW: 'bg-secondary text-muted-foreground border border-border',
-  NORMAL: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  HIGH: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  URGENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  LOW: 'bg-secondary text-muted-foreground border-border',
+  NORMAL: 'bg-primary-soft text-primary-soft-foreground border-primary/25',
+  HIGH: 'bg-brass-500/12 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border-brass-500/30 dark:border-brass-400/30',
+  URGENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const NOTIF_TYPE_COLORS: Record<string, string> = {
-  INFORMATION: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  SUCCESS: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  WARNING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  ERROR: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  INFORMATION: 'bg-primary-soft text-primary-soft-foreground border-primary/25',
+  SUCCESS: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border-pine-600/25 dark:border-pine-400/30',
+  WARNING: 'bg-brass-500/12 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border-brass-500/30 dark:border-brass-400/30',
+  ERROR: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 type Notice = {
@@ -151,36 +151,75 @@ export default function NoticesPage() {
 
   const notifIcon = (type: string) => {
     switch (type) {
-      case 'SUCCESS': return <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-400" />;
+      case 'SUCCESS': return <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-300" />;
       case 'WARNING': return <AlertTriangle className="h-4 w-4 text-brass-600 dark:text-brass-300" />;
       case 'ERROR': return <XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" />;
-      default: return <Info className="h-4 w-4 text-harbour-600 dark:text-harbour-300" />;
+      default: return <Info className="h-4 w-4 text-primary" />;
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold sm:text-2xl">
-          {activeTab === 'notices' && <><Megaphone className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notice Board</>}
-          {activeTab === 'notifications' && <><Bell className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notifications{unreadCount > 0 && <Badge className="bg-primary">{unreadCount}</Badge>}</>}
-          {activeTab === 'preferences' && <><Settings className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" /> Notification Preferences</>}
-        </h1>
-      </div>
+    <div className="space-y-6 animate-fade-up">
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker flex items-center gap-2 text-brass">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>College circulars</span>
+          </p>
+          <h1 className="flex flex-wrap items-center gap-2.5 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            {activeTab === 'notices' && 'Notice Board'}
+            {activeTab === 'notifications' && (
+              <>
+                Notifications
+                {unreadCount > 0 && <Badge variant="default">{unreadCount} unread</Badge>}
+              </>
+            )}
+            {activeTab === 'preferences' && 'Notification Preferences'}
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground">
+            Department bulletins, academic alerts, and personal delivery settings.
+          </p>
+        </div>
 
-      <div className="flex gap-2 overflow-x-auto border-b pb-2">
-        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'notices' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notices')}><Megaphone className="h-4 w-4 mr-1" /> Notices</Button>
-        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'notifications' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('notifications')}><Bell className="h-4 w-4 mr-1" /> Notifications{unreadCount > 0 && <Badge className="ml-1 bg-primary text-xs">{unreadCount}</Badge>}</Button>
-        <Button className="shrink-0 whitespace-nowrap" variant={activeTab === 'preferences' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveTab('preferences')}><Settings className="h-4 w-4 mr-1" /> Preferences</Button>
+        <div className="flex w-fit shrink-0 divide-x divide-border overflow-x-auto rounded-sm border border-border bg-secondary/40">
+          {[
+            { id: 'notices' as const, label: 'Notices', icon: Megaphone },
+            { id: 'notifications' as const, label: 'Notifications', icon: Bell, count: unreadCount },
+            { id: 'preferences' as const, label: 'Preferences', icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-[12.5px] font-medium transition-colors ${
+                  active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.label}</span>
+                {item.count ? (
+                  <span className={`ml-0.5 rounded-sm px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary text-primary-foreground'}`}>
+                    {item.count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {activeTab === 'notices' && (
         <Card>
-          <CardHeader className="pb-3">
+          <CardHeader className="border-b border-border pb-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input className="pl-9" placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
+              <div className="relative w-full sm:min-w-[200px] sm:flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input className="pl-9" placeholder="Search notices…" value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
               <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); }}>
                 <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Category" /></SelectTrigger>
@@ -191,34 +230,37 @@ export default function NoticesPage() {
               </Select>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0 sm:p-0">
             {loading ? (
-              <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
+              <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-brass" /></div>
             ) : notices.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Megaphone className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                <p>No notices available</p>
+              <div className="py-14 text-center text-muted-foreground">
+                <Megaphone className="mx-auto mb-3 h-7 w-7 opacity-40" />
+                <p className="font-mono text-[12px]">No active notices available.</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-border">
                 {notices.map((n) => (
-                  <Card key={n.id} className="hover:shadow-sm transition-shadow cursor-pointer" onClick={() => { setViewNotice(n); setShowView(true); }}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold truncate">{n.title}</h3>
-                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{n.description}</p>
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            <Badge className={CATEGORY_COLORS[n.category] || ''}>{n.category}</Badge>
-                            <Badge className={PRIORITY_COLORS[n.priority] || ''}>{n.priority}</Badge>
-                          </div>
-                        </div>
-                        <div className="text-xs text-muted-foreground text-right shrink-0">
-                          {n.publishAt && <p>{new Date(n.publishAt).toLocaleDateString()}</p>}
+                  <button
+                    key={n.id}
+                    type="button"
+                    className="w-full px-5 py-4 text-left transition-colors hover:bg-secondary/55 sm:px-6"
+                    onClick={() => { setViewNotice(n); setShowView(true); }}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-display text-[18px] font-medium text-foreground">{n.title}</h3>
+                        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{n.description}</p>
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          <Badge className={CATEGORY_COLORS[n.category] || ''}>{n.category}</Badge>
+                          <Badge className={PRIORITY_COLORS[n.priority] || ''}>{n.priority}</Badge>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <div className="shrink-0 text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {n.publishAt && <p>{new Date(n.publishAt).toLocaleDateString()}</p>}
+                      </div>
+                    </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -228,33 +270,39 @@ export default function NoticesPage() {
 
       {activeTab === 'notifications' && (
         <Card>
-          <CardHeader className="pb-3">
+          <CardHeader className="border-b border-border pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-muted-foreground">{unreadCount} unread</p>
+              <p className="editorial-kicker text-muted-foreground tabular-nums">{unreadCount} unread</p>
               <Button variant="outline" size="sm" onClick={handleMarkAllRead} disabled={unreadCount === 0}>
-                <CheckCheck className="h-4 w-4 mr-1" /> Mark All Read
+                <CheckCheck className="h-3.5 w-3.5" />
+                <span>Mark all read</span>
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0 sm:p-0">
             {notifs.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
-                <p>No notifications</p>
+              <div className="py-14 text-center text-muted-foreground">
+                <Bell className="mx-auto mb-3 h-7 w-7 opacity-40" />
+                <p className="font-mono text-[12px]">No notifications recorded.</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 {notifs.map((n) => (
-                  <div key={n.id} className={`flex items-start gap-3 p-3 rounded-lg cursor-pointer hover:bg-secondary/60 ${n.status === 'UNREAD' ? 'bg-primary/5 border border-primary/20' : ''}`}
-                    onClick={() => { if (n.status === 'UNREAD') handleMarkRead(n.id); }}>
-                    <div className="mt-0.5">{notifIcon(n.type)}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className={`text-sm ${n.status === 'UNREAD' ? 'font-semibold' : ''}`}>{n.title}</p>
-                        <span className="text-xs text-muted-foreground shrink-0">{new Date(n.createdAt).toLocaleDateString()}</span>
+                  <div
+                    key={n.id}
+                    className={`flex cursor-pointer items-start gap-3.5 px-5 py-4 transition-colors hover:bg-secondary/55 sm:px-6 ${
+                      n.status === 'UNREAD' ? 'border-l-2 border-l-brass bg-primary-soft/35' : ''
+                    }`}
+                    onClick={() => { if (n.status === 'UNREAD') handleMarkRead(n.id); }}
+                  >
+                    <div className="mt-0.5 shrink-0">{notifIcon(n.type)}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className={`text-[13.5px] ${n.status === 'UNREAD' ? 'font-semibold text-foreground' : 'text-foreground'}`}>{n.title}</p>
+                        <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{new Date(n.createdAt).toLocaleDateString()}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
-                      <div className="flex gap-1 mt-1">
+                      <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{n.message}</p>
+                      <div className="mt-2">
                         <Badge className={NOTIF_TYPE_COLORS[n.type] || ''} variant="outline">{n.type}</Badge>
                       </div>
                     </div>
@@ -262,8 +310,9 @@ export default function NoticesPage() {
                 ))}
               </div>
             )}
-            <div className="flex justify-center mt-4 gap-2">
+            <div className="flex items-center justify-center gap-2 border-t border-border px-5 py-3.5">
               <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
+              <span className="px-2 font-mono text-[11px] text-muted-foreground tabular-nums">{page} / {notifTotalPages}</span>
               <Button variant="outline" size="sm" disabled={page >= notifTotalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
             </div>
           </CardContent>
@@ -272,20 +321,22 @@ export default function NoticesPage() {
 
       {activeTab === 'preferences' && (
         <Card>
-          <CardHeader><CardTitle>Notification Preferences</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
+          <CardHeader className="border-b border-border pb-4">
+            <CardTitle>Notification Preferences</CardTitle>
+          </CardHeader>
+          <CardContent className="divide-y divide-border p-0 sm:p-0">
             {[
-              { key: 'emailNotifications', label: 'Email Notifications', desc: 'Receive notifications via email' },
-              { key: 'pushNotifications', label: 'Push Notifications', desc: 'Receive push notifications on your device' },
-              { key: 'assignmentAlerts', label: 'Assignment Alerts', desc: 'Get notified about new assignments and due dates' },
-              { key: 'examAlerts', label: 'Exam Alerts', desc: 'Get notified about exam schedules and results' },
-              { key: 'attendanceAlerts', label: 'Attendance Alerts', desc: 'Get notified about attendance updates and low attendance' },
-              { key: 'generalAnnouncements', label: 'General Announcements', desc: 'Receive general announcements and notices' },
+              { key: 'emailNotifications', label: 'Email Notifications', desc: 'Receive announcements and academic updates via email' },
+              { key: 'pushNotifications', label: 'Push Notifications', desc: 'Receive browser alerts on this device' },
+              { key: 'assignmentAlerts', label: 'Assignment Alerts', desc: 'Stay notified about new coursework and due dates' },
+              { key: 'examAlerts', label: 'Exam Alerts', desc: 'Receive examination schedules and evaluated results' },
+              { key: 'attendanceAlerts', label: 'Attendance Alerts', desc: 'Monitor attendance updates and threshold warnings' },
+              { key: 'generalAnnouncements', label: 'General Announcements', desc: 'Receive campus-wide circulars and notices' },
             ].map(({ key, label, desc }) => (
-              <div key={key} className="flex items-center justify-between gap-4 py-2">
+              <div key={key} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
                 <div className="min-w-0">
-                  <p className="font-medium">{label}</p>
-                  <p className="text-sm text-muted-foreground">{desc}</p>
+                  <p className="text-[14px] font-medium text-foreground">{label}</p>
+                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">{desc}</p>
                 </div>
                 <Switch className="shrink-0" checked={(prefs as any)[key]} onCheckedChange={(v) => handlePrefToggle(key, v)} />
               </div>
@@ -303,8 +354,8 @@ export default function NoticesPage() {
                 <Badge className={CATEGORY_COLORS[viewNotice.category] || ''}>{viewNotice.category}</Badge>
                 <Badge className={PRIORITY_COLORS[viewNotice.priority] || ''}>{viewNotice.priority}</Badge>
               </div>
-              <p className="text-sm whitespace-pre-wrap">{viewNotice.description}</p>
-              <div className="text-xs text-muted-foreground space-y-1">
+              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-foreground">{viewNotice.description}</p>
+              <div className="space-y-1 border-t border-border pt-3 font-mono text-[11px] text-muted-foreground">
                 <p>Published: {viewNotice.publishAt ? new Date(viewNotice.publishAt).toLocaleString() : 'Immediately'}</p>
                 {viewNotice.expiresAt && <p>Expires: {new Date(viewNotice.expiresAt).toLocaleString()}</p>}
                 {viewNotice.postedBy && <p>Posted by: {viewNotice.postedBy.username}</p>}

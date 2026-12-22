@@ -100,6 +100,12 @@ export class TeacherController {
 
   async updateAvailability(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (req.user!.role === 'TEACHER') {
+        const teacher = await teacherService.getById(req.params.id);
+        if (teacher.userId !== req.user!.id) {
+          throw new AppError(HTTP_STATUS.FORBIDDEN, 'You can only update your own availability');
+        }
+      }
       const result = await teacherService.updateAvailability(req.params.id, req.body.availability, req.user!.id, req.ip);
       res.json(successResponse(result, 'Availability updated successfully'));
     } catch (error) {
@@ -129,6 +135,12 @@ export class TeacherController {
 
   async getWorkload(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (req.user!.role === 'TEACHER') {
+        const teacher = await teacherService.getById(req.params.id);
+        if (teacher.userId !== req.user!.id) {
+          throw new AppError(HTTP_STATUS.FORBIDDEN, 'You can only view your own workload');
+        }
+      }
       const workload = await teacherService.getWorkload(req.params.id);
       res.json(successResponse(workload));
     } catch (error) {

@@ -42,8 +42,8 @@ const statusColors: Record<string, string> = {
 
 const submissionStatusColors: Record<string, string> = {
   NOT_SUBMITTED: 'bg-secondary text-muted-foreground border border-border',
-  SUBMITTED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  LATE_SUBMITTED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  SUBMITTED: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
+  LATE_SUBMITTED: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
   UNDER_REVIEW: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   GRADED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
 };
@@ -170,17 +170,25 @@ export default function AssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Assignment Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic assessments · Coursework</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Assignment management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => handleExport('csv')}><FileDown className="h-4 w-4 mr-1" />CSV</Button>
-          <Button variant="outline" size="sm" onClick={() => handleExport('xlsx')}><FileDown className="h-4 w-4 mr-1" />Excel</Button>
-          <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}><Plus className="h-4 w-4 mr-1" />Add Assignment</Button>
+          <Button variant="outline" size="sm" onClick={() => handleExport('csv')}><FileDown className="h-4 w-4" />CSV</Button>
+          <Button variant="outline" size="sm" onClick={() => handleExport('xlsx')}><FileDown className="h-4 w-4" />Excel</Button>
+          <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}><Plus className="h-4 w-4" />Add Assignment</Button>
         </div>
       </div>
 
       {analytics && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
+        <div className="grid grid-cols-2 divide-x divide-y divide-border rounded-sm border border-border bg-card sm:grid-cols-4 xl:grid-cols-7 xl:divide-y-0">
           {[
             { label: 'Total', value: analytics.totalAssignments },
             { label: 'Published', value: analytics.publishedAssignments },
@@ -188,12 +196,12 @@ export default function AssignmentsPage() {
             { label: 'Closed', value: analytics.closedAssignments },
             { label: 'Submissions', value: analytics.totalSubmissions },
             { label: 'Graded', value: analytics.gradedSubmissions },
-            { label: 'Avg Marks', value: analytics.averageMarks },
+            { label: 'Avg marks', value: analytics.averageMarks },
           ].map((item) => (
-            <Card key={item.label}>
-              <CardHeader className="p-3"><CardTitle className="text-xs font-medium">{item.label}</CardTitle></CardHeader>
-              <CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{item.value}</p></CardContent>
-            </Card>
+            <div key={item.label} className="flex flex-col justify-between gap-2 px-4 py-3.5">
+              <span className="editorial-kicker text-muted-foreground">{item.label}</span>
+              <p className="font-display text-[28px] font-medium leading-none tabular-nums text-foreground">{item.value}</p>
+            </div>
           ))}
         </div>
       )}
@@ -311,10 +319,10 @@ export default function AssignmentsPage() {
               <div><Label>Due Date *</Label><Input type="datetime-local" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
             </div>
             <div><Label>Description</Label>
-              <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <textarea className="flex min-h-[80px] w-full rounded-sm border border-input bg-background px-3 py-2 text-sm" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div><Label>Instructions</Label>
-              <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm" value={form.instructions || ''} onChange={(e) => setForm({ ...form, instructions: e.target.value })} />
+              <textarea className="flex min-h-[80px] w-full rounded-sm border border-input bg-background px-3 py-2 text-sm" value={form.instructions || ''} onChange={(e) => setForm({ ...form, instructions: e.target.value })} />
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
               <div><Label>Late Days</Label><Input type="number" value={form.lateSubmissionDays || '0'} onChange={(e) => setForm({ ...form, lateSubmissionDays: e.target.value })} /></div>

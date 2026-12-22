@@ -46,8 +46,8 @@ export default function AppearanceMenu({
         aria-label="Appearance settings"
         aria-expanded={open}
         className={cn(
-          'inline-flex items-center gap-2 rounded-md border border-border bg-card text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground whitespace-nowrap shrink-0',
-          compact ? 'h-8 w-8 justify-center' : 'h-8 px-3 text-xs font-medium'
+          'inline-flex items-center gap-2 rounded-sm border border-border bg-card text-muted-foreground transition-colors duration-150 hover:border-foreground/30 hover:text-foreground whitespace-nowrap shrink-0',
+          compact ? 'h-8 w-8 justify-center' : 'h-8 px-3 text-[12px] font-medium'
         )}
       >
         <ActiveIcon className="h-3.5 w-3.5" />
@@ -59,15 +59,15 @@ export default function AppearanceMenu({
           role="dialog"
           aria-label="Appearance preferences"
           className={cn(
-            'absolute z-50 w-64 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg',
+            'absolute z-50 w-64 rounded-sm border border-foreground/15 bg-popover p-4 text-popover-foreground shadow-[0_18px_40px_-16px_rgba(13,20,16,0.35)]',
             align === 'right' ? 'right-0' : 'left-0',
             direction === 'up' ? 'bottom-10' : 'top-10'
           )}
         >
           <div className="space-y-4">
             <div>
-              <p className="mb-2 text-xs font-medium text-muted-foreground">Display</p>
-              <div className="grid grid-cols-3 gap-1 rounded-md border border-border bg-secondary/50 p-0.5">
+              <p className="editorial-kicker mb-2 text-muted-foreground">Reading mode</p>
+              <div className="grid grid-cols-3 gap-0.5 rounded-sm border border-border bg-secondary/70 p-0.5">
                 {MODES.map(({ id, label, icon: Icon }) => {
                   const active = theme === id;
                   return (
@@ -76,10 +76,10 @@ export default function AppearanceMenu({
                       type="button"
                       onClick={() => setTheme(id)}
                       className={cn(
-                        'inline-flex items-center justify-center gap-1 rounded px-2 py-1.5 text-xs font-medium transition-colors duration-150 whitespace-nowrap',
+                        'inline-flex items-center justify-center gap-1 rounded-[2px] px-2 py-1.5 text-[11.5px] font-medium transition-colors duration-150 whitespace-nowrap',
                         active
-                          ? 'bg-card text-foreground shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? 'bg-card text-foreground border border-border/80'
+                          : 'text-muted-foreground hover:text-foreground border border-transparent'
                       )}
                     >
                       <Icon className="h-3 w-3 shrink-0" />
@@ -91,7 +91,7 @@ export default function AppearanceMenu({
             </div>
 
             <div className="border-t border-border pt-3">
-              <p className="mb-2 text-xs font-medium text-muted-foreground">Accent</p>
+              <p className="editorial-kicker mb-2 text-muted-foreground">Press ink</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {ACCENT_THEMES.map((item) => {
                   const active = accent === item.id;
@@ -102,9 +102,9 @@ export default function AppearanceMenu({
                       type="button"
                       onClick={() => setAccent(item.id)}
                       className={cn(
-                        'flex items-center gap-2 rounded-md border px-2.5 py-2 text-left text-xs font-medium transition-colors duration-150',
+                        'flex items-center gap-2 rounded-sm border px-2.5 py-2 text-left text-[12px] font-medium transition-colors duration-150',
                         active
-                          ? 'border-primary bg-primary-soft text-primary-soft-foreground'
+                          ? 'border-brass bg-primary-soft text-primary-soft-foreground'
                           : 'border-border bg-card text-foreground hover:bg-secondary/70'
                       )}
                     >
@@ -116,9 +116,9 @@ export default function AppearanceMenu({
                           <Check
                             className={cn(
                               'h-2.5 w-2.5',
-                              resolvedTheme === 'dark' && item.id === 'graphite'
-                                ? 'text-[#0e1117]'
-                                : 'text-white'
+                              resolvedTheme === 'dark' && item.id === 'ink'
+                                ? 'text-[#101311]'
+                                : 'text-[#F6F2EA]'
                             )}
                           />
                         )}

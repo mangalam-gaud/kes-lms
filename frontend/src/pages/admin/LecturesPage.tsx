@@ -228,13 +228,21 @@ export default function LecturesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Lecture Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic delivery · Sessions</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Lecture management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={handleExport} disabled={exporting}>
-            <Download className="mr-2 h-4 w-4" /> Export
+            <Download className="h-4 w-4" /> Export
           </Button>
-          <Button onClick={openCreate}><Plus className="mr-2 h-4 w-4" /> Create Lecture</Button>
+          <Button onClick={openCreate}><Plus className="h-4 w-4" /> Create Lecture</Button>
         </div>
       </div>
 
@@ -328,7 +336,7 @@ export default function LecturesPage() {
                         <>
                           <Button variant="ghost" size="icon" onClick={() => openEdit(l)} title="Edit"><Pencil className="h-4 w-4" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => handleStart(l.id)} title="Start Class"><Play className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => openReschedule(l)} title="Reschedule"><RotateCcw className="h-4 w-4 text-amber-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => openReschedule(l)} title="Reschedule"><RotateCcw className="h-4 w-4 text-brass-600 dark:text-brass-300" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openCancel(l)} title="Cancel"><XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openResources(l)} title="Resources"><FileUp className="h-4 w-4" /></Button>
                         </>
@@ -529,7 +537,7 @@ export default function LecturesPage() {
               {viewLecture.resources.length === 0 ? <p className="text-sm text-muted-foreground">No resources</p> : (
                 <div className="space-y-2">
                   {viewLecture.resources.map((r) => (
-                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2 border rounded-md">
+                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-border p-2.5">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{r.title}</p>
                         <p className="truncate text-xs text-muted-foreground">{r.fileName} ({r.fileType})</p>

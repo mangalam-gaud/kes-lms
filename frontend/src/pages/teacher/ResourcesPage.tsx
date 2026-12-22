@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Badge } from '../../components/ui/badge';
 import { Card, CardContent } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { Loader2, Upload, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -57,29 +60,44 @@ export default function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Shared Resources</h1>
-        <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-          <DialogTrigger asChild><Button><Upload className="mr-2 h-4 w-4" /> Share Resource</Button></DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Share Resource</DialogTitle></DialogHeader>
-            <div className="space-y-4">
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Resource title" />
-              <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v === '__NONE__' ? '' : v)}>
-                <SelectTrigger><SelectValue placeholder="Subject (optional)" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__NONE__">All subjects</SelectItem>
-                  {subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Input type="file" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)} />
-              <Button onClick={handleUpload} disabled={uploading} className="w-full">
-                {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />} Share
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+      <DashboardHero
+        eyebrow="Reading room library"
+        title="Shared Resources"
+        description="Distribute lecture notes, syllabus PDFs, and laboratory manuals to learners."
+        action={
+          <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Upload className="h-4 w-4" /> Share Resource</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Share Resource</DialogTitle></DialogHeader>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="resource-title">Title</Label>
+                  <Input id="resource-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Resource title" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Subject (optional)</Label>
+                  <Select value={selectedSubject} onValueChange={(v) => setSelectedSubject(v === '__NONE__' ? '' : v)}>
+                    <SelectTrigger><SelectValue placeholder="Subject (optional)" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__NONE__">All subjects</SelectItem>
+                      {subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="resource-file">File</Label>
+                  <Input id="resource-file" type="file" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)} />
+                </div>
+                <Button onClick={handleUpload} disabled={uploading} className="w-full">
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Share
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        }
+      />
 
       <Card>
         <CardContent className="p-0">
@@ -95,18 +113,18 @@ export default function ResourcesPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="py-12 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : resources.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-12 text-muted-foreground">No resources</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="py-12 text-center font-mono text-xs text-muted-foreground">No resources</TableCell></TableRow>
               ) : resources.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.title}</TableCell>
-                  <TableCell className="text-xs">{r.subject?.name || '-'}</TableCell>
-                  <TableCell className="text-xs">{r.fileType.split('/').pop()}</TableCell>
-                  <TableCell>{fmtSize(r.fileSize)}</TableCell>
+                  <TableCell className="font-medium text-foreground">{r.title}</TableCell>
+                  <TableCell className="text-[12.5px] text-muted-foreground">{r.subject?.name || '-'}</TableCell>
+                  <TableCell><Badge variant="outline">{r.fileType.split('/').pop()}</Badge></TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{fmtSize(r.fileSize)}</TableCell>
                   <TableCell className="text-right">
-                    <Button size="icon" variant="ghost" onClick={() => window.open(`${API_BASE}/resources/${r.id}/download`, '_blank')}>
-                      <Download className="h-4 w-4" />
+                    <Button size="icon" variant="ghost" aria-label="Download resource" title="Download" onClick={() => window.open(`${API_BASE}/resources/${r.id}/download`, '_blank')}>
+                      <Download className="h-4 w-4 text-primary" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -117,8 +135,8 @@ export default function ResourcesPage() {
       </Card>
 
       {total > limit && (
-        <div className="flex justify-between items-center">
-          <p className="text-sm text-muted-foreground">{total} total</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums">{total} total</p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
             <Button variant="outline" size="sm" disabled={page * limit >= total} onClick={() => setPage(page + 1)}>Next</Button>

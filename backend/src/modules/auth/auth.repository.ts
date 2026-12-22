@@ -4,6 +4,10 @@ const AUTH_USER_SELECT = {
   id: true,
   username: true,
   email: true,
+  firstName: true,
+  lastName: true,
+  phone: true,
+  profilePhoto: true,
   passwordHash: true,
   emailVerified: true,
   mustChangePassword: true,
@@ -15,10 +19,10 @@ const AUTH_USER_SELECT = {
     select: { name: true },
   },
   teacherProfile: {
-    select: { id: true, firstName: true, lastName: true, profilePhoto: true },
+    select: { id: true, firstName: true, lastName: true, phone: true, profilePhoto: true },
   },
   studentProfile: {
-    select: { id: true, firstName: true, lastName: true, profilePhoto: true },
+    select: { id: true, firstName: true, lastName: true, phone: true, profilePhoto: true },
   },
 } as const;
 

@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Badge } from '../../components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
-import { Plus, Send, Trash2, Pencil, Download, Loader2, Bot, User, ChevronLeft } from 'lucide-react';
+import { Plus, Send, Trash2, Pencil, Download, Loader2, Bot, User, ChevronLeft, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatTime } from '../../lib/utils';
 
@@ -161,73 +161,154 @@ export default function ChatPage() {
   const activeSessionData = sessions.find(s => s.id === activeSession);
 
   return (
-    <div className="flex h-[calc(100dvh-10.5rem)] min-h-[420px] min-w-0 gap-4 md:h-[calc(100dvh-8.5rem)]">
-      <div
+    <div className="flex h-[calc(100dvh-10.5rem)] min-h-[440px] min-w-0 overflow-hidden rounded-sm border border-border bg-card md:h-[calc(100dvh-8.5rem)]">
+      {/* Left folio list */}
+      <aside
         className={`${
           activeSession ? 'hidden md:flex' : 'flex'
-        } w-full flex-col md:w-80 md:flex-shrink-0`}
+        } w-full flex-col border-border bg-secondary/35 md:w-80 md:flex-shrink-0 md:border-r`}
       >
-        <Button onClick={handleNewChat} className="mb-4"><Plus className="h-4 w-4 mr-2" />New Chat</Button>
-        <Input placeholder="Search conversations..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="mb-2" />
-        <div className="flex-1 overflow-y-auto space-y-1">
-          {loading ? <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div> :
+        <div className="space-y-3 border-b border-border p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="editorial-kicker text-brass">Conversations</span>
+            <Button onClick={handleNewChat} size="sm">
+              <Plus className="h-3.5 w-3.5" />
+              New Chat
+            </Button>
+          </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search conversations..."
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1); }}
+              className="bg-card pl-8"
+            />
+          </div>
+        </div>
+        <div className="flex-1 divide-y divide-border/70 overflow-y-auto">
+          {loading ? (
+            <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+          ) : sessions.length === 0 ? (
+            <p className="px-4 py-10 text-center font-mono text-[11px] text-muted-foreground">No saved threads yet.</p>
+          ) : (
             sessions.map(s => (
-              <div key={s.id} className={`flex items-center justify-between gap-2 p-2.5 rounded-lg cursor-pointer text-sm group hover:bg-muted ${activeSession === s.id ? 'bg-muted' : ''}`} onClick={() => handleSelectSession(s.id)}>
-                <div className="flex-1 min-w-0">
-                  <p className="truncate font-medium">{s.title || 'New Chat'}</p>
-                  <p className="text-xs text-muted-foreground">{s._count?.messages || 0} messages</p>
+              <div
+                key={s.id}
+                className={`group flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-[13px] transition-colors hover:bg-secondary/80 ${
+                  activeSession === s.id
+                    ? 'border-l-2 border-l-brass bg-card pl-[14px]'
+                    : 'border-l-2 border-l-transparent'
+                }`}
+                onClick={() => handleSelectSession(s.id)}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-foreground">{s.title || 'New Chat'}</p>
+                  <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                    {s._count?.messages || 0} messages
+                  </p>
                 </div>
-                <div className="flex shrink-0 gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
-                  <button aria-label="Rename conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); setRenameId(s.id); setRenameTitle(s.title || ''); setShowRename(true); }}><Pencil className="h-3.5 w-3.5" /></button>
-                  <button aria-label="Delete conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); setShowDelete(s.id); }}><Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" /></button>
-                  <button aria-label="Export conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); handleExport(s.id, 'json'); }}><Download className="h-3.5 w-3.5" /></button>
+                <div className="flex shrink-0 gap-0.5 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+                  <button
+                    type="button"
+                    aria-label="Rename conversation"
+                    className="rounded-sm p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    onClick={e => { e.stopPropagation(); setRenameId(s.id); setRenameTitle(s.title || ''); setShowRename(true); }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete conversation"
+                    className="rounded-sm p-1.5 text-muted-foreground hover:bg-secondary"
+                    onClick={e => { e.stopPropagation(); setShowDelete(s.id); }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Export conversation"
+                    className="rounded-sm p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    onClick={e => { e.stopPropagation(); handleExport(s.id, 'json'); }}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
-            ))}
+            ))
+          )}
         </div>
-      </div>
+      </aside>
 
+      {/* Right correspondence pane */}
       <div
         className={`${
           activeSession ? 'flex' : 'hidden md:flex'
-        } min-w-0 flex-1 flex-col`}
+        } min-w-0 flex-1 flex-col bg-card`}
       >
         {activeSession ? (
           <>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 md:mb-4 md:border-b-0 md:pb-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 shrink-0 md:hidden"
+                  className="h-8 w-8 shrink-0 md:hidden"
                   aria-label="Back to conversations"
                   onClick={() => setActiveSession(null)}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <h2 className="min-w-0 truncate text-base font-semibold sm:text-lg">{activeSessionData?.title || 'Chat'}</h2>
+                <div className="min-w-0">
+                  <p className="editorial-kicker text-brass">Faculty desk thread</p>
+                  <h2 className="min-w-0 truncate font-display text-[19px] font-medium leading-tight text-foreground">
+                    {activeSessionData?.title || 'Chat'}
+                  </h2>
+                </div>
               </div>
-              <div className="flex shrink-0 gap-2">
-                <Button variant="outline" size="sm" onClick={() => activeSession && handleExport(activeSession, 'txt')}>TXT</Button>
-                <Button variant="outline" size="sm" onClick={() => activeSession && handleExport(activeSession, 'md')}>MD</Button>
+              <div className="flex shrink-0 gap-1.5">
+                <Button variant="outline" size="sm" className="font-mono text-[11px]" onClick={() => activeSession && handleExport(activeSession, 'txt')}>TXT</Button>
+                <Button variant="outline" size="sm" className="font-mono text-[11px]" onClick={() => activeSession && handleExport(activeSession, 'md')}>MD</Button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+            <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
               {messages.map(m => (
                 <div key={m.id} className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : ''}`}>
-                  <div className={`flex gap-2.5 sm:gap-3 max-w-[90%] sm:max-w-[80%] ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                  <div className={`flex max-w-[92%] gap-3 sm:max-w-[78%] ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                    <div
+                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm border ${
+                        m.role === 'user'
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-brass/40 bg-secondary text-brass'
+                      }`}
+                    >
                       {m.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </div>
                     <div className="min-w-0">
-                      <div className={`rounded-lg p-3 text-sm break-words ${m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                      <div
+                        className={`break-words rounded-sm px-4 py-3 text-[13.5px] leading-relaxed ${
+                          m.role === 'user'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'border border-border bg-background text-foreground'
+                        }`}
+                      >
                         <p className="whitespace-pre-wrap">{m.message}</p>
                       </div>
-                      {m.sources && m.sources.length > 0 && (
-                        <button className="text-xs text-muted-foreground mt-1 underline" onClick={() => setShowSources(m.sources)}>{m.sources.length} source(s)</button>
-                      )}
-                      <p className="text-xs text-muted-foreground mt-1">{formatTime(m.createdAt)}</p>
+                      <div className={`mt-1.5 flex items-center gap-3 ${m.role === 'user' ? 'justify-end' : ''}`}>
+                        {m.sources && m.sources.length > 0 && (
+                          <button
+                            type="button"
+                            className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-primary underline decoration-brass/60 underline-offset-4 hover:decoration-brass"
+                            onClick={() => setShowSources(m.sources)}
+                          >
+                            {m.sources.length} source(s)
+                          </button>
+                        )}
+                        <p className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                          {formatTime(m.createdAt)}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -235,31 +316,69 @@ export default function ChatPage() {
 
               {streamingContent && (
                 <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0"><Bot className="h-4 w-4" /></div>
-                  <div className="rounded-lg bg-muted p-3 text-sm break-words"><p className="whitespace-pre-wrap">{streamingContent}</p></div>
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm border border-brass/40 bg-secondary text-brass">
+                    <Bot className="h-4 w-4" />
+                  </div>
+                  <div className="break-words rounded-sm border border-border bg-background px-4 py-3 text-[13.5px] leading-relaxed text-foreground">
+                    <p className="whitespace-pre-wrap">{streamingContent}</p>
+                  </div>
                 </div>
               )}
               {sending && !streamingContent && (
                 <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0"><Bot className="h-4 w-4" /></div>
-                  <div className="rounded-lg bg-muted p-3 text-sm"><Loader2 className="h-4 w-4 animate-spin" /></div>
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm border border-brass/40 bg-secondary text-brass">
+                    <Bot className="h-4 w-4" />
+                  </div>
+                  <div className="rounded-sm border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="flex gap-2">
-              <textarea ref={inputRef as any} value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder="Ask a question about your studies..." className="flex-1 min-w-0 min-h-[2.5rem] max-h-32 px-3 py-2 rounded-md border border-input bg-background text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" rows={1} />
-              <Button onClick={handleSend} disabled={sending || !input.trim()} className="shrink-0"><Send className="h-4 w-4" /></Button>
+            <div className="flex gap-2 border-t border-border bg-secondary/25 p-3 sm:p-4">
+              <textarea
+                ref={inputRef as any}
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask a question about your studies..."
+                className="max-h-32 min-h-[2.5rem] min-w-0 flex-1 rounded-sm border border-input bg-card px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                rows={1}
+              />
+              <Button onClick={handleSend} disabled={sending || !input.trim()} className="shrink-0" aria-label="Send message">
+                <Send className="h-4 w-4" />
+              </Button>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center">
-            <div className="text-center space-y-4">
-              <Bot className="h-16 w-16 mx-auto text-muted-foreground" />
-              <h2 className="text-2xl font-semibold">AI Assistant</h2>
-              <p className="text-muted-foreground max-w-md">Ask questions about your courses, assignments, notices, or college information. I can help with academic queries and LMS guidance.</p>
-              <Button onClick={() => { if (inputRef.current) { const examples = ['What subjects are available?', 'Show me recent notices', 'Help with assignments']; inputRef.current.value = examples[Math.floor(Math.random() * examples.length)]; setInput(inputRef.current.value); } }}>Try an example question</Button>
+          <div className="flex flex-1 items-center justify-center p-6">
+            <div className="max-w-md space-y-4 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm border border-brass/40 bg-secondary text-brass">
+                <Bot className="h-6 w-6" />
+              </div>
+              <p className="editorial-kicker text-brass">Reference assistant</p>
+              <h2 className="font-display text-[28px] font-medium leading-tight tracking-[-0.02em] text-foreground">
+                AI Assistant
+              </h2>
+              <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+                Ask questions about your courses, assignments, notices, or college information. I can help with academic queries and LMS guidance.
+              </p>
+              <div className="pt-1">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    if (inputRef.current) {
+                      const examples = ['What subjects are available?', 'Show me recent notices', 'Help with assignments'];
+                      inputRef.current.value = examples[Math.floor(Math.random() * examples.length)];
+                      setInput(inputRef.current.value);
+                    }
+                  }}
+                >
+                  Try an example question
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -276,7 +395,7 @@ export default function ChatPage() {
       <Dialog open={!!showDelete} onOpenChange={() => setShowDelete(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader><DialogTitle>Delete Conversation?</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">This action cannot be undone.</p>
+          <p className="text-[13.5px] text-muted-foreground">This action cannot be undone.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDelete(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => showDelete && handleDelete(showDelete)}>Delete</Button>
@@ -287,11 +406,14 @@ export default function ChatPage() {
       <Dialog open={!!showSources} onOpenChange={() => setShowSources(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Sources</DialogTitle></DialogHeader>
-          <div className="space-y-2 max-h-60 overflow-y-auto">
+          <div className="max-h-60 space-y-2.5 overflow-y-auto">
             {showSources?.map((s, i) => (
-              <div key={i} className="border rounded p-3 text-sm">
-                <div className="flex items-center gap-2"><Badge variant="outline">{s.type}</Badge><span className="font-medium">{s.title}</span></div>
-                {s.content && <p className="text-xs text-muted-foreground mt-1">{s.content}</p>}
+              <div key={i} className="rounded-sm border border-border bg-background p-3 text-[13px]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline">{s.type}</Badge>
+                  <span className="font-medium text-foreground">{s.title}</span>
+                </div>
+                {s.content && <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{s.content}</p>}
               </div>
             ))}
           </div>

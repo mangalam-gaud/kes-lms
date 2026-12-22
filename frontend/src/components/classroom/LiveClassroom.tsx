@@ -227,27 +227,27 @@ function ClassroomToolbar({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262D3B] bg-[#151A22] px-3 py-2.5 text-[#EDF0F5] sm:px-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-800 bg-surface-950 px-3 py-2.5 text-linen-100 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => navigate(backPath)}
-            className="h-8 shrink-0 px-2 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
+            className="h-8 shrink-0 px-2 text-surface-400 hover:bg-surface-900 hover:text-linen-50"
           >
             <ArrowLeft className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Back</span>
           </Button>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-display text-sm font-semibold text-white sm:text-base">{lecture.title}</h1>
+              <h1 className="truncate font-display text-sm font-semibold text-linen-50 sm:text-base">{lecture.title}</h1>
               <Badge variant="destructive" className="shrink-0">
                 <Radio className="mr-1 h-2.5 w-2.5" />
                 Live
               </Badge>
             </div>
-            <p className="truncate text-xs text-[#949CAE]">
+            <p className="truncate text-xs text-surface-400">
               {lecture.subject.name} ({lecture.subject.code}) · {lecture.batch.name}
             </p>
           </div>
@@ -260,9 +260,9 @@ function ClassroomToolbar({
               variant="outline"
               size="sm"
               onClick={copyJoinCode}
-              className="hidden h-8 border-[#262D3B] bg-[#0E1117] px-2.5 font-mono text-xs text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white md:inline-flex"
+              className="hidden h-8 border-surface-800 bg-surface-0 px-2.5 font-mono text-xs text-linen-100 hover:bg-surface-900 hover:text-linen-50 md:inline-flex"
             >
-              {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-400" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
+              {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-pine-300" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
               {lecture.joinCode}
             </Button>
           )}
@@ -275,8 +275,8 @@ function ClassroomToolbar({
               onClick={toggleRaiseHand}
               className={
                 handRaised
-                  ? 'h-8 bg-amber-500 text-zinc-950 hover:bg-amber-400'
-                  : 'h-8 border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white'
+                  ? 'h-8 border-brass-400 bg-brass-400 text-pine-950 hover:bg-brass-300'
+                  : 'h-8 border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900 hover:text-linen-50'
               }
             >
               <Hand className="h-3.5 w-3.5 sm:mr-1.5" />
@@ -289,12 +289,12 @@ function ClassroomToolbar({
             variant="outline"
             size="sm"
             onClick={() => setDrawerOpen((open) => !open)}
-            className="relative h-8 border-[#262D3B] bg-[#0E1117] px-2.5 text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white"
+            className="relative h-8 border-surface-800 bg-surface-0 px-2.5 text-linen-100 hover:bg-surface-900 hover:text-linen-50"
           >
             <Users className="mr-1.5 h-3.5 w-3.5" />
-            <span className="font-mono text-xs">{participants.length}</span>
+            <span className="font-mono text-xs tabular-nums">{participants.length}</span>
             {isHost && raisedCount > 0 && (
-              <span className="ml-1 rounded bg-amber-500 px-1 text-[10px] font-bold text-zinc-950">
+              <span className="ml-1 rounded-sm bg-brass-400 px-1 font-mono text-[10px] font-semibold tabular-nums text-pine-950">
                 {raisedCount}
               </span>
             )}
@@ -317,13 +317,13 @@ function ClassroomToolbar({
       </header>
 
       {confirmEnd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Card className="w-full max-w-sm border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-0/80 p-4 backdrop-blur-[2px]">
+          <Card className="w-full max-w-sm border-surface-800 bg-surface-950 text-linen-100">
             <CardHeader className="pb-2">
-              <CardTitle className="font-display text-base">End this live class?</CardTitle>
+              <CardTitle className="font-display text-base text-linen-50">End this live class?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-[#949CAE]">
+              <p className="text-sm text-surface-400">
                 All participants will be disconnected and the lecture will be marked as completed.
               </p>
               <div className="flex justify-end gap-2">
@@ -332,7 +332,7 @@ function ClassroomToolbar({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmEnd(false)}
-                  className="border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]"
+                  className="border-surface-800 bg-surface-0 text-linen-100 hover:bg-surface-900"
                 >
                   Cancel
                 </Button>
@@ -355,12 +355,12 @@ function ClassroomToolbar({
       )}
 
       {drawerOpen && (
-        <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-xs flex-col border-l border-[#262D3B] bg-[#151A22] text-[#EDF0F5] shadow-2xl">
-          <div className="flex items-center justify-between border-b border-[#262D3B] px-4 py-3">
+        <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-xs flex-col border-l border-surface-800 bg-surface-950 text-linen-100">
+          <div className="flex items-center justify-between border-b border-surface-800 px-4 py-3">
             <div>
-              <h2 className="font-display text-sm font-semibold">Participants ({participants.length})</h2>
+              <h2 className="font-display text-sm font-semibold text-linen-50">Participants ({participants.length})</h2>
               {isHost && (
-                <p className="text-xs text-[#949CAE]">Manage student mic &amp; camera access</p>
+                <p className="text-xs text-surface-400">Manage student mic &amp; camera access</p>
               )}
             </div>
             <div className="flex items-center gap-1">
@@ -371,7 +371,7 @@ function ClassroomToolbar({
                   size="sm"
                   disabled={updatingId === '__all__'}
                   onClick={() => void muteAllStudents()}
-                  className="h-7 border-[#262D3B] bg-[#0E1117] px-2 text-[11px] text-[#EDF0F5] hover:bg-[#1D232E]"
+                  className="h-7 border-surface-800 bg-surface-0 px-2 text-[11px] text-linen-100 hover:bg-surface-900"
                 >
                   <VolumeX className="mr-1 h-3 w-3" />
                   Mute all
@@ -382,7 +382,7 @@ function ClassroomToolbar({
                 variant="ghost"
                 size="sm"
                 onClick={() => setDrawerOpen(false)}
-                className="h-8 w-8 p-0 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
+                className="h-8 w-8 p-0 text-surface-400 hover:bg-surface-900 hover:text-linen-50"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -399,16 +399,16 @@ function ClassroomToolbar({
               return (
                 <div
                   key={p.identity}
-                  className="flex items-center justify-between gap-2 rounded-md border border-[#262D3B] bg-[#0E1117] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-sm border border-surface-800 bg-surface-0 px-3 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-white">
+                      <span className="truncate text-sm font-medium text-linen-50">
                         {name} {isSelf ? '(You)' : ''}
                       </span>
-                      {isRaised && <Hand className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
+                      {isRaised && <Hand className="h-3.5 w-3.5 shrink-0 text-brass-400" />}
                     </div>
-                    <p className="text-[11px] text-[#949CAE]">{pRole}</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-surface-400">{pRole}</p>
                   </div>
 
                   {isHost && !isSelf && pRole === 'STUDENT' && (
@@ -440,7 +440,7 @@ function ClassroomToolbar({
                         disabled={updatingId === p.identity}
                         onClick={() => void removeParticipant(p.identity, name)}
                         title={`Remove ${name}`}
-                        className="h-7 w-7 p-0 text-[#949CAE] hover:bg-destructive/20 hover:text-destructive"
+                        className="h-7 w-7 p-0 text-surface-400 hover:bg-destructive/20 hover:text-destructive"
                       >
                         <UserX className="h-3.5 w-3.5" />
                       </Button>
@@ -519,21 +519,21 @@ export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProp
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0E1117] text-[#EDF0F5]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#5C8DF0]" />
-        <p className="text-sm text-[#949CAE]">Connecting to live classroom...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface-0 text-linen-100">
+        <Loader2 className="h-7 w-7 animate-spin text-brass-400" />
+        <p className="text-sm text-surface-400">Connecting to live classroom...</p>
       </div>
     );
   }
 
   if (error || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E1117] p-4 text-[#EDF0F5]">
-        <Card className="w-full max-w-md border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-0 p-4 text-linen-100">
+        <Card className="w-full max-w-md border-surface-800 bg-surface-950 text-linen-100">
           <CardHeader className="pb-2">
-            <CardTitle className="font-display text-lg">Unable to join class</CardTitle>
+            <CardTitle className="font-display text-lg text-linen-50">Unable to join class</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-[#949CAE]">
+          <CardContent className="space-y-4 text-sm text-surface-400">
             <p>{error || 'Classroom session could not be initialized.'}</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => navigate(backPath)}>
@@ -563,12 +563,12 @@ export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProp
 
   if (disconnected) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E1117] p-4 text-[#EDF0F5]">
-        <Card className="w-full max-w-md border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-0 p-4 text-linen-100">
+        <Card className="w-full max-w-md border-surface-800 bg-surface-950 text-linen-100">
           <CardHeader className="pb-2">
-            <CardTitle className="font-display text-lg">You left the classroom</CardTitle>
+            <CardTitle className="font-display text-lg text-linen-50">You left the classroom</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-[#949CAE]">
+          <CardContent className="space-y-4 text-sm text-surface-400">
             <p>{session.lecture.title}</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => navigate(backPath)}>
@@ -585,7 +585,7 @@ export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProp
   }
 
   return (
-    <div className="flex h-screen min-h-0 flex-col bg-[#0E1117]">
+    <div className="flex h-screen min-h-0 flex-col bg-surface-0">
       <LiveKitRoom
         token={session.token}
         serverUrl={session.serverUrl}

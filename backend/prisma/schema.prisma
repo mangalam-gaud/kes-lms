@@ -238,6 +238,10 @@ model User {
   roleId                String
   username              String     @unique
   email                 String?    @unique
+  firstName             String?
+  lastName              String?
+  phone                 String?
+  profilePhoto          String?
   passwordHash          String
   mustChangePassword    Boolean    @default(true)
   emailVerified         Boolean    @default(false)

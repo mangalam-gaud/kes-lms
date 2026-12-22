@@ -36,11 +36,17 @@ export const TARGET_AUDIENCES = [
 ] as const;
 
 export const NOTIFICATION_TYPES = [
-  { value: 'INFORMATION', label: 'Information', color: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30' },
+  { value: 'INFORMATION', label: 'Information', color: 'bg-primary-soft text-primary-soft-foreground border border-primary/25' },
   { value: 'SUCCESS', label: 'Success', color: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' },
   { value: 'WARNING', label: 'Warning', color: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30' },
   { value: 'ERROR', label: 'Error', color: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30' },
 ] as const;
+
+export const PROFILE_PATHS = {
+  ADMIN: '/admin/profile',
+  TEACHER: '/teacher/my-profile',
+  STUDENT: '/student/profile',
+} as const;
 
 export const NAV_ITEMS = {
   ADMIN: [
@@ -64,6 +70,7 @@ export const NAV_ITEMS = {
     { label: 'Access', path: '/admin/security', icon: 'Shield' },
     { label: 'Snapshots', path: '/admin/backups', icon: 'HardDrive' },
     { label: 'App Setup', path: '/admin/pwa', icon: 'Smartphone' },
+    { label: 'Profile', path: '/admin/profile', icon: 'User' },
   ],
   TEACHER: [
     { label: 'Dashboard', path: '/teacher/dashboard', icon: 'LayoutDashboard' },

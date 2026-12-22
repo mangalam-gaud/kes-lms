@@ -3,14 +3,19 @@ export interface User {
   username: string;
   role: 'ADMIN' | 'TEACHER' | 'STUDENT';
   email?: string;
+  phone?: string;
   emailVerified: boolean;
   mustChangePassword: boolean;
   status: string;
+  lastLoginAt?: string;
+  permissions?: string[];
   profile: {
     id?: string;
     firstName: string;
     lastName: string;
     imageUrl?: string;
+    profilePhoto?: string;
+    phone?: string;
   };
 }
 

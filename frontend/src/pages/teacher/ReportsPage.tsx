@@ -10,6 +10,7 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '.
 import { Plus, Loader2, Download, Trash2, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../lib/utils';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = '/api/v1/reports';
 
@@ -33,11 +34,11 @@ interface Report {
   filePath: string | null; createdAt: string; user: { username: string } | null;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  PROCESSING: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
-  COMPLETED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+const STATUS_VARIANTS: Record<string, 'warning' | 'default' | 'success' | 'destructive'> = {
+  PENDING: 'warning',
+  PROCESSING: 'default',
+  COMPLETED: 'success',
+  FAILED: 'destructive',
 };
 
 const REPORT_TYPES = [
@@ -87,19 +88,30 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Reports</h1>
+      <DashboardHero
+        eyebrow="Archival exports"
+        title="Reports"
+        description="Compile attendance, assignment, examination, and academic summaries."
+        action={
+          <Button size="sm" onClick={() => setShowGenerate(true)}>
+            <Plus className="h-4 w-4" />
+            Generate Report
+          </Button>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Search className="h-4 w-4 text-muted-foreground -mr-3" />
-        <Input placeholder="Search reports..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="max-w-xs" />
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="Search reports..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-9" />
+        </div>
         <Select value={typeFilter} onValueChange={v => { setTypeFilter(v); setPage(1); }}>
-          <SelectTrigger className="max-w-[160px]"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Type" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">All Types</SelectItem>
             {REPORT_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button onClick={() => setShowGenerate(true)}><Plus className="h-4 w-4 mr-2" />Generate Report</Button>
       </div>
 
       <Card>
@@ -117,22 +129,24 @@ export default function ReportsPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : reports.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No reports yet</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-10 text-center font-mono text-xs text-muted-foreground">No reports yet</TableCell></TableRow>
               ) : reports.map(r => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.name}</TableCell>
+                  <TableCell className="font-medium text-foreground">{r.name}</TableCell>
                   <TableCell><Badge variant="outline">{r.type}</Badge></TableCell>
-                  <TableCell className="text-xs">{r.format}</TableCell>
-                  <TableCell><Badge className={STATUS_COLORS[r.status] || ''}>{r.status}</Badge></TableCell>
-                  <TableCell className="text-xs">{formatDate(r.createdAt)}</TableCell>
+                  <TableCell className="font-mono text-[11.5px] uppercase text-muted-foreground">{r.format}</TableCell>
+                  <TableCell><Badge variant={STATUS_VARIANTS[r.status] || 'secondary'}>{r.status}</Badge></TableCell>
+                  <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{formatDate(r.createdAt)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       {r.status === 'COMPLETED' && (
-                        <Button variant="outline" size="sm" title="Download"><Download className="h-3 w-3" /></Button>
+                        <Button variant="outline" size="sm" title="Download" aria-label="Download report"><Download className="h-3.5 w-3.5" /></Button>
                       )}
-                      <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete"><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete" aria-label="Delete report">
+                        <Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" />
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -143,9 +157,9 @@ export default function ReportsPage() {
       </Card>
 
       {meta.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
+        <div className="flex items-center justify-center gap-3 border-t border-border pt-3">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
-          <span className="py-2 text-sm">Page {page} of {meta.totalPages}</span>
+          <span className="font-mono text-[11.5px] text-muted-foreground tabular-nums">Page {page} of {meta.totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
         </div>
       )}
@@ -153,9 +167,9 @@ export default function ReportsPage() {
       <Dialog open={showGenerate} onOpenChange={setShowGenerate}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Generate Report</DialogTitle><DialogDescription>Configure report parameters.</DialogDescription></DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div><Label>Report Name *</Label><Input value={genForm.name} onChange={e => setGenForm(f => ({ ...f, name: e.target.value }))} placeholder="Attendance Report" /></div>
-            <div><Label>Type *</Label>
+          <div className="grid gap-4 py-2">
+            <div className="space-y-1.5"><Label>Report Name *</Label><Input value={genForm.name} onChange={e => setGenForm(f => ({ ...f, name: e.target.value }))} placeholder="Attendance Report" /></div>
+            <div className="space-y-1.5"><Label>Type *</Label>
               <Select value={genForm.type} onValueChange={v => setGenForm(f => ({ ...f, type: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -163,7 +177,7 @@ export default function ReportsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div><Label>Format *</Label>
+            <div className="space-y-1.5"><Label>Format *</Label>
               <Select value={genForm.format} onValueChange={v => setGenForm(f => ({ ...f, format: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -176,7 +190,7 @@ export default function ReportsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowGenerate(false)}>Cancel</Button>
-            <Button onClick={handleGenerate} disabled={saving || !genForm.name}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}Generate</Button>
+            <Button onClick={handleGenerate} disabled={saving || !genForm.name}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Generate</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -14,7 +14,7 @@ router.get('/analytics', authorize('ADMIN', 'TEACHER'), ctrl.analytics.bind(ctrl
 router.get('/lecture/:lectureId', ctrl.getByLectureId.bind(ctrl));
 router.get('/:id', ctrl.getById.bind(ctrl));
 router.get('/:id/play', ctrl.play.bind(ctrl));
-router.get('/:id/progress', ctrl.getProgress.bind(ctrl));
+router.get('/:id/progress', authorize('ADMIN', 'TEACHER'), ctrl.getProgress.bind(ctrl));
 router.get('/:id/watch-events', authorize('ADMIN'), ctrl.getWatchEvents.bind(ctrl));
 
 router.put('/:id/status', authorize('ADMIN'), validate(updateRecordingSchema), ctrl.updateStatus.bind(ctrl));

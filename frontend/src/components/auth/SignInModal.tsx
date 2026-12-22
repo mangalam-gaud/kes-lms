@@ -107,31 +107,32 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
       role="dialog"
       aria-modal="true"
       aria-labelledby="signin-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e1117]/65 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-pine-950/70 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-lg border border-border bg-card p-6 shadow-2xl sm:p-7">
+      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-sm border border-foreground/20 bg-card p-6 sm:p-7">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close sign in dialog"
-          className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-secondary hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="space-y-4">
+        <div className="space-y-4 border-b border-foreground/15 pb-5">
           <BrandLogo size="sm" />
           <div className="space-y-1">
+            <p className="editorial-kicker text-brass">Campus ledger access</p>
             <h2
               id="signin-modal-title"
-              className="font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-foreground"
+              className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground"
             >
-              Sign in to KES Shroff
+              Sign in to <em className="italic font-normal text-primary">KES Shroff</em>
             </h2>
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Enter your campus credentials or open a demo workspace.
             </p>
           </div>
@@ -141,7 +142,7 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+              className="flex items-start gap-2.5 rounded-sm border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -149,13 +150,14 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="modal-username" className="text-[13px] font-medium text-foreground">
+            <Label htmlFor="modal-username" className="editorial-kicker text-muted-foreground">
               Username
             </Label>
             <Input
               id="modal-username"
               autoComplete="username"
               placeholder="Institute ID"
+              className="font-mono"
               {...register('username')}
             />
             {errors.username && (
@@ -165,15 +167,15 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="modal-password" className="text-[13px] font-medium text-foreground">
+              <Label htmlFor="modal-password" className="editorial-kicker text-muted-foreground">
                 Password
               </Label>
               <Link
                 to="/forgot-password"
                 onClick={onClose}
-                className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
               >
-                Forgot password?
+                Forgot?
               </Link>
             </div>
             <div className="relative">
@@ -202,20 +204,20 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92 disabled:opacity-55"
           >
             {isLoading && !activeDemoId && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{isLoading && !activeDemoId ? 'Signing in...' : 'Sign in'}</span>
+            <span>{isLoading && !activeDemoId ? 'Signing in…' : 'Sign in'}</span>
           </button>
         </form>
 
         <div className="mt-5 border-t border-border pt-4">
-          <div className="mb-2.5 flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Demo workspaces</span>
-            <span>Single click</span>
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="editorial-kicker text-foreground">Demo workspaces</span>
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">Single click</span>
           </div>
 
-          <div className="divide-y divide-border rounded-md border border-border bg-background/50">
+          <div className="divide-y divide-border rounded-sm border border-border bg-background/60">
             {DEMO_ACCOUNTS.map((account) => {
               const Icon = ROLE_ICONS[account.role];
               const isBusy = isLoading && activeDemoId === account.id;
@@ -227,37 +229,37 @@ export default function SignInModal({ open, onClose, defaultRole }: SignInModalP
                   disabled={isLoading}
                   onClick={() => void handleDemoLogin(account)}
                   className={cn(
-                    'group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors disabled:opacity-60',
+                    'group flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors disabled:opacity-55',
                     isHighlighted
-                      ? 'bg-primary-soft'
-                      : 'hover:bg-secondary/70'
+                      ? 'bg-primary-soft/80'
+                      : 'hover:bg-secondary/75'
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {isBusy ? (
-                      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
+                      <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brass" />
                     ) : (
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-brass transition-colors group-hover:text-primary" />
                     )}
-                    <span className="min-w-0 truncate text-xs">
+                    <span className="min-w-0 truncate text-[12.5px]">
                       <span className="font-medium text-foreground">{account.shortName}</span>
                       <span className="mx-1.5 text-muted-foreground/60" aria-hidden="true">·</span>
-                      <span className="text-muted-foreground">{account.roleLabel}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">{account.roleLabel}</span>
                     </span>
                   </span>
-                  <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                 </button>
               );
             })}
           </div>
         </div>
 
-        <p className="mt-5 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-5 border-t border-border pt-4 text-center text-[12.5px] text-muted-foreground">
           New to KES Shroff?{' '}
           <Link
             to="/signup"
             onClick={onClose}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
           >
             Request account access
           </Link>

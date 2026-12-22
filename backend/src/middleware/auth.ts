@@ -1,26 +1,27 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import { prisma } from '../config/database';
+import { Permission, getPermissionsForRole, isRole } from '../config/rbac';
 import { errorResponse } from '../dto/response.dto';
 import { HTTP_STATUS } from '../constants/statusCodes';
 
 interface JwtPayload {
   id: string;
-  role: string;
+  role?: string;
   email?: string;
 }
 
-export function authenticate(req: Request, res: Response, next: NextFunction): void {
-  let token: string | undefined;
-
+function extractToken(req: Request): string | undefined {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    token = authHeader.split(' ')[1];
+    return authHeader.split(' ')[1];
   }
+  return req.cookies?.accessToken;
+}
 
-  if (!token) {
-    token = req.cookies?.accessToken;
-  }
+export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const token = extractToken(req);
 
   if (!token) {
     res.status(HTTP_STATUS.UNAUTHORIZED).json(
@@ -29,14 +30,9 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
     return;
   }
 
+  let decoded: JwtPayload;
   try {
-    const decoded = jwt.verify(token, env.jwtAccessSecret) as JwtPayload;
-    req.user = {
-      id: decoded.id,
-      role: decoded.role,
-      email: decoded.email,
-    };
-    next();
+    decoded = jwt.verify(token, env.jwtAccessSecret) as JwtPayload;
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {
       res.status(HTTP_STATUS.UNAUTHORIZED).json(
@@ -47,21 +43,73 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
     res.status(HTTP_STATUS.UNAUTHORIZED).json(
       errorResponse('Invalid access token', undefined, HTTP_STATUS.UNAUTHORIZED)
     );
+    return;
+  }
+
+  if (!decoded?.id) {
+    res.status(HTTP_STATUS.UNAUTHORIZED).json(
+      errorResponse('Invalid access token', undefined, HTTP_STATUS.UNAUTHORIZED)
+    );
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: {
+        id: true,
+        email: true,
+        status: true,
+        lockedUntil: true,
+        deletedAt: true,
+        role: { select: { name: true } },
+      },
+    });
+
+    if (!user || user.deletedAt) {
+      res.status(HTTP_STATUS.UNAUTHORIZED).json(
+        errorResponse('User account not found or deactivated', undefined, HTTP_STATUS.UNAUTHORIZED)
+      );
+      return;
+    }
+
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      res.status(HTTP_STATUS.LOCKED).json(
+        errorResponse('Account is temporarily locked', undefined, HTTP_STATUS.LOCKED)
+      );
+      return;
+    }
+
+    if (user.status !== 'ACTIVE') {
+      res.status(HTTP_STATUS.FORBIDDEN).json(
+        errorResponse('Account is not active', undefined, HTTP_STATUS.FORBIDDEN)
+      );
+      return;
+    }
+
+    const liveRole = user.role?.name;
+    if (!liveRole || !isRole(liveRole)) {
+      res.status(HTTP_STATUS.FORBIDDEN).json(
+        errorResponse('User role is invalid or unauthorized', undefined, HTTP_STATUS.FORBIDDEN)
+      );
+      return;
+    }
+
+    // Never trust a stale role claim from JWT; always derive role & permissions from live DB state.
+    req.user = {
+      id: user.id,
+      role: liveRole,
+      email: user.email,
+      permissions: getPermissionsForRole(liveRole),
+    };
+    next();
+  } catch (error) {
+    next(error);
   }
 }
 
-export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
-  let token: string | undefined;
-
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    token = authHeader.split(' ')[1];
-  }
-
-  if (!token) {
-    token = req.cookies?.accessToken;
-  }
-
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  const token = extractToken(req);
   if (!token) {
     next();
     return;
@@ -69,11 +117,38 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
 
   try {
     const decoded = jwt.verify(token, env.jwtAccessSecret) as JwtPayload;
-    req.user = {
-      id: decoded.id,
-      role: decoded.role,
-      email: decoded.email,
-    };
+    if (!decoded?.id) {
+      next();
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: {
+        id: true,
+        email: true,
+        status: true,
+        lockedUntil: true,
+        deletedAt: true,
+        role: { select: { name: true } },
+      },
+    });
+
+    if (
+      user &&
+      !user.deletedAt &&
+      user.status === 'ACTIVE' &&
+      !(user.lockedUntil && user.lockedUntil > new Date()) &&
+      user.role?.name &&
+      isRole(user.role.name)
+    ) {
+      req.user = {
+        id: user.id,
+        role: user.role.name,
+        email: user.email,
+        permissions: getPermissionsForRole(user.role.name),
+      };
+    }
   } catch { /* noop */ }
 
   next();
@@ -89,6 +164,28 @@ export function authorize(...allowedRoles: string[]) {
     }
 
     if (!allowedRoles.includes(req.user.role)) {
+      res.status(HTTP_STATUS.FORBIDDEN).json(
+        errorResponse('Insufficient permissions', undefined, HTTP_STATUS.FORBIDDEN)
+      );
+      return;
+    }
+
+    next();
+  };
+}
+
+export function requirePermission(...requiredPermissions: Permission[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(HTTP_STATUS.UNAUTHORIZED).json(
+        errorResponse('Authentication required', undefined, HTTP_STATUS.UNAUTHORIZED)
+      );
+      return;
+    }
+
+    const granted = req.user.permissions ?? [];
+    const allowed = requiredPermissions.every((perm) => granted.includes(perm));
+    if (!allowed) {
       res.status(HTTP_STATUS.FORBIDDEN).json(
         errorResponse('Insufficient permissions', undefined, HTTP_STATUS.FORBIDDEN)
       );

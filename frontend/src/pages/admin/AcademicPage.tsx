@@ -381,7 +381,7 @@ function DepartmentsSection() {
             </SelectContent>
           </Select>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -600,7 +600,7 @@ function AcademicYearsSection() {
             </SelectContent>
           </Select>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -817,7 +817,7 @@ function SemestersSection() {
             </SelectContent>
           </Select>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1072,7 +1072,7 @@ function CoursesSection() {
             </SelectContent>
           </Select>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1366,7 +1366,7 @@ function SubjectsSection() {
             </SelectContent>
           </Select>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1622,7 +1622,7 @@ function ChaptersSection() {
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -1828,7 +1828,7 @@ function TopicsSection() {
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -2032,7 +2032,7 @@ function LearningOutcomesSection() {
             <Input placeholder="Search..." value={search} onChange={(e) => handleSearchChange(e.target.value)} className="pl-8" />
           </div>
         </div>
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-sm border border-border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -2128,20 +2128,26 @@ export default function AcademicPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Academic Structure</h1>
-        <p className="text-muted-foreground">Manage the academic hierarchy &mdash; departments, courses, subjects, and more</p>
+      <div className="border-b border-foreground/15 pb-5 space-y-1.5">
+        <p className="editorial-kicker text-brass flex items-center gap-2">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Academic registry · Hierarchy</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          Academic structure
+        </h1>
+        <p className="text-[13.5px] text-muted-foreground">Manage the academic hierarchy &mdash; departments, courses, subjects, and more.</p>
       </div>
 
-      <div className="border-b">
-        <div className="flex overflow-x-auto -mb-px gap-1">
+      <div className="border-b border-border">
+        <div className="flex overflow-x-auto -mb-px gap-1 scrollbar-hide">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              className={`whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-primary text-primary'
+                  ? 'border-primary text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >

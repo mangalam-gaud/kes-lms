@@ -77,60 +77,82 @@ export default function BackupsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>System archives · Recovery</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
             Snapshots
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-[13.5px] text-muted-foreground">
             High-level summary of saved portal snapshots.
           </p>
         </div>
-        <Button onClick={createBackup} disabled={creating}>
-          {creating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-          Create Snapshot
+        <Button onClick={createBackup} disabled={creating} className="w-fit">
+          {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+          <span>Create Snapshot</span>
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-normal text-muted-foreground">Total Snapshots</CardTitle></CardHeader>
-          <CardContent><div className="flex items-center gap-2"><HardDrive className="h-4 w-4 text-muted-foreground" /><span className="text-2xl font-medium tabular-nums">{backups.length}</span></div></CardContent>
-        </Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-normal text-muted-foreground">Latest Snapshot</CardTitle></CardHeader>
-          <CardContent><div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /><span className="text-sm tabular-nums">{backups[0] ? formatDate(backups[0].createdAt) : 'None yet'}</span></div></CardContent>
-        </Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-normal text-muted-foreground">Total Storage</CardTitle></CardHeader>
-          <CardContent><span className="text-2xl font-medium tabular-nums">{formatSize(backups.reduce((a, b) => a + (b.size || 0), 0))}</span></CardContent>
-        </Card>
+      <div className="grid divide-y divide-border border-b border-foreground/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="flex flex-col gap-3 px-5 py-4 first:pl-0">
+          <div className="flex items-center justify-between">
+            <span className="editorial-kicker text-muted-foreground">Total snapshots</span>
+            <HardDrive className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <span className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">{backups.length}</span>
+        </div>
+        <div className="flex flex-col gap-3 px-5 py-4">
+          <div className="flex items-center justify-between">
+            <span className="editorial-kicker text-muted-foreground">Latest snapshot</span>
+            <Calendar className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <span className="font-display text-[22px] font-medium leading-tight tabular-nums text-foreground">
+            {backups[0] ? formatDate(backups[0].createdAt) : 'None yet'}
+          </span>
+        </div>
+        <div className="flex flex-col gap-3 px-5 py-4">
+          <div className="flex items-center justify-between">
+            <span className="editorial-kicker text-muted-foreground">Total storage</span>
+            <HardDrive className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <span className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">
+            {formatSize(backups.reduce((a, b) => a + (b.size || 0), 0))}
+          </span>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader><CardTitle className="text-base font-medium">Snapshot History</CardTitle></CardHeader>
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b border-border py-4">
+          <CardTitle>Snapshot History</CardTitle>
+        </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Snapshot</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em]">Snapshot</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em]">Type</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em]">Size</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em]">Created</TableHead>
+                <TableHead className="text-right font-mono text-[11px] uppercase tracking-[0.08em]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : backups.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No snapshots created yet. Click Create Snapshot to save one.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="py-10 text-center font-mono text-[12px] text-muted-foreground">No snapshots created yet. Click Create Snapshot to save one.</TableCell></TableRow>
               ) : backups.map((b, idx) => (
                 <TableRow key={b.id}>
-                  <TableCell className="text-sm font-medium">{b.type === 'manual' ? 'Manual Snapshot' : 'Scheduled Snapshot'} #{backups.length - idx}</TableCell>
-                  <TableCell><span className="text-xs text-muted-foreground capitalize">{b.type}</span></TableCell>
-                  <TableCell className="tabular-nums text-sm">{formatSize(b.size)}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground tabular-nums">{formatDate(b.createdAt)}</TableCell>
+                  <TableCell className="text-[13.5px] font-medium">{b.type === 'manual' ? 'Manual Snapshot' : 'Scheduled Snapshot'} #{backups.length - idx}</TableCell>
+                  <TableCell><span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">{b.type}</span></TableCell>
+                  <TableCell className="font-mono text-[12.5px] tabular-nums">{formatSize(b.size)}</TableCell>
+                  <TableCell className="font-mono text-[11.5px] text-muted-foreground tabular-nums">{formatDate(b.createdAt)}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => restoreBackup(b.id)}>
-                      <RotateCcw className="h-3 w-3 mr-1" /> Restore
+                      <RotateCcw className="h-3 w-3" /> Restore
                     </Button>
                   </TableCell>
                 </TableRow>

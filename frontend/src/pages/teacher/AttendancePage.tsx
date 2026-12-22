@@ -5,8 +5,9 @@ import { Input } from '../../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -19,6 +20,14 @@ interface AttendanceRecord {
   lecture: { id: string; title: string; scheduledAt: string; subject: { name: string }; batch: { name: string } } | null;
   student: { id: string; firstName: string; lastName: string; studentId: string } | null;
 }
+
+const statusVariants: Record<string, 'success' | 'destructive' | 'default' | 'warning' | 'secondary'> = {
+  PRESENT: 'success',
+  ABSENT: 'destructive',
+  RECOVERED: 'default',
+  EXCUSED: 'warning',
+  LATE: 'warning',
+};
 
 export default function TeacherAttendancePage() {
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
@@ -43,30 +52,35 @@ export default function TeacherAttendancePage() {
 
   useEffect(() => { fetchRecords(); }, [page, search, statusFilter]);
 
-  const statusColors: Record<string, string> = {
-    PRESENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25',
-    ABSENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25',
-    RECOVERED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25',
-    EXCUSED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
-    LATE: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold sm:text-2xl">Attendance</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button variant={view === 'records' ? 'default' : 'outline'} size="sm" onClick={() => setView('records')}>Records</Button>
-          <Button variant={view === 'reports' ? 'default' : 'outline'} size="sm" onClick={() => setView('reports')}>Reports</Button>
-        </div>
-      </div>
+      <DashboardHero
+        eyebrow="Attendance register"
+        title="Attendance"
+        description="Inspect learner presence logs, engagement scores, and downloadable cohort reports."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button variant={view === 'records' ? 'default' : 'outline'} size="sm" onClick={() => setView('records')}>
+              Records
+            </Button>
+            <Button variant={view === 'reports' ? 'default' : 'outline'} size="sm" onClick={() => setView('reports')}>
+              Reports
+            </Button>
+          </div>
+        }
+      />
 
       {view === 'records' && (
         <>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input placeholder="Search students..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="w-full sm:max-w-sm" />
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Input
+              placeholder="Search students..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              className="w-full sm:max-w-sm"
+            />
             <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v === 'all' ? '' : v); setPage(1); }}>
-              <SelectTrigger className="w-full sm:w-36"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="PRESENT">Present</SelectItem>
@@ -91,17 +105,20 @@ export default function TeacherAttendancePage() {
                 </TableHeader>
                 <TableBody>
                   {loading ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6} className="py-12 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
                   ) : records.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-12 text-muted-foreground">No attendance records</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6} className="py-12 text-center font-mono text-xs text-muted-foreground">No attendance records</TableCell></TableRow>
                   ) : records.map((r) => (
                     <TableRow key={r.id}>
-                      <TableCell><span className="font-medium">{r.student?.firstName} {r.student?.lastName}</span><span className="block text-xs text-muted-foreground">{r.student?.studentId}</span></TableCell>
-                      <TableCell className="text-sm">{r.lecture?.title || '-'}</TableCell>
-                      <TableCell className="text-xs">{r.lecture?.batch?.name}</TableCell>
-                      <TableCell><Badge className={statusColors[r.status] || 'bg-secondary text-muted-foreground border border-border'}>{r.status}</Badge></TableCell>
-                      <TableCell>{r.finalScore}</TableCell>
-                      <TableCell className="text-xs">{new Date(r.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <span className="font-medium text-foreground">{r.student?.firstName} {r.student?.lastName}</span>
+                        <span className="block font-mono text-[11px] text-muted-foreground">{r.student?.studentId}</span>
+                      </TableCell>
+                      <TableCell className="text-[13px]">{r.lecture?.title || '-'}</TableCell>
+                      <TableCell className="text-[12.5px] text-muted-foreground">{r.lecture?.batch?.name}</TableCell>
+                      <TableCell><Badge variant={statusVariants[r.status] || 'secondary'}>{r.status}</Badge></TableCell>
+                      <TableCell className="font-mono font-medium tabular-nums">{r.finalScore}</TableCell>
+                      <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{new Date(r.createdAt).toLocaleDateString()}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -110,8 +127,8 @@ export default function TeacherAttendancePage() {
           </Card>
 
           {total > limit && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-muted-foreground">{total} total records</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+              <p className="font-mono text-[11.5px] text-muted-foreground tabular-nums">{total} total records</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page * limit >= total} onClick={() => setPage(page + 1)}>Next</Button>
@@ -123,10 +140,19 @@ export default function TeacherAttendancePage() {
 
       {view === 'reports' && (
         <Card>
-          <CardHeader><CardTitle>Reports</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
-            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/export?format=csv`, '_blank')}>Download CSV Report</Button>
-            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/export?format=excel`, '_blank')}>Download Excel Report</Button>
+          <CardHeader className="border-b border-border pb-4">
+            <p className="editorial-kicker text-brass">Exports</p>
+            <CardTitle>Reports</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 pt-5 sm:max-w-md">
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/export?format=csv`, '_blank')}>
+              <Download className="h-4 w-4 text-brass" />
+              Download CSV Report
+            </Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.open(`${API_BASE}/attendance/export?format=excel`, '_blank')}>
+              <Download className="h-4 w-4 text-brass" />
+              Download Excel Report
+            </Button>
           </CardContent>
         </Card>
       )}

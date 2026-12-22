@@ -2,6 +2,7 @@ import { Application } from 'express';
 import { env } from '../config/env';
 import healthRoutes from './health.routes';
 import authRoutes from '../modules/auth/auth.routes';
+import profileRoutes from '../modules/profile/profile.routes';
 import instituteRoutes from '../modules/institute/institute.routes';
 import departmentRoutes from '../modules/departments/departments.routes';
 import academicYearRoutes from '../modules/academic-years/academic-years.routes';
@@ -40,6 +41,7 @@ export function registerRoutes(app: Application): void {
   // API-level routes
   app.use(`${prefix}/health`, healthRoutes);
   app.use(`${prefix}/auth`, authRoutes);
+  app.use(`${prefix}/profile`, profileRoutes);
   app.use(`${prefix}/institute`, instituteRoutes);
   app.use(`${prefix}/departments`, departmentRoutes);
   app.use(`${prefix}/academic-years`, academicYearRoutes);

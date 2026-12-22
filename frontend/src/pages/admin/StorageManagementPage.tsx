@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from '../../components/ui/card';
+import { Badge } from '../../components/ui/badge';
 import { Loader2, Folder, HardDrive } from 'lucide-react';
 
 const API = '/api/v1/system';
@@ -45,56 +46,79 @@ export default function StorageManagementPage() {
     );
   }
 
+  const totalBytes = storage.reduce((sum, d) => sum + (d.exists ? d.size : 0), 0);
+  const readyCount = storage.filter((d) => d.exists).length;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
-          File Storage Overview
+      <div className="border-b border-foreground/15 pb-5 space-y-1.5">
+        <p className="editorial-kicker text-brass flex items-center gap-2">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Infrastructure · Media vault</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          File storage overview
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-[13.5px] text-muted-foreground">
           High-level availability and usage across campus media folders.
         </p>
       </div>
 
+      {storage.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-4 text-[12.5px]">
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">Volumes</span>
+            <span className="font-mono font-medium tabular-nums text-foreground">{storage.length}</span>
+          </div>
+          <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">Available</span>
+            <span className="font-mono font-medium tabular-nums text-pine-600 dark:text-pine-300">{readyCount}</span>
+          </div>
+          <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">Total allocated</span>
+            <span className="font-mono font-medium tabular-nums text-foreground">{formatSize(totalBytes)}</span>
+          </div>
+        </div>
+      )}
+
       {storage.length === 0 ? (
         <Card>
-          <CardContent className="p-8 text-center text-sm text-muted-foreground">
+          <CardContent className="p-8 text-center font-mono text-[12px] text-muted-foreground">
             Storage summary is currently managed externally.
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {storage.map((dir) => (
-            <Card key={dir.name}>
-              <CardContent className="flex items-start justify-between gap-4 p-5">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium capitalize text-foreground">
-                    {dir.name.replace(/[-_]/g, ' ')}
-                  </p>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {dir.exists ? `${formatSize(dir.size)} used` : 'Unavailable'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
+        <Card className="overflow-hidden">
+          <div className="divide-y divide-border">
+            {storage.map((dir) => (
+              <div
+                key={dir.name}
+                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-secondary/40"
+              >
+                <div className="flex min-w-0 items-center gap-3">
                   {dir.exists ? (
-                    <Folder className="h-4 w-4 text-[#00b090]" />
+                    <Folder className="h-4 w-4 shrink-0 text-pine-600 dark:text-pine-300" />
                   ) : (
-                    <HardDrive className="h-4 w-4 text-muted-foreground" />
+                    <HardDrive className="h-4 w-4 shrink-0 text-muted-foreground" />
                   )}
-                  <span
-                    className={
-                      dir.exists
-                        ? 'text-xs font-medium text-[#00d6ae]'
-                        : 'text-xs font-medium text-muted-foreground'
-                    }
-                  >
-                    {dir.exists ? 'Ready' : 'Inactive'}
-                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-medium capitalize text-foreground">
+                      {dir.name.replace(/[-_]/g, ' ')}
+                    </p>
+                    <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                      {dir.exists ? `${formatSize(dir.size)} used` : 'Unavailable'}
+                    </p>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <Badge variant={dir.exists ? 'success' : 'secondary'} className="shrink-0">
+                  {dir.exists ? 'Ready' : 'Inactive'}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
     </div>
   );

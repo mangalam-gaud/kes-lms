@@ -112,14 +112,14 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
   return (
     <section
       aria-label="Workspace quick walkthrough"
-      className="animate-fade-up mb-6 rounded-lg border border-border bg-card p-5 sm:p-6"
+      className="animate-fade-up mb-6 rounded-sm border border-foreground/15 bg-card p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">
-            Quick walkthrough · Step {activeIndex + 1} of {steps.length}
+          <p className="editorial-kicker text-brass">
+            Orientation · Step {activeIndex + 1} of {steps.length}
           </p>
-          <h2 className="font-display text-lg font-medium text-foreground">
+          <h2 className="font-display text-[22px] font-medium text-foreground">
             {current.title}
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -131,7 +131,7 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss walkthrough"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -148,7 +148,7 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium transition-colors',
                   active
                     ? 'bg-primary text-primary-foreground'
                     : done
@@ -167,7 +167,7 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
           <button
             type="button"
             onClick={() => navigate(current.href)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-sm bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 whitespace-nowrap"
           >
             <span>{current.actionLabel}</span>
             <ArrowRight className="h-3.5 w-3.5" />

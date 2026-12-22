@@ -192,14 +192,14 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex h-9 items-center gap-2 rounded-sm border border-foreground/20 bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-secondary/70"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Refresh</span>
             </button>
             <Link
               to="/admin/notices"
-              className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-sm border border-primary bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               <Megaphone className="h-3.5 w-3.5" />
               <span>Post notice</span>
@@ -309,8 +309,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="present" fill={CHART_PALETTE.cobalt} name="Present" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="absent" fill={CHART_PALETTE.vermilion} name="Absent" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="present" fill={CHART_PALETTE.cobalt} name="Present" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="absent" fill={CHART_PALETTE.vermilion} name="Absent" radius={[1, 1, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -323,11 +323,11 @@ export default function AdminDashboard() {
             actionLabel="Monitoring"
             actionTo="/admin/monitoring"
           >
-            <div className="divide-y divide-border/70">
+            <div className="divide-y divide-border">
               {widgets.systemStatus.map((s) => {
                 const healthy = s.status === 'healthy';
                 return (
-                  <div key={s.service} className="flex items-center justify-between gap-3 py-2">
+                  <div key={s.service} className="flex items-center justify-between gap-3 py-2.5">
                     <span className="min-w-0 truncate text-[13px] font-medium text-foreground">{s.service}</span>
                     <Badge variant={healthy ? 'success' : 'destructive'} className="shrink-0 capitalize">
                       {s.status}
@@ -346,11 +346,11 @@ export default function AdminDashboard() {
             className="flex-1"
           >
             {widgets.lowAttendanceAlerts.length === 0 ? (
-              <div className="flex h-[110px] items-center justify-center rounded-md border border-dashed border-border bg-secondary/30 px-4 text-center text-[12.5px] text-muted-foreground">
+              <div className="flex h-[110px] items-center justify-center rounded-sm border border-dashed border-border bg-secondary/40 px-4 text-center font-mono text-[11.5px] text-muted-foreground">
                 All students are currently above 75%.
               </div>
             ) : (
-              <div className="max-h-[160px] divide-y divide-border/70 overflow-y-auto scrollbar-hide">
+              <div className="max-h-[160px] divide-y divide-border overflow-y-auto scrollbar-hide">
                 {widgets.lowAttendanceAlerts.map((a, i) => (
                   <div key={`${a.studentName}-${i}`} className="flex items-center justify-between gap-3 py-2">
                     <span className="min-w-0 truncate text-[13px] font-medium text-foreground">{a.studentName}</span>
@@ -381,8 +381,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="pass" fill={CHART_PALETTE.emerald} name="Pass" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="fail" fill={CHART_PALETTE.vermilion} name="Fail" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="pass" fill={CHART_PALETTE.emerald} name="Pass" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="fail" fill={CHART_PALETTE.vermilion} name="Fail" radius={[1, 1, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -408,8 +408,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="submitted" fill={CHART_PALETTE.cobalt} name="Submitted" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="pending" fill={CHART_PALETTE.amber} name="Pending" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="submitted" fill={CHART_PALETTE.cobalt} name="Submitted" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="pending" fill={CHART_PALETTE.amber} name="Pending" radius={[1, 1, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -445,12 +445,12 @@ export default function AdminDashboard() {
                   />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="divide-y divide-border/70 border-t border-border/70">
+              <div className="divide-y divide-border border-t border-border">
                 {widgets.instituteStats.map((s, idx) => (
                   <div key={s.name} className="flex min-w-0 items-center justify-between gap-2 py-2 text-[12.5px]">
                     <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                        className="h-2.5 w-2.5 shrink-0 rounded-[1px]"
                         style={{ backgroundColor: CHART_SERIES[idx % CHART_SERIES.length] }}
                       />
                       <span className="truncate">{s.name}</span>
@@ -467,12 +467,12 @@ export default function AdminDashboard() {
           {widgets.upcomingEvents.length === 0 ? (
             <ChartEmpty text="No upcoming events scheduled." />
           ) : (
-            <div className="max-h-[260px] divide-y divide-border/70 overflow-y-auto scrollbar-hide">
+            <div className="max-h-[260px] divide-y divide-border overflow-y-auto scrollbar-hide">
               {widgets.upcomingEvents.map((e, i) => (
                 <div key={`${e.title}-${i}`} className="flex items-start justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-medium text-foreground">{e.title}</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
                       {formatDate(e.date)} · {formatTime(e.date)}
                     </p>
                   </div>
@@ -489,7 +489,7 @@ export default function AdminDashboard() {
           {widgets.recentActivities.length === 0 ? (
             <ChartEmpty text="No recent activity recorded." />
           ) : (
-            <div className="max-h-[260px] divide-y divide-border/70 overflow-y-auto scrollbar-hide">
+            <div className="max-h-[260px] divide-y divide-border overflow-y-auto scrollbar-hide">
               {widgets.recentActivities.map((a, i) => (
                 <div key={i} className="flex items-baseline justify-between gap-3 py-2.5 text-[13px]">
                   <p className="min-w-0 truncate text-foreground">
@@ -531,16 +531,16 @@ export default function AdminDashboard() {
                 type="monotone"
                 dataKey="notices"
                 stroke={CHART_PALETTE.cobalt}
-                strokeWidth={2}
-                dot={{ r: 3 }}
+                strokeWidth={1.75}
+                dot={{ r: 2.5 }}
                 name="Notices"
               />
               <Line
                 type="monotone"
                 dataKey="notifications"
                 stroke={CHART_PALETTE.vermilion}
-                strokeWidth={2}
-                dot={{ r: 3 }}
+                strokeWidth={1.75}
+                dot={{ r: 2.5 }}
                 name="Notifications"
               />
             </LineChart>

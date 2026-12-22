@@ -50,8 +50,8 @@ const REPORT_FORMATS = ['CSV', 'EXCEL', 'PDF'];
 const FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY'];
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
-  PROCESSING: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  PENDING: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
+  PROCESSING: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
   COMPLETED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
@@ -135,11 +135,29 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Reports & Analytics</h1>
+      <div className="border-b border-foreground/15 pb-5 space-y-1.5">
+        <p className="editorial-kicker text-brass flex items-center gap-2">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Institutional records · Exports</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          Reports &amp; analytics
+        </h1>
+      </div>
 
-      <div className="flex gap-2 border-b pb-2">
-        <button className={`px-4 py-2 rounded-t ${tab === 'reports' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('reports'); setPage(1); }}>Reports</button>
-        <button className={`px-4 py-2 rounded-t ${tab === 'scheduled' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`} onClick={() => { setTab('scheduled'); }}>Scheduled Reports</button>
+      <div className="flex gap-6 border-b border-border">
+        <button
+          className={`border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${tab === 'reports' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          onClick={() => { setTab('reports'); setPage(1); }}
+        >
+          Reports
+        </button>
+        <button
+          className={`border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${tab === 'scheduled' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          onClick={() => { setTab('scheduled'); }}
+        >
+          Scheduled reports
+        </button>
       </div>
 
       {tab === 'reports' && (

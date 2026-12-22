@@ -119,9 +119,9 @@ function StatusIcon({ status }: { status: StepStatus }) {
     case 'running':
       return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />;
     case 'pass':
-      return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />;
+      return <CheckCircle2 className="h-4 w-4 shrink-0 text-pine-600 dark:text-pine-300" />;
     case 'warn':
-      return <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />;
+      return <AlertTriangle className="h-4 w-4 shrink-0 text-brass-600 dark:text-brass-300" />;
     case 'fail':
       return <XCircle className="h-4 w-4 shrink-0 text-destructive" />;
     case 'skipped':
@@ -573,7 +573,7 @@ export default function LiveKitDiagnosticsWidget() {
                 checked={includeMedia}
                 onChange={(e) => setIncludeMedia(e.target.checked)}
                 disabled={running}
-                className="h-3.5 w-3.5 rounded border-border accent-primary"
+                className="h-3.5 w-3.5 rounded-sm border-border accent-primary"
               />
               <Mic className="h-3.5 w-3.5" />
               <span>Include mic &amp; camera probe</span>
@@ -595,7 +595,7 @@ export default function LiveKitDiagnosticsWidget() {
           </div>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-2">
+        <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-2">
           {steps.map((step) => {
             const StepIcon = STEP_ICONS[step.id];
             return (

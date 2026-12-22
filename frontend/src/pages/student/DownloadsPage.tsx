@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card, CardContent } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
@@ -67,50 +67,61 @@ export default function DownloadsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">My Downloads</h1>
+    <div className="space-y-6 animate-fade-up">
+      <div className="space-y-1.5 border-b border-foreground/15 pb-5">
+        <p className="editorial-kicker flex items-center gap-2 text-brass">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Offline shelf</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          My Downloads
+        </h1>
+        <p className="text-[13.5px] text-muted-foreground">
+          Cached lecture notes and archived recordings stored for offline reading.
+        </p>
+      </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Files</CardTitle>
-            <File className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{downloads.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Storage Used</CardTitle>
-            <HardDrive className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{formatSize(totalStorage)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Offline Access</CardTitle>
-            <Download className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <Badge className={downloads.length > 0 ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-secondary text-muted-foreground border border-border'}>
+      <div className="grid divide-y divide-border border-b border-foreground/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="px-5 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="editorial-kicker text-muted-foreground">Total files</span>
+            <File className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <p className="mt-2 font-display text-[32px] font-medium leading-none tabular-nums text-foreground">
+            {downloads.length}
+          </p>
+        </div>
+        <div className="px-5 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="editorial-kicker text-muted-foreground">Storage used</span>
+            <HardDrive className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <p className="mt-2 font-display text-[32px] font-medium leading-none tabular-nums text-primary">
+            {formatSize(totalStorage)}
+          </p>
+        </div>
+        <div className="px-5 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="editorial-kicker text-muted-foreground">Offline access</span>
+            <Download className="h-3.5 w-3.5 text-brass/80" />
+          </div>
+          <div className="mt-3">
+            <Badge variant={downloads.length > 0 ? 'success' : 'secondary'}>
               {downloads.length > 0 ? `${downloads.length} files available` : 'No files cached'}
             </Badge>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="relative max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search downloads..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+        <div className="relative w-full max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="Search downloads…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
       </div>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="p-0 sm:p-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -124,23 +135,23 @@ export default function DownloadsPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-12 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-brass" /></TableCell></TableRow>
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                  {search ? 'No downloads match your search' : 'No downloads yet. Download resources or recordings to see them here.'}
+                <TableRow><TableCell colSpan={6} className="py-12 text-center font-mono text-[12px] text-muted-foreground">
+                  {search ? 'No downloads match your search.' : 'No downloads yet. Save resources or recordings to access them here.'}
                 </TableCell></TableRow>
               ) : filtered.map(d => (
                 <TableRow key={d.id}>
-                  <TableCell className="font-medium max-w-[200px] truncate">{d.fileName}</TableCell>
-                  <TableCell className="text-xs max-w-[150px] truncate">{d.resource?.title || d.recording?.lecture?.title || '-'}</TableCell>
+                  <TableCell className="max-w-[200px] truncate font-medium text-foreground">{d.fileName}</TableCell>
+                  <TableCell className="max-w-[180px] truncate text-[12.5px] text-muted-foreground">{d.resource?.title || d.recording?.lecture?.title || '—'}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{d.fileType}</Badge>
                   </TableCell>
-                  <TableCell className="text-sm">{formatSize(d.fileSize)}</TableCell>
-                  <TableCell className="text-xs">{formatDate(d.downloadedAt)}</TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{formatSize(d.fileSize)}</TableCell>
+                  <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{formatDate(d.downloadedAt)}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(d.id)} disabled={deleting === d.id}>
-                      {deleting === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />}
+                    <Button variant="outline" size="sm" aria-label={`Delete ${d.fileName}`} onClick={() => handleDelete(d.id)} disabled={deleting === d.id}>
+                      {deleting === d.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" />}
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -4,9 +4,11 @@ import { Button } from '../../components/ui/button';
 import { Label } from '../../components/ui/label';
 import { Switch } from '../../components/ui/switch';
 import { useTheme } from '../../contexts/ThemeContext';
-import { Moon, Sun, Bell, Loader2 } from 'lucide-react';
+import { Moon, Sun, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useOnlineStatus } from '../../pwa/registerSW';
+import PageLoader from '@/components/common/PageLoader';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = '/api/v1/pwa';
 
@@ -60,87 +62,105 @@ export default function SettingsPage() {
     } catch { toast.error('Failed to update preference'); setPrefs(prefs); } finally { setSaving(false); }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  if (loading) return <PageLoader message="Loading preferences..." />;
+
+  const prefRows: { key: keyof NotificationPrefs; label: string; icon?: boolean }[] = [
+    { key: 'pushNotifications', label: 'Push Notifications', icon: true },
+    { key: 'emailNotifications', label: 'Email Notifications' },
+    { key: 'assignmentAlerts', label: 'Assignment Alerts' },
+    { key: 'examAlerts', label: 'Exam Alerts' },
+    { key: 'attendanceAlerts', label: 'Attendance Alerts' },
+    { key: 'generalAnnouncements', label: 'General Announcements' },
+  ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <DashboardHero
+        eyebrow="Workspace preferences"
+        title="Settings"
+        description="Configure reading room appearance, notification delivery, and portal session details."
+      />
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Theme</CardTitle></CardHeader>
-        <CardContent>
+        <CardHeader className="border-b border-border pb-4">
+          <p className="editorial-kicker text-brass">Reading room</p>
+          <CardTitle>Theme</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              <span className="text-sm">Appearance</span>
+            <div className="flex items-center gap-2.5 text-[13.5px] text-foreground">
+              {theme === 'dark' ? <Moon className="h-4 w-4 text-brass" /> : <Sun className="h-4 w-4 text-brass" />}
+              <span>Appearance</span>
             </div>
             <div className="flex gap-2">
-              <Button size="sm" variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')}>Light</Button>
-              <Button size="sm" variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')}>Dark</Button>
+              <Button size="sm" variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')}>
+                Light
+              </Button>
+              <Button size="sm" variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')}>
+                Dark
+              </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Notification Preferences</CardTitle></CardHeader>
-        <CardContent>
+        <CardHeader className="border-b border-border pb-4">
+          <p className="editorial-kicker text-brass">Dispatches</p>
+          <CardTitle>Notification Preferences</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-2">
           {!prefs ? (
-            <p className="text-sm text-muted-foreground">Loading preferences...</p>
+            <p className="py-4 font-mono text-xs text-muted-foreground">Loading preferences...</p>
           ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Bell className="h-4 w-4 shrink-0" />
-                  <Label className="text-sm">Push Notifications</Label>
+            <div className="divide-y divide-border/70">
+              {prefRows.map((row) => (
+                <div key={row.key} className="flex items-center justify-between gap-4 py-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {row.icon && <Bell className="h-3.5 w-3.5 shrink-0 text-brass" />}
+                    <Label htmlFor={`pref-${row.key}`} className="text-[13.5px] font-normal text-foreground">
+                      {row.label}
+                    </Label>
+                  </div>
+                  <Switch
+                    id={`pref-${row.key}`}
+                    className="shrink-0"
+                    checked={prefs[row.key]}
+                    onCheckedChange={() => togglePref(row.key)}
+                    disabled={saving}
+                  />
                 </div>
-                <Switch className="shrink-0" checked={prefs.pushNotifications} onCheckedChange={() => togglePref('pushNotifications')} disabled={saving} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label className="min-w-0 text-sm">Email Notifications</Label>
-                <Switch className="shrink-0" checked={prefs.emailNotifications} onCheckedChange={() => togglePref('emailNotifications')} disabled={saving} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label className="min-w-0 text-sm">Assignment Alerts</Label>
-                <Switch className="shrink-0" checked={prefs.assignmentAlerts} onCheckedChange={() => togglePref('assignmentAlerts')} disabled={saving} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label className="min-w-0 text-sm">Exam Alerts</Label>
-                <Switch className="shrink-0" checked={prefs.examAlerts} onCheckedChange={() => togglePref('examAlerts')} disabled={saving} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label className="min-w-0 text-sm">Attendance Alerts</Label>
-                <Switch className="shrink-0" checked={prefs.attendanceAlerts} onCheckedChange={() => togglePref('attendanceAlerts')} disabled={saving} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label className="min-w-0 text-sm">General Announcements</Label>
-                <Switch className="shrink-0" checked={prefs.generalAnnouncements} onCheckedChange={() => togglePref('generalAnnouncements')} disabled={saving} />
-              </div>
+              ))}
             </div>
           )}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="text-base font-medium">Portal Access</CardTitle></CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-            <span className="text-muted-foreground">Connection</span>
-            <span className={online ? 'text-xs font-medium text-[#00d6ae]' : 'text-xs font-medium text-oxblood-600 dark:text-oxblood-300'}>
-              {online ? 'Connected' : 'Offline mode'}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-            <span className="text-muted-foreground">Portal address</span>
-            <span className="break-all font-mono text-xs text-foreground">keslms.ai.studio</span>
-          </div>
-          <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+        <CardHeader className="border-b border-border pb-4">
+          <p className="editorial-kicker text-brass">Session info</p>
+          <CardTitle>Portal Access</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-4 text-[13.5px]">
+          <dl className="divide-y divide-border/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Connection</dt>
+              <dd
+                className={
+                  online
+                    ? 'font-mono text-xs font-medium uppercase tracking-[0.06em] text-pine-600 dark:text-pine-300'
+                    : 'font-mono text-xs font-medium uppercase tracking-[0.06em] text-oxblood-600 dark:text-oxblood-300'
+                }
+              >
+                {online ? 'Connected' : 'Offline mode'}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 sm:gap-4">
+              <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Portal address</dt>
+              <dd className="break-all font-mono text-xs text-foreground">keslms.ai.studio</dd>
+            </div>
+          </dl>
+          <p className="border-t border-border pt-3 text-[12.5px] leading-relaxed text-muted-foreground">
             To switch to a different account, sign out first and sign in again with the next account’s credentials.
           </p>
         </CardContent>

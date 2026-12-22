@@ -70,23 +70,36 @@ export default function LectureCalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Lecture Calendar</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic schedule · Calendar</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Lecture calendar
+          </h1>
+        </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-md border">
+          <div className="flex divide-x divide-border rounded-sm border border-border bg-card">
             {(['month', 'week', 'day'] as const).map((v) => (
-              <button key={v} className={`px-3 py-1.5 text-sm ${view === v ? 'bg-primary text-primary-foreground' : ''}`}
-                onClick={() => setView(v)}>{v.charAt(0).toUpperCase() + v.slice(1)}</button>
+              <button
+                key={v}
+                className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'}`}
+                onClick={() => setView(v)}
+              >
+                {v}
+              </button>
             ))}
           </div>
         </div>
       </div>
 
       <Card>
-        <CardContent className="p-4">
-          <div className="mb-4 flex items-center justify-between gap-2">
+        <CardContent className="p-4 sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-border pb-3">
             <Button variant="outline" size="sm" onClick={() => navigate(-1)}><ChevronLeft className="h-4 w-4" /></Button>
-            <h2 className="truncate text-center text-base font-semibold sm:text-lg">
+            <h2 className="truncate text-center font-display text-[20px] font-medium tracking-[-0.015em] sm:text-[22px]">
               {view === 'month' && `${MONTHS[currentDate.getMonth()]} ${currentDate.getFullYear()}`}
               {view === 'week' && `Week of ${currentDate.toLocaleDateString()}`}
               {view === 'day' && currentDate.toLocaleDateString()}
@@ -95,30 +108,30 @@ export default function LectureCalendarPage() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-7 w-7 animate-spin text-muted-foreground" /></div>
           ) : view === 'month' ? (
             <div className="overflow-x-auto pb-1">
               <div className="min-w-[640px]">
-                <div className="grid grid-cols-7 mb-1">
-                  {DAYS.map((d) => (<div key={d} className="text-center text-xs font-medium py-2 sm:text-sm">{d}</div>))}
+                <div className="grid grid-cols-7 mb-1 border-b border-border">
+                  {DAYS.map((d) => (<div key={d} className="editorial-kicker py-2 text-center text-muted-foreground">{d}</div>))}
                 </div>
-                <div className="grid grid-cols-7 gap-px bg-border">
+                <div className="grid grid-cols-7 gap-px border border-border bg-border">
                   {getMonthGrid().map((date, i) => {
                     const isToday = date && date.toISOString().split('T')[0] === todayStr;
                     const dayLectures = date ? lecturesForDate(date) : [];
                     return (
-                      <div key={i} className={`min-h-[84px] sm:min-h-[100px] bg-card p-1 ${isToday ? 'ring-2 ring-primary ring-inset' : ''} ${!date ? 'bg-muted/50' : ''}`}>
+                      <div key={i} className={`min-h-[84px] sm:min-h-[100px] bg-card p-1.5 ${isToday ? 'border-t-2 border-t-brass bg-primary-soft/45' : ''} ${!date ? 'bg-secondary/50' : ''}`}>
                         {date && (
                           <>
-                            <p className={`text-xs font-medium mb-1 ${isToday ? 'text-primary' : 'text-muted-foreground'}`}>{date.getDate()}</p>
-                            <div className="space-y-0.5">
+                            <p className={`mb-1 font-mono text-[11px] tabular-nums ${isToday ? 'font-medium text-primary' : 'text-muted-foreground'}`}>{date.getDate()}</p>
+                            <div className="space-y-1">
                               {dayLectures.slice(0, 3).map((l) => (
-                                <div key={l.id} className="text-[10px] px-1 py-0.5 rounded truncate bg-primary/10 border border-primary/20"
+                                <div key={l.id} className="truncate rounded-sm border border-primary/20 bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] text-primary-soft-foreground"
                                   title={`${l.title}\n${l.subject.name}\n${l.teacher.firstName} ${l.teacher.lastName}\n${l.batch.name}`}>
                                   {l.subject.code} - {l.batch.name}
                                 </div>
                               ))}
-                              {dayLectures.length > 3 && <p className="text-[10px] text-muted-foreground">+{dayLectures.length - 3} more</p>}
+                              {dayLectures.length > 3 && <p className="font-mono text-[10px] text-muted-foreground">+{dayLectures.length - 3} more</p>}
                             </div>
                           </>
                         )}
@@ -129,16 +142,16 @@ export default function LectureCalendarPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-2">
-              {lectures.length === 0 ? <p className="text-center py-8 text-muted-foreground">No lectures for this period</p> : (
+            <div className="divide-y divide-border rounded-sm border border-border">
+              {lectures.length === 0 ? <p className="py-10 text-center font-mono text-[12px] text-muted-foreground">No lectures for this period</p> : (
                 lectures.map((l) => (
-                  <div key={l.id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:gap-3">
+                  <div key={l.id} className="flex flex-col gap-2 p-3.5 sm:flex-row sm:items-center sm:gap-3">
                     <Badge variant={statusVariant[l.status] || 'default'} className="w-fit shrink-0 justify-center sm:w-24">{l.status}</Badge>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-sm">{l.title}</p>
-                      <p className="text-xs text-muted-foreground">{l.subject.name} · {l.batch.name} · {l.teacher.firstName} {l.teacher.lastName}</p>
+                      <p className="text-[13.5px] font-medium text-foreground">{l.title}</p>
+                      <p className="text-[12px] text-muted-foreground">{l.subject.name} · {l.batch.name} · {l.teacher.firstName} {l.teacher.lastName}</p>
                     </div>
-                    <div className="text-xs text-muted-foreground sm:shrink-0 sm:text-right">
+                    <div className="font-mono text-[11px] tabular-nums text-muted-foreground sm:shrink-0 sm:text-right">
                       <p>{new Date(l.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                       {l.startTime && l.endTime && <p>{l.startTime}-{l.endTime}</p>}
                     </div>

@@ -4,6 +4,7 @@ import { Badge } from '../../components/ui/badge';
 import { Calendar, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '@/lib/utils';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -64,48 +65,45 @@ export default function TimetablePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-medium tracking-tight text-foreground">
-          My Timetable
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Assigned lectures across the week · {DAYS[today]} is highlighted
-        </p>
-      </div>
+      <DashboardHero
+        eyebrow="Weekly ledger"
+        title="My Timetable"
+        description={`Assigned lectures across the week · ${DAYS[today]} is highlighted.`}
+      />
 
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-4 sm:p-5">
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : activeEntries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <Calendar className="h-8 w-8 text-muted-foreground/70" />
-              <p className="mt-3 text-sm font-medium text-foreground">No lectures assigned yet</p>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+            <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border bg-secondary/35 py-16 text-center">
+              <Calendar className="h-7 w-7 text-brass/80" />
+              <p className="mt-3 font-display text-[17px] font-medium text-foreground">No lectures assigned yet</p>
+              <p className="mt-1 max-w-sm text-[13px] text-muted-foreground">
                 Your weekly teaching schedule will appear here once assigned by your coordinator.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto pb-2">
-              <div className="grid min-w-[780px] grid-cols-7 gap-2">
+            <div className="overflow-x-auto pb-1">
+              <div className="grid min-w-[780px] grid-cols-7 divide-x divide-border border border-border">
                 {DAYS.map((day, idx) => {
                   const isToday = idx === today;
                   return (
                     <div
                       key={day}
                       className={cn(
-                        'overflow-hidden rounded-xl border',
-                        isToday ? 'border-primary/60 bg-primary/[0.04]' : 'border-border bg-card'
+                        'min-w-0',
+                        isToday ? 'border-t-2 border-t-brass bg-primary-soft/25' : 'bg-card'
                       )}
                     >
                       <div
                         className={cn(
-                          'border-b px-2 py-2.5 text-center text-xs font-medium',
+                          'border-b px-2 py-2.5 text-center font-mono text-[10.5px] font-medium uppercase tracking-[0.1em]',
                           isToday
-                            ? 'border-primary/40 bg-primary/15 text-primary-soft-foreground'
-                            : 'border-border bg-secondary/50 text-muted-foreground'
+                            ? 'border-brass/40 bg-primary-soft/60 text-primary-soft-foreground'
+                            : 'border-border bg-secondary/60 text-muted-foreground'
                         )}
                       >
                         {day.slice(0, 3)}
@@ -115,7 +113,7 @@ export default function TimetablePage() {
                         {HOURS.map((h) => (
                           <div
                             key={h}
-                            className="h-[54px] border-t border-border/50 pr-1.5 pt-0.5 text-right font-mono text-[10px] text-muted-foreground/70 tabular-nums first:border-t-0"
+                            className="h-[54px] border-t border-border/55 pr-1.5 pt-0.5 text-right font-mono text-[10px] text-muted-foreground/75 tabular-nums first:border-t-0"
                           >
                             {h}
                           </div>
@@ -123,14 +121,14 @@ export default function TimetablePage() {
                         {entriesForDay(idx).map((entry) => (
                           <div
                             key={entry.id}
-                            className="absolute inset-x-1 overflow-hidden rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 text-xs backdrop-blur-sm transition-colors hover:bg-primary/25"
+                            className="absolute inset-x-1 overflow-hidden rounded-sm border border-primary/30 border-l-2 border-l-brass bg-primary-soft/85 px-2 py-1 text-xs transition-colors hover:bg-primary-soft"
                             style={getBlockStyle(entry)}
                             title={`${entry.subject.name} · ${entry.batch.name}${entry.room ? ` · Room ${entry.room}` : ''}`}
                           >
                             <div className="truncate font-medium text-foreground">
                               {entry.subject.name}
                             </div>
-                            <div className="truncate text-[10px] text-muted-foreground tabular-nums">
+                            <div className="truncate font-mono text-[10px] text-muted-foreground tabular-nums">
                               {entry.startTime}–{entry.endTime}
                             </div>
                             <div className="truncate text-[10px] text-muted-foreground">
@@ -152,16 +150,17 @@ export default function TimetablePage() {
       {inactiveEntries.length > 0 && (
         <Card>
           <CardContent className="p-5">
-            <h3 className="mb-3 text-sm font-medium text-foreground">Rescheduled / Cancelled</h3>
+            <p className="editorial-kicker mb-3 text-brass">Exceptions</p>
+            <h3 className="mb-3 font-display text-[18px] font-medium text-foreground">Rescheduled / Cancelled</h3>
             <div className="divide-y divide-border">
               {inactiveEntries.map((e) => (
-                <div key={e.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                <div key={e.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[13px]">
                   <Badge variant={e.status === 'CANCELLED' ? 'destructive' : 'warning'}>
                     {e.status}
                   </Badge>
-                  <span className="font-medium text-foreground">{e.subject.code}</span>
+                  <span className="font-mono font-medium text-foreground">{e.subject.code}</span>
                   <span className="text-muted-foreground">{e.batch.name}</span>
-                  <span className="text-muted-foreground tabular-nums">
+                  <span className="font-mono text-[12px] text-muted-foreground tabular-nums">
                     {DAYS[e.dayOfWeek]} · {e.startTime}–{e.endTime}
                   </span>
                 </div>

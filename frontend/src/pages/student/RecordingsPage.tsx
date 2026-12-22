@@ -83,10 +83,22 @@ export default function StudentRecordingsPage() {
   function fmtDuration(s: number | null) { if (!s) return '-'; const m = Math.floor(s / 60); return `${m}m ${s % 60}s`; }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Recorded Lectures</h1>
+    <div className="space-y-6 animate-fade-up">
+      <div className="space-y-1.5 border-b border-foreground/15 pb-5">
+        <p className="editorial-kicker flex items-center gap-2 text-brass">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Lecture archive</span>
+        </p>
+        <h1 className="font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[34px]">
+          Recorded Lectures
+        </h1>
+        <p className="text-[13.5px] text-muted-foreground">
+          Review archived sessions and recover missed attendance by watching through to completion.
+        </p>
+      </div>
+
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="p-0 sm:p-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -100,23 +112,26 @@ export default function StudentRecordingsPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-12 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-brass" /></TableCell></TableRow>
               ) : recordings.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-12 text-muted-foreground">No recordings available</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="py-12 text-center font-mono text-[12px] text-muted-foreground">No recordings available in the archive yet.</TableCell></TableRow>
               ) : recordings.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.lecture?.title || r.fileName}</TableCell>
-                  <TableCell>{r.lecture?.subject?.name}</TableCell>
-                  <TableCell className="text-xs">{r.lecture?.batch?.name}</TableCell>
-                  <TableCell>{fmtDuration(r.duration)}</TableCell>
-                  <TableCell className="text-xs">{new Date(r.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell className="font-medium text-foreground">{r.lecture?.title || r.fileName}</TableCell>
+                  <TableCell className="text-muted-foreground">{r.lecture?.subject?.name}</TableCell>
+                  <TableCell className="font-mono text-[11.5px] text-muted-foreground">{r.lecture?.batch?.name}</TableCell>
+                  <TableCell className="font-mono text-[12px] tabular-nums">{fmtDuration(r.duration)}</TableCell>
+                  <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{new Date(r.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell className="text-right">
-                    <Button size="sm" variant="outline" onClick={() => getPlayUrl(r)}>
-                      <Play className="mr-1 h-4 w-4" /> Watch
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => handleDownload(r.id)}>
-                      <Download className="h-4 w-4" />
-                    </Button>
+                    <div className="flex justify-end gap-1.5">
+                      <Button size="sm" variant="outline" onClick={() => getPlayUrl(r)}>
+                        <Play className="h-3.5 w-3.5" />
+                        <span>Watch</span>
+                      </Button>
+                      <Button size="sm" variant="ghost" aria-label={`Download ${r.lecture?.title || r.fileName}`} onClick={() => handleDownload(r.id)}>
+                        <Download className="h-3.5 w-3.5 text-muted-foreground" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -138,7 +153,7 @@ export default function StudentRecordingsPage() {
               className="aspect-video"
             />
           ) : (
-            <p className="text-center text-muted-foreground py-8">Loading...</p>
+            <p className="py-8 text-center font-mono text-[12px] text-muted-foreground">Loading playback stream…</p>
           )}
         </DialogContent>
       </Dialog>

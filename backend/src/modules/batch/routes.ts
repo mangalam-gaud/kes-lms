@@ -11,7 +11,7 @@ const router = Router();
 const controller = new BatchController();
 
 router.get('/', authenticate, validate(batchQuerySchema, 'query'), controller.list.bind(controller));
-router.get('/export', authenticate, controller.exportBatches.bind(controller));
+router.get('/export', authenticate, authorize('ADMIN', 'TEACHER'), controller.exportBatches.bind(controller));
 router.get('/:id', authenticate, controller.getById.bind(controller));
 router.get('/:id/analytics', authenticate, controller.getAnalytics.bind(controller));
 router.post('/', authenticate, authorize('ADMIN'), validate(createBatchSchema), controller.create.bind(controller));

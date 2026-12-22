@@ -252,9 +252,9 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
       </div>
 
       {/* Hairline Capacity & Load Ledger Strip */}
-      <div className="grid grid-cols-2 border-y border-border bg-card/50 sm:grid-cols-4">
+      <div className="grid grid-cols-2 border border-border bg-card sm:grid-cols-4">
         <div className="border-b border-r border-border px-4 py-3 sm:border-b-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="editorial-kicker text-muted-foreground">
             Media Engine
           </p>
           <p className="mt-1 font-display text-base font-semibold text-foreground">
@@ -265,7 +265,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
           )}
         </div>
         <div className="border-b border-border px-4 py-3 sm:border-b-0 sm:border-r">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="editorial-kicker text-muted-foreground">
             Room Capacity
           </p>
           <p className="mt-1 font-display text-base font-semibold tabular-nums text-foreground">
@@ -273,7 +273,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
           </p>
         </div>
         <div className="border-r border-border px-4 py-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="editorial-kicker text-muted-foreground">
             Active Rooms
           </p>
           <p className="mt-1 font-display text-base font-semibold tabular-nums text-foreground">
@@ -281,7 +281,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="editorial-kicker text-muted-foreground">
             Live Participants
           </p>
           <p className="mt-1 font-display text-base font-semibold tabular-nums text-foreground">
@@ -291,7 +291,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
       </div>
 
       {status && !status.configured && (
-        <div className="rounded-lg border border-border bg-secondary/40 px-4 py-3 text-sm">
+        <div className="rounded-sm border border-border bg-secondary/40 px-4 py-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 text-foreground">
               <Radio className="h-4 w-4 shrink-0 text-primary" />
@@ -303,7 +303,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
             <button
               type="button"
               onClick={() => setShowSetupNote((v) => !v)}
-              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+              className="text-xs font-medium text-primary underline decoration-brass/60 underline-offset-4 hover:decoration-brass"
             >
               {showSetupNote ? 'Hide SFU scaling instructions' : 'Scale to 300+ with LiveKit SFU'}
             </button>
@@ -311,9 +311,9 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
           {showSetupNote && (
             <p className="mt-2 border-t border-border/70 pt-2 text-xs leading-relaxed text-muted-foreground">
               To upgrade classroom rooms from ~15 peers to 300+ concurrent learners with simulcast SFU routing, set{' '}
-              <code className="rounded bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_URL</code>,{' '}
-              <code className="rounded bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_KEY</code>, and{' '}
-              <code className="rounded bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_SECRET</code>{' '}
+              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_URL</code>,{' '}
+              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_KEY</code>, and{' '}
+              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_SECRET</code>{' '}
               in <code className="font-mono text-foreground">backend/.env</code> and restart the server.
             </p>
           )}
@@ -386,7 +386,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
                       <span className="font-mono tabular-nums text-foreground">{activeSpeakers}</span>
                     </div>
                     {raisedHands > 0 && (
-                      <div className="text-amber-700 dark:text-amber-400">
+                      <div className="text-brass-700 dark:text-brass-300">
                         <Hand className="mr-1 inline h-3.5 w-3.5" />
                         <span className="font-mono tabular-nums">{raisedHands}</span> raised
                       </div>
@@ -398,7 +398,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
                     <div className="h-1.5 w-full overflow-hidden rounded-sm bg-secondary">
                       <div
                         className={`h-full transition-all ${
-                          loadPct >= 85 ? 'bg-destructive' : loadPct >= 60 ? 'bg-amber-600' : 'bg-primary'
+                          loadPct >= 85 ? 'bg-destructive' : loadPct >= 60 ? 'bg-brass' : 'bg-primary'
                         }`}
                         style={{ width: `${Math.max(loadPct, room.participantCount > 0 ? 4 : 0)}%` }}
                       />
@@ -443,7 +443,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
                   </div>
 
                   {isExpanded && (
-                    <div className="rounded-md border border-border bg-secondary/20">
+                    <div className="rounded-sm border border-border bg-secondary/25">
                       {room.participants.length === 0 ? (
                         <div className="px-3 py-4 text-center text-xs text-muted-foreground">
                           No participants connected to the media room yet.
@@ -457,25 +457,25 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
                             >
                               <div className="flex min-w-0 items-center gap-2">
                                 <span className="truncate font-medium text-foreground">{p.name}</span>
-                                <span className="border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                <span className="rounded-sm border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                   {p.role}
                                 </span>
                                 {p.handRaised && (
                                   <span
                                     title="Hand raised"
-                                    className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400"
+                                    className="inline-flex items-center gap-0.5 text-brass-700 dark:text-brass-300"
                                   >
                                     <Hand className="h-3.5 w-3.5" />
                                   </span>
                                 )}
                                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                                   {p.micOn ? (
-                                    <Mic className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                                    <Mic className="h-3.5 w-3.5 text-pine-600 dark:text-pine-300" />
                                   ) : (
                                     <MicOff className="h-3.5 w-3.5" />
                                   )}
                                   {p.camOn ? (
-                                    <Video className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                                    <Video className="h-3.5 w-3.5 text-pine-600 dark:text-pine-300" />
                                   ) : (
                                     <VideoOff className="h-3.5 w-3.5" />
                                   )}

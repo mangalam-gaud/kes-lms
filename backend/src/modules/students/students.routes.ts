@@ -16,9 +16,9 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-router.get('/', authenticate, validate(studentQuerySchema, 'query'), controller.list.bind(controller));
-router.get('/export', authenticate, controller.exportStudents.bind(controller));
-router.get('/:id', authenticate, controller.getById.bind(controller));
+router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), validate(studentQuerySchema, 'query'), controller.list.bind(controller));
+router.get('/export', authenticate, authorize('ADMIN', 'TEACHER'), controller.exportStudents.bind(controller));
+router.get('/:id', authenticate, authorize('ADMIN', 'TEACHER'), controller.getById.bind(controller));
 router.post('/', authenticate, authorize('ADMIN', 'TEACHER'), validate(createStudentSchema), controller.create.bind(controller));
 router.put('/:id', authenticate, authorize('ADMIN', 'TEACHER'), validate(updateStudentSchema), controller.update.bind(controller));
 router.delete('/:id', authenticate, authorize('ADMIN'), controller.delete.bind(controller));

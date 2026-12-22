@@ -3,12 +3,13 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Badge } from '../../components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card, CardContent } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '../../components/ui/table';
-import { Plus, Eye, Loader2, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { Plus, Eye, Loader2, CheckCircle, Clock, XCircle, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
@@ -25,9 +26,11 @@ interface Submission {
   student: { firstName: string; lastName: string; studentId: string };
 }
 
-const statusColors: Record<string, string> = {
-  DRAFT: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30', PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  CLOSED: 'bg-secondary text-muted-foreground border border-border', ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+const statusVariants: Record<string, 'warning' | 'success' | 'secondary' | 'destructive'> = {
+  DRAFT: 'warning',
+  PUBLISHED: 'success',
+  CLOSED: 'secondary',
+  ARCHIVED: 'destructive',
 };
 
 export default function TeacherAssignmentsPage() {
@@ -133,25 +136,45 @@ export default function TeacherAssignmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold sm:text-2xl">My Assignments</h1>
-        <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}><Plus className="h-4 w-4 mr-1" />Create Assignment</Button>
-      </div>
+      <DashboardHero
+        eyebrow="Coursework ledger"
+        title="My Assignments"
+        description="Draft, publish, and evaluate learner submissions across your cohorts."
+        action={
+          <Button size="sm" onClick={() => { setEditId(null); setForm({}); setShowForm(true); }}>
+            <Plus className="h-4 w-4" />
+            Create Assignment
+          </Button>
+        }
+      />
 
       {analytics && (
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3 sm:gap-4">
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Total</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.totalAssignments}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Published</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.publishedAssignments}</p></CardContent></Card>
-          <Card><CardHeader className="p-3"><CardTitle className="text-xs">Pending Review</CardTitle></CardHeader><CardContent className="p-3 pt-0"><p className="text-xl sm:text-2xl font-bold">{analytics.pendingReviews}</p></CardContent></Card>
+        <div className="grid divide-y divide-border border-b border-foreground/15 min-[360px]:grid-cols-3 min-[360px]:divide-x min-[360px]:divide-y-0">
+          <div className="px-5 py-4">
+            <p className="editorial-kicker text-muted-foreground">Total</p>
+            <p className="mt-2 font-display text-3xl font-medium leading-none text-foreground tabular-nums">
+              {analytics.totalAssignments}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="editorial-kicker text-muted-foreground">Published</p>
+            <p className="mt-2 font-display text-3xl font-medium leading-none text-pine-600 dark:text-pine-300 tabular-nums">
+              {analytics.publishedAssignments}
+            </p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="editorial-kicker text-muted-foreground">Pending Review</p>
+            <p className="mt-2 font-display text-3xl font-medium leading-none text-brass-600 dark:text-brass-300 tabular-nums">
+              {analytics.pendingReviews}
+            </p>
+          </div>
         </div>
       )}
 
-      <Card>
-        <CardHeader className="pb-3"><CardTitle>Filters</CardTitle></CardHeader>
-        <CardContent>
-          <Input placeholder="Search assignments..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-md" />
-        </CardContent>
-      </Card>
+      <div className="relative w-full max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input placeholder="Search assignments..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="pl-9" />
+      </div>
 
       <Card>
         <CardContent className="p-0">
@@ -170,24 +193,24 @@ export default function TeacherAssignmentsPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={8} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="py-10 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></TableCell></TableRow>
               ) : assignments.length === 0 ? (
-                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No assignments</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="py-10 text-center font-mono text-xs text-muted-foreground">No assignments</TableCell></TableRow>
               ) : assignments.map((a: any) => (
                 <TableRow key={a.id}>
-                  <TableCell className="font-medium">{a.title}</TableCell>
-                  <TableCell>{a.subject?.name}</TableCell>
-                  <TableCell>{a.batch?.name}</TableCell>
-                  <TableCell>{a.totalMarks}</TableCell>
-                  <TableCell>{new Date(a.dueDate).toLocaleDateString()}</TableCell>
-                  <TableCell>{a._count?.submissions || 0}</TableCell>
-                  <TableCell><Badge className={statusColors[a.status]}>{a.status}</Badge></TableCell>
+                  <TableCell className="font-medium text-foreground">{a.title}</TableCell>
+                  <TableCell className="text-[12.5px]">{a.subject?.name}</TableCell>
+                  <TableCell className="text-[12.5px] text-muted-foreground">{a.batch?.name}</TableCell>
+                  <TableCell className="font-mono tabular-nums">{a.totalMarks}</TableCell>
+                  <TableCell className="font-mono text-[12px] text-muted-foreground tabular-nums">{new Date(a.dueDate).toLocaleDateString()}</TableCell>
+                  <TableCell className="font-mono tabular-nums">{a._count?.submissions || 0}</TableCell>
+                  <TableCell><Badge variant={statusVariants[a.status] || 'secondary'}>{a.status}</Badge></TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => { setViewAssignment(a); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleViewSubmissions(a.id)}><CheckCircle className="h-4 w-4" /></Button>
-                      {a.status === 'DRAFT' && <Button variant="ghost" size="sm" onClick={() => handlePublish(a.id)}><Clock className="h-4 w-4" /></Button>}
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(a.id)}><XCircle className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" title="View assignment" aria-label="View assignment" onClick={() => { setViewAssignment(a); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" title="Review submissions" aria-label="Review submissions" onClick={() => handleViewSubmissions(a.id)}><CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-300" /></Button>
+                      {a.status === 'DRAFT' && <Button variant="ghost" size="sm" title="Publish assignment" aria-label="Publish assignment" onClick={() => handlePublish(a.id)}><Clock className="h-4 w-4 text-brass-600 dark:text-brass-300" /></Button>}
+                      <Button variant="ghost" size="sm" title="Delete assignment" aria-label="Delete assignment" onClick={() => handleDelete(a.id)}><XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -201,32 +224,36 @@ export default function TeacherAssignmentsPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Create Assignment</DialogTitle></DialogHeader>
           <div className="grid gap-4">
-            <div><Label>Title *</Label><Input value={form.title || ''} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div><Label>Batch *</Label>
+            <div className="space-y-1.5"><Label>Title *</Label><Input value={form.title || ''} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label>Batch *</Label>
                 <Select value={form.batchId || ''} onValueChange={(v) => setForm({ ...form, batchId: v })}>
                   <SelectTrigger><SelectValue placeholder="Batch" /></SelectTrigger>
                   <SelectContent>{batches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Subject *</Label>
+              <div className="space-y-1.5"><Label>Subject *</Label>
                 <Select value={form.subjectId || ''} onValueChange={(v) => setForm({ ...form, subjectId: v })}>
                   <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
                   <SelectContent>{subjects.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div><Label>Total Marks *</Label><Input type="number" value={form.totalMarks || ''} onChange={(e) => setForm({ ...form, totalMarks: e.target.value })} /></div>
-              <div><Label>Due Date *</Label><Input type="datetime-local" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label>Total Marks *</Label><Input type="number" value={form.totalMarks || ''} onChange={(e) => setForm({ ...form, totalMarks: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>Due Date *</Label><Input type="datetime-local" value={form.dueDate || ''} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
             </div>
-            <div><Label>Description</Label>
-              <textarea className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <div className="space-y-1.5"><Label>Description</Label>
+              <textarea
+                className="flex min-h-[80px] w-full rounded-sm border border-input bg-card px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                value={form.description || ''}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}Save</Button>
+            <Button onClick={handleSave} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -235,25 +262,25 @@ export default function TeacherAssignmentsPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>{viewAssignment?.title}</DialogTitle></DialogHeader>
           {viewAssignment && (
-            <div className="grid gap-3 text-sm">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div><Label>Subject</Label><p>{viewAssignment.subject?.name}</p></div>
-                <div><Label>Batch</Label><p>{viewAssignment.batch?.name}</p></div>
-                <div><Label>Marks</Label><p>{viewAssignment.totalMarks}</p></div>
-                <div><Label>Due</Label><p>{new Date(viewAssignment.dueDate).toLocaleDateString()}</p></div>
-              </div>
-              {viewAssignment.description && <div><Label>Description</Label><p className="whitespace-pre-wrap">{viewAssignment.description}</p></div>}
-              {viewAssignment.instructions && <div><Label>Instructions</Label><p className="whitespace-pre-wrap">{viewAssignment.instructions}</p></div>}
+            <div className="grid gap-4 text-[13.5px]">
+              <dl className="grid grid-cols-1 gap-3 border-y border-border py-3 sm:grid-cols-2">
+                <div><dt className="editorial-kicker text-muted-foreground">Subject</dt><dd className="mt-1 font-medium">{viewAssignment.subject?.name}</dd></div>
+                <div><dt className="editorial-kicker text-muted-foreground">Batch</dt><dd className="mt-1 font-medium">{viewAssignment.batch?.name}</dd></div>
+                <div><dt className="editorial-kicker text-muted-foreground">Marks</dt><dd className="mt-1 font-mono font-medium tabular-nums">{viewAssignment.totalMarks}</dd></div>
+                <div><dt className="editorial-kicker text-muted-foreground">Due</dt><dd className="mt-1 font-mono text-[12.5px] tabular-nums">{new Date(viewAssignment.dueDate).toLocaleDateString()}</dd></div>
+              </dl>
+              {viewAssignment.description && <div><Label>Description</Label><p className="mt-1 whitespace-pre-wrap leading-relaxed text-muted-foreground">{viewAssignment.description}</p></div>}
+              {viewAssignment.instructions && <div><Label>Instructions</Label><p className="mt-1 whitespace-pre-wrap leading-relaxed text-muted-foreground">{viewAssignment.instructions}</p></div>}
             </div>
           )}
         </DialogContent>
       </Dialog>
 
       <Dialog open={showSubmissions} onOpenChange={setShowSubmissions}>
-        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-h-[80vh] max-w-3xl overflow-y-auto">
           <DialogHeader><DialogTitle>Submissions</DialogTitle></DialogHeader>
           {submissionsLoading ? (
-            <div className="py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></div>
+            <div className="py-8"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></div>
           ) : (
             <Table>
               <TableHeader>
@@ -270,16 +297,23 @@ export default function TeacherAssignmentsPage() {
               </TableHeader>
               <TableBody>
                 {submissions.length === 0 ? (
-                  <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground">No submissions</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="py-8 text-center font-mono text-xs text-muted-foreground">No submissions</TableCell></TableRow>
                 ) : submissions.map((s) => (
                   <TableRow key={s.id}>
-                    <TableCell>{s.student?.firstName} {s.student?.lastName} ({s.student?.studentId})</TableCell>
-                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.status}</Badge></TableCell>
-                    <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30">Late</Badge> : '-'}</TableCell>
-                    <TableCell>{s.fileName ? <a href={`${API_BASE}/assignments/teacher/submissions/${s.id}/download`} className="text-primary underline text-xs" target="_blank">Download</a> : '-'}</TableCell>
-                    <TableCell>{s.marks !== null && s.marks !== undefined ? s.marks : '-'}</TableCell>
-                    <TableCell className="max-w-[150px] truncate">{s.feedback || '-'}</TableCell>
+                    <TableCell>
+                      <span className="font-medium text-foreground">{s.student?.firstName} {s.student?.lastName}</span>
+                      <span className="block font-mono text-[11px] text-muted-foreground">{s.student?.studentId}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={s.status === 'GRADED' ? 'success' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'default' : 'secondary'}>
+                        {s.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="font-mono text-[11.5px] text-muted-foreground tabular-nums">{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge variant="warning">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.fileName ? <a href={`${API_BASE}/assignments/teacher/submissions/${s.id}/download`} className="font-mono text-[11px] uppercase tracking-[0.06em] text-primary underline decoration-brass/60 underline-offset-4 hover:decoration-brass" target="_blank">Download</a> : '-'}</TableCell>
+                    <TableCell className="font-mono tabular-nums">{s.marks !== null && s.marks !== undefined ? s.marks : '-'}</TableCell>
+                    <TableCell className="max-w-[150px] truncate text-[12.5px]">{s.feedback || '-'}</TableCell>
                     <TableCell className="text-right">
                       {s.status !== 'GRADED' && (
                         <Button variant="outline" size="sm" onClick={() => {

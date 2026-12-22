@@ -50,6 +50,7 @@ const PWAPage = lazy(() => import('../pages/admin/PWAPage'));
 const SystemHealthPage = lazy(() => import('../pages/admin/SystemHealthPage'));
 const StorageManagementPage = lazy(() => import('../pages/admin/StorageManagementPage'));
 const EnvironmentInfoPage = lazy(() => import('../pages/admin/EnvironmentInfoPage'));
+const AdminProfile = lazy(() => import('../pages/admin/ProfilePage'));
 
 const TeacherDashboard = lazy(() => import('../pages/teacher/TeacherDashboard'));
 const TeacherStudents = lazy(() => import('../pages/teacher/StudentsPage'));
@@ -142,6 +143,7 @@ export const router = createBrowserRouter([
       { path: 'system-health', element: LazyLoad(SystemHealthPage) },
       { path: 'storage', element: LazyLoad(StorageManagementPage) },
       { path: 'environment', element: LazyLoad(EnvironmentInfoPage) },
+      { path: 'profile', element: LazyLoad(AdminProfile) },
     ],
   },
   {

@@ -184,20 +184,20 @@ export default function TeacherDashboard() {
       <DashboardHero
         eyebrow="Faculty desk"
         title="Teaching overview"
-        description="Today's schedule, attendance marking, pending submission reviews, and batch performance."
+        description="Today's lecture ledger, attendance tracking, pending submission reviews, and batch performance."
         action={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex h-9 items-center gap-2 rounded-sm border border-foreground/20 bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-secondary/70"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5 text-brass" />
               <span>Refresh</span>
             </button>
             <Link
               to="/teacher/attendance"
-              className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-sm border border-primary bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               <span>Mark attendance</span>
@@ -280,7 +280,7 @@ export default function TeacherDashboard() {
       <div className="grid gap-5 lg:grid-cols-12">
         <PanelCard
           title="Today's Schedule"
-          subtitle="Assigned sessions"
+          subtitle="Assigned lecture ledger"
           actionLabel="Timetable"
           actionTo="/teacher/timetable"
           className="lg:col-span-5"
@@ -288,14 +288,19 @@ export default function TeacherDashboard() {
           {widgets.todaySchedule.length === 0 ? (
             <ChartEmpty text="No classes scheduled for today." />
           ) : (
-            <div className="divide-y divide-border/70">
+            <div className="divide-y divide-border">
               {widgets.todaySchedule.map((s, i) => (
-                <div key={`${s.title}-${i}`} className="flex items-start justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[13.5px] font-medium text-foreground">{s.title}</p>
+                <div key={`${s.title}-${i}`} className="flex items-start gap-3.5 py-3.5 first:pt-1 last:pb-1">
+                  <span className="mt-0.5 shrink-0 font-mono text-[11px] font-medium text-brass tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-display text-[15.5px] font-medium leading-snug text-foreground">
+                      {s.title}
+                    </p>
                     <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{s.batch}</p>
                   </div>
-                  <span className="shrink-0 font-mono text-xs font-medium text-muted-foreground tabular-nums">
+                  <span className="shrink-0 rounded-sm border border-border bg-secondary/60 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground tabular-nums">
                     {s.time}
                   </span>
                 </div>
@@ -314,34 +319,48 @@ export default function TeacherDashboard() {
           {widgets.attendanceTrends.length === 0 ? (
             <ChartEmpty text="No attendance history yet." />
           ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={widgets.attendanceTrends}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_STROKE} vertical={false} />
-                <XAxis dataKey="date" tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} minTickGap={18} />
-                <YAxis tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} width={30} />
-                <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
-                  itemStyle={CHART_TOOLTIP_ITEM_STYLE}
-                  labelStyle={CHART_TOOLTIP_LABEL_STYLE}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="present"
-                  stroke={CHART_PALETTE.cobalt}
-                  strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                  name="Present"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="absent"
-                  stroke={CHART_PALETTE.vermilion}
-                  strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                  name="Absent"
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-5 border-b border-border/70 pb-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-block h-0.5 w-4 bg-primary" aria-hidden="true" />
+                  Present
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-block h-0.5 w-4 bg-destructive" aria-hidden="true" />
+                  Absent
+                </span>
+              </div>
+              <ResponsiveContainer width="100%" height={240}>
+                <LineChart data={widgets.attendanceTrends}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_STROKE} vertical={false} />
+                  <XAxis dataKey="date" tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} minTickGap={18} />
+                  <YAxis tick={CHART_AXIS_TICK} axisLine={false} tickLine={false} width={30} />
+                  <Tooltip
+                    contentStyle={CHART_TOOLTIP_STYLE}
+                    itemStyle={CHART_TOOLTIP_ITEM_STYLE}
+                    labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="present"
+                    stroke={CHART_PALETTE.cobalt}
+                    strokeWidth={2}
+                    dot={{ r: 2.5, strokeWidth: 0, fill: CHART_PALETTE.cobalt }}
+                    activeDot={{ r: 4 }}
+                    name="Present"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="absent"
+                    stroke={CHART_PALETTE.vermilion}
+                    strokeWidth={2}
+                    dot={{ r: 2.5, strokeWidth: 0, fill: CHART_PALETTE.vermilion }}
+                    activeDot={{ r: 4 }}
+                    name="Absent"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </PanelCard>
       </div>
@@ -380,24 +399,24 @@ export default function TeacherDashboard() {
                   />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="grid grid-cols-3 divide-x divide-border border-t border-border pt-3 text-center">
+              <div className="grid grid-cols-3 divide-x divide-border border-t border-border pt-3.5 text-center">
                 <div className="min-w-0 px-2">
-                  <p className="font-mono text-sm font-semibold text-primary tabular-nums">
+                  <p className="font-mono text-sm font-medium text-primary tabular-nums">
                     {widgets.assignmentStats.submitted}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">Submitted</p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">Submitted</p>
                 </div>
                 <div className="min-w-0 px-2">
-                  <p className="font-mono text-sm font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                  <p className="font-mono text-sm font-medium text-brass-600 dark:text-brass-300 tabular-nums">
                     {widgets.assignmentStats.pending}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">Pending</p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">Pending</p>
                 </div>
                 <div className="min-w-0 px-2">
-                  <p className="font-mono text-sm font-semibold text-[#c84b31] dark:text-[#f08b75] tabular-nums">
+                  <p className="font-mono text-sm font-medium text-oxblood-600 dark:text-oxblood-300 tabular-nums">
                     {widgets.assignmentStats.late}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">Late</p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">Late</p>
                 </div>
               </div>
             </div>
@@ -405,29 +424,29 @@ export default function TeacherDashboard() {
         </PanelCard>
 
         <PanelCard title="Exam Summary" subtitle="Pass / fail overview" actionLabel="Exams" actionTo="/teacher/exams">
-          <div className="grid grid-cols-3 divide-x divide-border py-3 text-center">
+          <div className="grid grid-cols-3 divide-x divide-border py-5 text-center">
             <div className="min-w-0 px-2">
-              <p className="font-display text-2xl font-semibold text-foreground tabular-nums">
+              <p className="font-display text-3xl font-medium leading-none text-foreground tabular-nums">
                 {widgets.examStats.total}
               </p>
-              <p className="mt-1 truncate text-[12px] text-muted-foreground">Total</p>
+              <p className="mt-2 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Total</p>
             </div>
             <div className="min-w-0 px-2">
-              <p className="font-display text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+              <p className="font-display text-3xl font-medium leading-none text-pine-600 dark:text-pine-300 tabular-nums">
                 {widgets.examStats.passCount}
               </p>
-              <p className="mt-1 truncate text-[12px] text-muted-foreground">Pass</p>
+              <p className="mt-2 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Pass</p>
             </div>
             <div className="min-w-0 px-2">
-              <p className="font-display text-2xl font-semibold text-[#c84b31] dark:text-[#f08b75] tabular-nums">
+              <p className="font-display text-3xl font-medium leading-none text-oxblood-600 dark:text-oxblood-300 tabular-nums">
                 {widgets.examStats.failCount}
               </p>
-              <p className="mt-1 truncate text-[12px] text-muted-foreground">Fail</p>
+              <p className="mt-2 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Fail</p>
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3.5 text-[13px]">
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-border pt-3.5 text-[13px]">
             <span className="min-w-0 truncate text-muted-foreground">Average score</span>
-            <span className="shrink-0 font-mono font-semibold text-foreground tabular-nums">
+            <span className="shrink-0 font-mono text-[13.5px] font-medium text-foreground tabular-nums">
               {widgets.examStats.averageScore}%
             </span>
           </div>
@@ -466,12 +485,12 @@ export default function TeacherDashboard() {
                   />
                 </PieChart>
               </ResponsiveContainer>
-              <p className="text-center text-[12px] text-muted-foreground">
+              <div className="border-t border-border pt-3 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
                 Total resources:{' '}
-                <span className="font-mono font-medium text-foreground tabular-nums">
+                <span className="font-medium text-foreground tabular-nums">
                   {widgets.resourceAnalytics.total}
                 </span>
-              </p>
+              </div>
             </div>
           )}
         </PanelCard>

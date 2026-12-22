@@ -44,22 +44,22 @@ interface Exam {
 }
 
 const questionTypeColors: Record<string, string> = {
-  MCQ: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  MCQ: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
   TRUE_FALSE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   SHORT_ANSWER: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  LONG_ANSWER: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  LONG_ANSWER: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
 };
 
 const difficultyColors: Record<string, string> = {
   EASY: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  MEDIUM: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  MEDIUM: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
   HARD: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const examStatusColors: Record<string, string> = {
-  DRAFT: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  DRAFT: 'bg-brass-500/15 text-brass-700 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/30 dark:border-brass-400/30',
   PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
-  SCHEDULED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  SCHEDULED: 'bg-primary-soft text-primary-soft-foreground border border-primary/25',
   LIVE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   COMPLETED: 'bg-secondary text-muted-foreground border border-border',
   ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
@@ -392,30 +392,38 @@ export default function ExamsPage() {
   // --- Render ---
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Examination Management</h1>
+      <div className="flex flex-col gap-4 border-b border-foreground/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="editorial-kicker text-brass flex items-center gap-2">
+            <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+            <span>Academic assessments · Papers</span>
+          </p>
+          <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
+            Examination management
+          </h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           {activeTab === 'questions' && (
-            <Button size="sm" onClick={openCreateQ}><Plus className="h-4 w-4 mr-1" />Add Question</Button>
+            <Button size="sm" onClick={openCreateQ}><Plus className="h-4 w-4" />Add Question</Button>
           )}
           {activeTab === 'exams' && (
-            <Button size="sm" onClick={openCreateE}><Plus className="h-4 w-4 mr-1" />Add Exam</Button>
+            <Button size="sm" onClick={openCreateE}><Plus className="h-4 w-4" />Add Exam</Button>
           )}
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto border-b pb-1 sm:gap-4">
+      <div className="flex gap-6 overflow-x-auto border-b border-border">
         <button
-          className={`whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors sm:px-4 ${activeTab === 'questions' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${activeTab === 'questions' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
           onClick={() => setActiveTab('questions')}
         >
-          <FileQuestion className="h-4 w-4 inline mr-1.5" />Question Bank
+          <FileQuestion className="h-3.5 w-3.5" />Question Bank
         </button>
         <button
-          className={`whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 transition-colors sm:px-4 ${activeTab === 'exams' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 pb-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] transition-colors ${activeTab === 'exams' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
           onClick={() => setActiveTab('exams')}
         >
-          <List className="h-4 w-4 inline mr-1.5" />Exams
+          <List className="h-3.5 w-3.5" />Exams
         </button>
       </div>
 
@@ -423,18 +431,18 @@ export default function ExamsPage() {
       {activeTab === 'questions' && (
         <>
           {qAnalytics && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            <div className="grid grid-cols-2 divide-x divide-y divide-border rounded-sm border border-border bg-card sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
               {[
-                { label: 'Total Questions', value: qAnalytics.totalQuestions },
+                { label: 'Total questions', value: qAnalytics.totalQuestions },
                 { label: 'MCQ', value: qAnalytics.mcqCount },
-                { label: 'True/False', value: qAnalytics.trueFalseCount },
-                { label: 'Short Answer', value: qAnalytics.shortAnswerCount },
-                { label: 'Long Answer', value: qAnalytics.longAnswerCount },
+                { label: 'True / False', value: qAnalytics.trueFalseCount },
+                { label: 'Short answer', value: qAnalytics.shortAnswerCount },
+                { label: 'Long answer', value: qAnalytics.longAnswerCount },
               ].map((item) => (
-                <Card key={item.label}>
-                  <CardHeader className="p-3"><CardTitle className="text-xs font-medium">{item.label}</CardTitle></CardHeader>
-                  <CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{item.value ?? 0}</p></CardContent>
-                </Card>
+                <div key={item.label} className="flex flex-col justify-between gap-2 px-4 py-3.5">
+                  <span className="editorial-kicker text-muted-foreground">{item.label}</span>
+                  <p className="font-display text-[28px] font-medium leading-none tabular-nums text-foreground">{item.value ?? 0}</p>
+                </div>
               ))}
             </div>
           )}
@@ -534,18 +542,18 @@ export default function ExamsPage() {
       {activeTab === 'exams' && (
         <>
           {eAnalytics && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            <div className="grid grid-cols-2 divide-x divide-y divide-border rounded-sm border border-border bg-card sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
               {[
-                { label: 'Total Exams', value: eAnalytics.totalExams },
+                { label: 'Total exams', value: eAnalytics.totalExams },
                 { label: 'Draft', value: eAnalytics.draftCount },
-                { label: 'Published/Scheduled', value: eAnalytics.publishedScheduledCount },
-                { label: 'Live/Completed', value: eAnalytics.liveCompletedCount },
-                { label: 'Total Attempts', value: eAnalytics.totalAttempts },
+                { label: 'Published / Scheduled', value: eAnalytics.publishedScheduledCount },
+                { label: 'Live / Completed', value: eAnalytics.liveCompletedCount },
+                { label: 'Total attempts', value: eAnalytics.totalAttempts },
               ].map((item) => (
-                <Card key={item.label}>
-                  <CardHeader className="p-3"><CardTitle className="text-xs font-medium">{item.label}</CardTitle></CardHeader>
-                  <CardContent className="p-3 pt-0"><p className="text-2xl font-bold">{item.value ?? 0}</p></CardContent>
-                </Card>
+                <div key={item.label} className="flex flex-col justify-between gap-2 px-4 py-3.5">
+                  <span className="editorial-kicker text-muted-foreground">{item.label}</span>
+                  <p className="font-display text-[28px] font-medium leading-none tabular-nums text-foreground">{item.value ?? 0}</p>
+                </div>
               ))}
             </div>
           )}
@@ -717,9 +725,9 @@ export default function ExamsPage() {
               </div>
               <div><Label>Subject</Label><p className="text-sm">{viewQ.subject?.name}</p></div>
               {viewQ.type === 'MCQ' && viewQ.options && (
-                <div><Label>Options</Label><pre className="text-sm bg-muted p-2 rounded whitespace-pre-wrap">{typeof viewQ.options === 'string' ? viewQ.options : JSON.stringify(viewQ.options, null, 2)}</pre></div>
+                <div><Label>Options</Label><pre className="whitespace-pre-wrap rounded-sm border border-border bg-secondary/50 p-2.5 font-mono text-[12px]">{typeof viewQ.options === 'string' ? viewQ.options : JSON.stringify(viewQ.options, null, 2)}</pre></div>
               )}
-              {viewQ.correctAnswer && <div><Label>Correct Answer</Label><p className="text-sm font-medium text-green-700">{viewQ.correctAnswer}</p></div>}
+              {viewQ.correctAnswer && <div><Label>Correct Answer</Label><p className="text-sm font-medium text-pine-700 dark:text-pine-300">{viewQ.correctAnswer}</p></div>}
               {viewQ.explanation && <div><Label>Explanation</Label><p className="text-sm whitespace-pre-wrap text-muted-foreground">{viewQ.explanation}</p></div>}
               {getTags(viewQ.tags) && <div><Label>Tags</Label><p className="text-sm text-muted-foreground">{getTags(viewQ.tags)}</p></div>}
             </div>
@@ -802,7 +810,7 @@ export default function ExamsPage() {
                 {(!viewExam.questions || viewExam.questions.length === 0) ? (
                   <p className="text-sm text-muted-foreground">No questions added yet</p>
                 ) : (
-                  <div className="border rounded-md max-h-60 overflow-y-auto">
+                  <div className="max-h-60 overflow-y-auto rounded-sm border border-border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -865,7 +873,7 @@ export default function ExamsPage() {
           {aqLoading ? (
             <div className="py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></div>
           ) : (
-            <div className="border rounded-md max-h-64 overflow-y-auto">
+            <div className="max-h-64 overflow-y-auto rounded-sm border border-border">
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -77,32 +77,33 @@ export default function SignupPage() {
   if (submittedData) {
     return (
       <div className="space-y-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-primary/25 bg-primary-soft text-primary">
+        <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/25 bg-primary-soft text-primary">
           <Check className="h-5 w-5" />
         </div>
-        <div className="space-y-2">
-          <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-            Account request submitted
+        <div className="space-y-2 border-b border-foreground/15 pb-5">
+          <p className="editorial-kicker text-brass">Request recorded</p>
+          <h1 className="font-display text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
+            Account request <em className="italic font-normal text-primary">submitted</em>
           </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">
             Your <span className="font-medium text-foreground">{submittedData.role.toLowerCase()}</span>{' '}
             profile request for <span className="font-medium text-foreground">{submittedData.fullName}</span>{' '}
-            ({submittedData.identifier}) has been captured for administrator review. Account activation requires institute approval.
+            (<span className="font-mono text-xs">{submittedData.identifier}</span>) has been captured for administrator review. Activation requires institute approval.
           </p>
         </div>
-        <div className="space-y-2 rounded-md border border-border bg-secondary/50 p-4 text-sm">
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Email</span>
-            <span className="truncate font-medium text-foreground">{submittedData.email}</span>
+        <div className="divide-y divide-border rounded-sm border border-border bg-background/60 text-[13px]">
+          <div className="flex justify-between gap-4 px-4 py-3">
+            <span className="editorial-kicker text-muted-foreground">Email</span>
+            <span className="truncate font-mono text-xs text-foreground">{submittedData.email}</span>
           </div>
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Department</span>
+          <div className="flex justify-between gap-4 px-4 py-3">
+            <span className="editorial-kicker text-muted-foreground">Department</span>
             <span className="font-medium text-foreground">{submittedData.department}</span>
           </div>
         </div>
         <Link
           to="/login"
-          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex h-10 w-full items-center justify-center rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92"
         >
           Return to sign in
         </Link>
@@ -112,19 +113,23 @@ export default function SignupPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="font-serif text-[32px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
-          Request access
+      <div className="space-y-2 border-b border-foreground/15 pb-5">
+        <p className="editorial-kicker flex items-center gap-2 text-brass">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>New enrollment</span>
+        </p>
+        <h1 className="font-display text-[32px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground">
+          Request <em className="italic font-normal text-primary">access</em>
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Submit your details to request an approved student or faculty account.
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          Submit your details for an approved student or faculty account.
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
-          <Label className="text-[13px] font-medium text-foreground">Account type</Label>
-          <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-secondary/60 p-1">
+          <Label className="editorial-kicker text-muted-foreground">Account type</Label>
+          <div className="grid grid-cols-2 divide-x divide-border rounded-sm border border-border bg-secondary/50">
             {(['STUDENT', 'TEACHER'] as const).map((item) => {
               const active = role === item;
               return (
@@ -133,10 +138,10 @@ export default function SignupPage() {
                   type="button"
                   onClick={() => setValue('role', item, { shouldValidate: true })}
                   className={cn(
-                    'rounded px-3 py-1.5 text-sm font-medium transition-colors',
+                    'px-3 py-2 text-[13px] font-medium transition-colors',
                     active
-                      ? 'bg-card text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                   )}
                 >
                   {item === 'STUDENT' ? 'Student' : 'Faculty'}
@@ -147,7 +152,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="fullName" className="text-[13px] font-medium text-foreground">
+          <Label htmlFor="fullName" className="editorial-kicker text-muted-foreground">
             Full name
           </Label>
           <Input id="fullName" placeholder="Enter your full name" {...register('fullName')} />
@@ -158,7 +163,7 @@ export default function SignupPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-[13px] font-medium text-foreground">
+            <Label htmlFor="email" className="editorial-kicker text-muted-foreground">
               Institute email
             </Label>
             <Input
@@ -173,12 +178,12 @@ export default function SignupPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="identifier" className="text-[13px] font-medium text-foreground">
+            <Label htmlFor="identifier" className="editorial-kicker text-muted-foreground">
               {role === 'STUDENT' ? 'Student ID' : 'Faculty ID'}
             </Label>
             <Input
               id="identifier"
-              placeholder={role === 'STUDENT' ? 'e.g. CS20260001' : 'e.g. TCHCS001'}
+              placeholder={role === 'STUDENT' ? 'CS20260001' : 'TCHCS001'}
               className="font-mono"
               {...register('identifier')}
             />
@@ -189,12 +194,12 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="department" className="text-[13px] font-medium text-foreground">
+          <Label htmlFor="department" className="editorial-kicker text-muted-foreground">
             Department
           </Label>
           <select
             id="department"
-            className="flex h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+            className="flex h-10 w-full rounded-sm border border-input bg-card px-3 text-[13.5px] text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             {...register('department')}
           >
             {DEPARTMENTS.map((dept) => (
@@ -210,7 +215,7 @@ export default function SignupPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
+            <Label htmlFor="password" className="editorial-kicker text-muted-foreground">
               Password
             </Label>
             <div className="relative">
@@ -236,8 +241,8 @@ export default function SignupPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-foreground">
-              Confirm password
+            <Label htmlFor="confirmPassword" className="editorial-kicker text-muted-foreground">
+              Confirm
             </Label>
             <Input
               id="confirmPassword"
@@ -253,19 +258,19 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-sm border border-border bg-background/50 px-3.5 py-2.5">
           {checks.map((check) => (
             <div
               key={check.label}
               className={cn(
-                'flex items-center gap-1.5 text-xs',
-                check.met ? 'font-medium text-foreground' : 'text-muted-foreground'
+                'flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.04em]',
+                check.met ? 'font-medium text-pine-700 dark:text-pine-300' : 'text-muted-foreground'
               )}
             >
               {check.met ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <Check className="h-3 w-3 shrink-0" />
               ) : (
-                <AlertCircle className="h-3.5 w-3.5 shrink-0 opacity-45" />
+                <AlertCircle className="h-3 w-3 shrink-0 opacity-45" />
               )}
               <span>{check.label}</span>
             </div>
@@ -275,7 +280,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92 disabled:opacity-55"
         >
           Submit account request
         </button>
@@ -283,7 +288,10 @@ export default function SignupPage() {
 
       <div className="border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/login"
+          className="font-medium text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
+        >
           Sign in
         </Link>
       </div>

@@ -41,20 +41,21 @@ export default function ResetPasswordPage() {
   if (success) {
     return (
       <div className="space-y-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-primary/25 bg-primary-soft text-primary">
+        <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/25 bg-primary-soft text-primary">
           <Check className="h-5 w-5" />
         </div>
-        <div className="space-y-2">
-          <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
-            Password reset complete
+        <div className="space-y-2 border-b border-foreground/15 pb-5">
+          <p className="editorial-kicker text-brass">Updated</p>
+          <h1 className="font-display text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
+            Password reset <em className="italic font-normal text-primary">complete</em>
           </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground">
             Your password has been updated. Sign in with your new credentials to continue.
           </p>
         </div>
         <Link
           to="/login"
-          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex h-10 w-full items-center justify-center rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92"
         >
           Sign in
         </Link>
@@ -64,11 +65,15 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="font-display text-[32px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
-          Reset password
+      <div className="space-y-2 border-b border-foreground/15 pb-5">
+        <p className="editorial-kicker flex items-center gap-2 text-brass">
+          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
+          <span>Credential reset</span>
+        </p>
+        <h1 className="font-display text-[32px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground">
+          Reset <em className="italic font-normal text-primary">password</em>
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
           Choose a strong password for your KES Shroff account.
         </p>
       </div>
@@ -77,7 +82,7 @@ export default function ResetPasswordPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="flex items-start gap-2.5 rounded-sm border border-destructive/35 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -85,7 +90,7 @@ export default function ResetPasswordPage() {
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
+          <Label htmlFor="password" className="editorial-kicker text-muted-foreground">
             New password
           </Label>
           <div className="relative">
@@ -111,7 +116,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-foreground">
+          <Label htmlFor="confirmPassword" className="editorial-kicker text-muted-foreground">
             Confirm password
           </Label>
           <Input
@@ -125,7 +130,7 @@ export default function ResetPasswordPage() {
           )}
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="rounded-sm border border-border bg-background/50 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
           Use 8–128 characters with uppercase, lowercase, a number, and a special character.
         </p>
         <input type="hidden" {...register('token')} />
@@ -133,15 +138,18 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-92 disabled:opacity-55"
         >
           {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>{isLoading ? 'Resetting...' : 'Reset password'}</span>
+          <span>{isLoading ? 'Resetting…' : 'Reset password'}</span>
         </button>
       </form>
 
       <div className="border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
-        <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/login"
+          className="font-medium text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
+        >
           Back to sign in
         </Link>
       </div>
