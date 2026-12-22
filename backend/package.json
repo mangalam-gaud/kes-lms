@@ -15,7 +15,7 @@
   "keywords": ["lms", "learning-management-system", "education", "college", "express", "typescript"],
   "main": "dist/server.js",
   "scripts": {
-    "dev": "PORT=5000 tsx src/server.ts",
+    "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",

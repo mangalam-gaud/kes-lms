@@ -41,6 +41,21 @@ export function errorHandler(
     return;
   }
 
+  if (err.name === 'MulterError') {
+    const code = (err as Error & { code?: string }).code;
+    const status = code === 'LIMIT_FILE_SIZE' ? HTTP_STATUS.PAYLOAD_TOO_LARGE : HTTP_STATUS.BAD_REQUEST;
+    const message = code === 'LIMIT_FILE_SIZE' ? 'Uploaded file exceeds the maximum allowed size' : err.message;
+    res.status(status).json(errorResponse(message, undefined, status));
+    return;
+  }
+
+  if (err.message?.startsWith('File type ') && err.message.includes('is not allowed')) {
+    res.status(HTTP_STATUS.BAD_REQUEST).json(
+      errorResponse(err.message, undefined, HTTP_STATUS.BAD_REQUEST)
+    );
+    return;
+  }
+
   logger.error('Unhandled error', {
     message: err.message,
     stack: err.stack,

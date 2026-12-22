@@ -4,6 +4,7 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import { env } from './config/env';
+import { authenticate } from './middleware/auth';
 import { securityHeaders, deviceInfoParser } from './middleware/security';
 import { apiLimiter } from './middleware/rateLimiter';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
@@ -15,13 +16,33 @@ const app = express();
 
 setupSwagger(app);
 
-app.use('/uploads', express.static(path.resolve(env.uploadPath)));
-
 app.use(securityHeaders);
 app.use(cors({
   origin: env.corsOrigin || 'http://localhost:5173',
   credentials: true,
 }));
+
+const uploadRoot = path.resolve(env.uploadPath);
+app.use(
+  '/uploads/profile-images',
+  express.static(path.join(uploadRoot, 'profile-images'), {
+    fallthrough: false,
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  })
+);
+app.use(
+  '/uploads',
+  authenticate,
+  express.static(uploadRoot, {
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', 'attachment');
+    },
+  })
+);
+
 app.use(compression());
 app.use(cookieParser(env.cookieSecret));
 // Raw body parser MUST run before express.json() so LiveKit webhook HMAC signatures verify accurately
@@ -37,10 +58,6 @@ app.use(requestLogger);
 app.use(env.apiPrefix, apiLimiter);
 
 registerRoutes(app);
-
-app.get(`${env.apiPrefix}/health`, (_req, res) => {
-  res.json({ success: true, message: 'KES LMS API is running', timestamp: new Date().toISOString() });
-});
 
 app.use(notFoundHandler);
 app.use(errorHandler);

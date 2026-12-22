@@ -1,14 +1,21 @@
 import crypto from 'crypto';
 import { env } from '../../config/env';
+import { logger } from '../../utils/logger';
 
 const ALGORITHM = 'aes-256-gcm';
+const DEV_FALLBACK_KEY = 'dev-only-ai-encryption-key-do-not-use-in-prod';
+let warnedDevFallback = false;
 
 function resolveKey(): Buffer {
   const key = process.env.AI_ENCRYPTION_KEY;
   if (!key && env.isProduction()) {
     throw new Error('Missing required environment variable: AI_ENCRYPTION_KEY');
   }
-  const raw = key || crypto.createHash('sha256').update(env.cookieSecret).digest('hex').slice(0, 32);
+  if (!key && !warnedDevFallback) {
+    warnedDevFallback = true;
+    logger.warn('AI_ENCRYPTION_KEY is not set; using fixed development fallback key');
+  }
+  const raw = key || DEV_FALLBACK_KEY;
   // Guarantee a 32-byte key regardless of env string length
   return Buffer.byteLength(raw, 'utf8') === 32
     ? Buffer.from(raw, 'utf8')

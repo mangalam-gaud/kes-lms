@@ -243,6 +243,7 @@ ${context || 'No specific context found.'}`;
           method: 'POST',
           headers,
           body: JSON.stringify(body),
+          redirect: 'error',
           signal: AbortSignal.timeout(AI_GUARDRAIL_LIMITS.REQUEST_TIMEOUT_MS),
         });
 

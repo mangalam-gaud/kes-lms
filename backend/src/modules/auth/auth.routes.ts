@@ -19,7 +19,7 @@ const controller = new AuthController();
 router.get('/csrf-token', generateCsrfToken);
 
 router.post('/login', authLimiter, validate(loginSchema), controller.login.bind(controller));
-router.post('/logout', authenticate, controller.logout.bind(controller));
+router.post('/logout', authenticate, validateCsrfToken, controller.logout.bind(controller));
 router.post('/refresh', controller.refreshTokens.bind(controller));
 router.post('/change-password', authenticate, validateCsrfToken, validate(changePasswordSchema), controller.changePassword.bind(controller));
 router.post('/forgot-password', forgotPasswordLimiter, validate(forgotPasswordSchema), controller.forgotPassword.bind(controller));
@@ -30,10 +30,10 @@ router.post('/verify-email', emailVerifyLimiter, validate(verifyEmailSchema), co
 router.post('/resend-verification', emailVerifyLimiter, validate(resendVerificationSchema), controller.resendVerification.bind(controller));
 
 router.get('/sessions', authenticate, controller.getSessions.bind(controller));
-router.delete('/sessions/:sessionId', authenticate, controller.revokeSession.bind(controller));
+router.delete('/sessions/:sessionId', authenticate, validateCsrfToken, controller.revokeSession.bind(controller));
 
 router.get('/devices', authenticate, controller.getDevices.bind(controller));
-router.delete('/devices/:deviceId', authenticate, controller.removeDevice.bind(controller));
+router.delete('/devices/:deviceId', authenticate, validateCsrfToken, controller.removeDevice.bind(controller));
 
 router.get('/security-logs', authenticate, controller.getMySecurityLogs.bind(controller));
 router.get('/security-logs/all', authenticate, authorize('ADMIN'), controller.getAllSecurityLogs.bind(controller));

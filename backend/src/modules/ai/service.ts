@@ -85,6 +85,7 @@ async function probeProviderEndpoint(provider: {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
+      redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     });
 

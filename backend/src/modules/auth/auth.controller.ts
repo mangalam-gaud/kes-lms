@@ -20,6 +20,11 @@ export class AuthController {
     try {
       const { username, password, deviceId, deviceName, turnstileToken } = req.body as LoginInput;
 
+      const requireTurnstile = env.isProduction() && Boolean(env.cloudflareTurnstileSecretKey);
+      if (requireTurnstile && !turnstileToken) {
+        res.status(400).json({ success: false, error: 'CAPTCHA verification is required' });
+        return;
+      }
       if (turnstileToken) {
         const valid = await verifyTurnstileToken(turnstileToken);
         if (!valid) {
@@ -109,6 +114,11 @@ export class AuthController {
     try {
       const { email, turnstileToken } = req.body as ForgotPasswordInput;
 
+      const requireTurnstile = env.isProduction() && Boolean(env.cloudflareTurnstileSecretKey);
+      if (requireTurnstile && !turnstileToken) {
+        res.status(400).json({ success: false, error: 'CAPTCHA verification is required' });
+        return;
+      }
       if (turnstileToken) {
         const valid = await verifyTurnstileToken(turnstileToken);
         if (!valid) {
@@ -209,8 +219,8 @@ export class AuthController {
 
   async getMySecurityLogs(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
+      const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 20));
       const result = await authService.getSecurityLogs(req.user!.id, page, limit);
       res.json(successResponse(result));
     } catch (error) {
@@ -220,8 +230,8 @@ export class AuthController {
 
   async getAllSecurityLogs(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
+      const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 20));
       const result = await authService.getAllSecurityLogs(page, limit);
       res.json(successResponse(result));
     } catch (error) {

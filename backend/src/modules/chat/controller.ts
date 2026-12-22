@@ -4,6 +4,7 @@ import { chatRequestSchema, updateSessionSchema, sessionQuerySchema, chatHistory
 import { prisma } from '../../config/database';
 import { getUploadMiddleware, getFileUrl } from '../../middleware/upload';
 import { sanitizeFilename } from '../../utils/helpers';
+import { validateExternalFetchUrl } from '../ai/guardrails';
 import { KnowledgeType, KnowledgeStatus } from '@prisma/client';
 import multer from 'multer';
 import path from 'path';
@@ -190,8 +191,14 @@ export class ChatController {
       const user = (req as any).user;
       const { url, title } = req.body;
 
-      if (!url) {
+      if (!url || typeof url !== 'string') {
         res.status(400).json({ success: false, message: 'URL is required' });
+        return;
+      }
+
+      const urlCheck = validateExternalFetchUrl(url);
+      if (!urlCheck.valid) {
+        res.status(400).json({ success: false, message: urlCheck.reason || 'Invalid URL' });
         return;
       }
 
@@ -205,7 +212,7 @@ export class ChatController {
 
       setImmediate(async () => {
         try {
-          const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+          const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) });
           const html = await response.text();
           const textContent = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
           await service.processKnowledgeFile(knowledge.id, textContent.slice(0, 100000));

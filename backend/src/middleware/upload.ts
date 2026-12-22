@@ -3,19 +3,36 @@ import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { env } from '../config/env';
-const allowedMimeTypes = [
-  'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-  'application/pdf',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'application/vnd.ms-excel',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'video/mp4', 'video/webm', 'video/x-msvideo', 'video/quicktime',
-  'audio/mp3', 'audio/wav', 'audio/ogg',
-  'text/plain', 'text/csv',
-  'application/zip', 'application/x-zip-compressed',
-  'application/json',
-];
+const MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+  'application/pdf': '.pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-excel': '.xls',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
+  'video/x-msvideo': '.avi',
+  'video/quicktime': '.mov',
+  'audio/mp3': '.mp3',
+  'audio/mpeg': '.mp3',
+  'audio/wav': '.wav',
+  'audio/ogg': '.ogg',
+  'text/plain': '.txt',
+  'text/csv': '.csv',
+  'application/zip': '.zip',
+  'application/x-zip-compressed': '.zip',
+  'application/json': '.json',
+};
+
+function safeExtension(mimetype: string): string {
+  return MIME_TO_EXT[mimetype] || '';
+}
+
+const allowedMimeTypes = Object.keys(MIME_TO_EXT);
 
 const videoMimeTypes = ['video/mp4', 'video/webm', 'video/x-msvideo', 'video/quicktime'];
 const imageMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -37,7 +54,7 @@ function getStorage(category: UploadCategory) {
       cb(null, dir);
     },
     filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname);
+      const ext = safeExtension(file.mimetype);
       cb(null, `${uuidv4()}${ext}`);
     },
   });
@@ -66,7 +83,7 @@ export const generalUpload = multer({
       cb(null, dir);
     },
     filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname);
+      const ext = safeExtension(file.mimetype);
       cb(null, `${uuidv4()}${ext}`);
     },
   }),
@@ -89,7 +106,7 @@ export function getFileUrl(category: UploadCategory, filename: string): string {
 }
 
 export function getFilePath(category: UploadCategory, filename: string): string {
-  return path.join(env.uploadPath, category, filename);
+  return path.join(env.uploadPath, category, path.basename(filename));
 }
 
 export function deleteFile(category: UploadCategory, filename: string): void {

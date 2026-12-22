@@ -1,5 +1,8 @@
 import { Router, Request, Response } from 'express';
+import fs from 'fs/promises';
+import path from 'path';
 import { prisma } from '../config/database';
+import { env } from '../config/env';
 import { getRedis } from '../config/redis';
 import { successResponse, errorResponse } from '../dto/response.dto';
 import { HTTP_STATUS } from '../constants/statusCodes';
@@ -29,7 +32,7 @@ router.get('/redis', async (_req: Request, res: Response) => {
   try {
     const redis = getRedis();
     await redis.ping();
-    res.json(successResponse({ status: 'connected' }));
+    res.json(successResponse({ status: 'degraded', mode: 'in-memory' }));
   } catch (error) {
     res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json(
       errorResponse('Redis connection failed')
@@ -37,12 +40,21 @@ router.get('/redis', async (_req: Request, res: Response) => {
   }
 });
 
-router.get('/storage', (_req: Request, res: Response) => {
-  res.json(successResponse({ status: 'healthy', message: 'Storage check not fully implemented' }));
+router.get('/storage', async (_req: Request, res: Response) => {
+  try {
+    const uploadDir = path.resolve(env.uploadPath);
+    await fs.mkdir(uploadDir, { recursive: true });
+    await fs.access(uploadDir, fs.constants.R_OK | fs.constants.W_OK);
+    res.json(successResponse({ status: 'healthy', path: uploadDir }));
+  } catch {
+    res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json(
+      errorResponse('Upload storage is not readable/writable')
+    );
+  }
 });
 
 router.get('/queues', (_req: Request, res: Response) => {
-  res.json(successResponse({ status: 'healthy', message: 'Queue health check endpoint' }));
+  res.json(successResponse({ status: 'healthy', mode: 'inline' }));
 });
 
 export default router;

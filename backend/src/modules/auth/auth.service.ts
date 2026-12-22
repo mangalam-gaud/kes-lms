@@ -123,7 +123,7 @@ export class AuthService {
     }
 
     const storedSession = await this.repository.findSessionByRefreshToken(refreshTokenStr);
-    if (!storedSession || storedSession.revoked || storedSession.expiresAt < new Date()) {
+    if (!storedSession || storedSession.revoked) {
       throw new AppError(401, 'Refresh token has been revoked');
     }
 
@@ -134,8 +134,14 @@ export class AuthService {
     await this.repository.revokeSession(refreshTokenStr);
 
     const user = await this.repository.findUserById(payload.id);
-    if (!user || user.status === 'INACTIVE' || user.deletedAt) {
+    if (!user || user.deletedAt) {
       throw new AppError(401, 'User not found or inactive');
+    }
+    if (user.status === 'INACTIVE' || user.status === 'SUSPENDED') {
+      throw new AppError(403, 'Account is deactivated');
+    }
+    if (user.status === 'LOCKED' && user.lockedUntil && user.lockedUntil > new Date()) {
+      throw new AppError(423, 'Account is locked');
     }
 
     const tokens = await this.generateTokens(user.id, user.role.name, user.email || undefined);

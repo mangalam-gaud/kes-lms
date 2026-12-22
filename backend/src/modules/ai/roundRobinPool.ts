@@ -29,7 +29,11 @@ class AIRoundRobinPool {
   private pruneWindow(providerId: string): number[] {
     const now = Date.now();
     const list = (this.requestTimestamps.get(providerId) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-    this.requestTimestamps.set(providerId, list);
+    if (list.length === 0) {
+      this.requestTimestamps.delete(providerId);
+    } else {
+      this.requestTimestamps.set(providerId, list);
+    }
     return list;
   }
 
@@ -107,7 +111,7 @@ class AIRoundRobinPool {
       data: {
         isActive: false,
         status: nextStatus,
-        failureCount: existing.failureCount + 1,
+        failureCount: { increment: 1 },
         lastHealthCheck: new Date(),
       },
     });

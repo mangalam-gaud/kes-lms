@@ -101,6 +101,66 @@ export function extractProviderFamily(providerName: string, baseUrl?: string | n
   return normalized.replace(/[-_\s]*\d+$/, '') || normalized;
 }
 
+export function isPrivateOrLoopbackHost(rawHost: string): boolean {
+  const host = rawHost.toLowerCase().replace(/^\[|\]$/g, '');
+  const blockedHosts = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '::', '169.254.169.254', 'metadata.google.internal'];
+  if (blockedHosts.includes(host) || host.endsWith('.internal') || host.endsWith('.local')) {
+    return true;
+  }
+
+  // Block numeric/hex/octal single-integer or shortened IPv4 encodings (e.g. 2130706433, 0x7f000001)
+  if (/^(0x[0-9a-f]+|\d+)$/i.test(host)) {
+    return true;
+  }
+
+  // Block IPv6 private/link-local and IPv4-mapped IPv6 addresses
+  if (host.includes(':')) {
+    if (host.startsWith('::ffff:')) {
+      return isPrivateOrLoopbackHost(host.slice(7));
+    }
+    if (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:')) {
+      return true;
+    }
+    return false;
+  }
+
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function validateExternalFetchUrl(rawUrl: string | undefined | null): { valid: boolean; reason?: string } {
+  if (!rawUrl || !rawUrl.trim()) {
+    return { valid: false, reason: 'URL is required.' };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return { valid: false, reason: 'Invalid URL format.' };
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { valid: false, reason: 'Only HTTP(S) URLs are allowed.' };
+  }
+  if (isPrivateOrLoopbackHost(parsed.hostname)) {
+    return { valid: false, reason: 'Private or loopback URLs are blocked (SSRF guardrail).' };
+  }
+  return { valid: true };
+}
+
 export function validateProviderUrl(rawUrl: string | undefined | null, providerName: string): { valid: boolean; reason?: string } {
   if (!rawUrl || !rawUrl.trim()) {
     return { valid: false, reason: 'Base URL is required for provider connections.' };
@@ -125,24 +185,8 @@ export function validateProviderUrl(rawUrl: string | undefined | null, providerN
     return { valid: false, reason: 'External AI provider Base URLs must use HTTPS.' };
   }
 
-  // Block SSRF targets (loopback, metadata, private IPv4 ranges)
-  const blockedHosts = ['localhost', '127.0.0.1', '0.0.0.0', '::1', '169.254.169.254', 'metadata.google.internal'];
-  if (blockedHosts.includes(host) || host.endsWith('.internal') || host.endsWith('.local')) {
+  if (isPrivateOrLoopbackHost(host)) {
     return { valid: false, reason: 'Blocked private or loopback host URL (SSRF guardrail).' };
-  }
-
-  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4Match) {
-    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
-    if (
-      a === 10 ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    ) {
-      return { valid: false, reason: 'Private network IP addresses are blocked (SSRF guardrail).' };
-    }
   }
 
   return { valid: true };

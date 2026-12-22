@@ -1,51 +1,90 @@
-jest.mock('../config/database', () => ({
-  prisma: {
-    user: { findUnique: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
-    loginAttempt: { create: jest.fn(), findMany: jest.fn(), deleteMany: jest.fn() },
-    session: { create: jest.fn(), findMany: jest.fn(), delete: jest.fn(), deleteMany: jest.fn() },
-    device: { create: jest.fn(), findMany: jest.fn(), delete: jest.fn() },
-    auditLog: { create: jest.fn(), findMany: jest.fn(), count: jest.fn() },
-    activityLog: { create: jest.fn() },
-  },
-}));
+import { AuthService } from '../modules/auth/auth.service';
+import { AuthRepository } from '../modules/auth/auth.repository';
+import { generateRefreshToken } from '../utils/jwt';
+import { validateExternalFetchUrl, validateProviderUrl } from '../modules/ai/guardrails';
+import { closeRedis, getRedis } from '../config/redis';
 
-import { prisma } from '../config/database';
+jest.mock('../modules/auth/auth.repository');
 
-describe('Auth Module', () => {
-  beforeEach(() => { jest.clearAllMocks(); });
+describe('AuthService.refreshTokens', () => {
+  const service = new AuthService();
+  const mockRepo = (service as unknown as { repository: jest.Mocked<AuthRepository> }).repository;
 
-  const mockUser = { id: 'user-1', name: 'Admin', email: 'admin@kes.ac.in', role: 'ADMIN', isActive: true, username: 'admin', createdAt: new Date(), updatedAt: new Date() };
-
-  it('should create a user', async () => {
-    (prisma.user.create as jest.Mock).mockResolvedValue(mockUser);
-    const result = await prisma.user.create({ data: mockUser as any });
-    expect(result.email).toBe('admin@kes.ac.in');
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('should find user by email', async () => {
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser);
-    const result = await prisma.user.findUnique({ where: { email: 'admin@kes.ac.in' } });
-    expect(result).not.toBeNull();
+  afterAll(async () => {
+    await closeRedis();
   });
 
-  it('should return null for non-existent user', async () => {
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
-    const result = await prisma.user.findUnique({ where: { email: 'x@y.com' } });
-    expect(result).toBeNull();
+  it('rejects refresh for SUSPENDED users', async () => {
+    const token = generateRefreshToken({ id: 'u1', role: 'STUDENT' });
+    mockRepo.findSessionByRefreshToken.mockResolvedValue({
+      revoked: false,
+      expiresAt: new Date(Date.now() + 60_000),
+      ipAddress: '127.0.0.1',
+      userAgent: 'jest',
+    } as never);
+    mockRepo.revokeSession.mockResolvedValue({} as never);
+    mockRepo.findUserById.mockResolvedValue({
+      id: 'u1',
+      status: 'SUSPENDED',
+      deletedAt: null,
+      lockedUntil: null,
+      role: { name: 'STUDENT' },
+    } as never);
+
+    await expect(service.refreshTokens(token)).rejects.toMatchObject({ statusCode: 403 });
   });
 
-  it('should record login attempt', async () => {
-    (prisma.loginAttempt.create as jest.Mock).mockResolvedValue({ id: '1', userId: 'user-1', success: false, ipAddress: '127.0.0.1' });
-    const result = await prisma.loginAttempt.create({ data: { userId: 'user-1', success: false, ipAddress: '127.0.0.1' } as any });
-    expect(result.success).toBe(false);
+  it('rejects refresh for LOCKED users whose lock has not expired', async () => {
+    const token = generateRefreshToken({ id: 'u2', role: 'STUDENT' });
+    mockRepo.findSessionByRefreshToken.mockResolvedValue({
+      revoked: false,
+      expiresAt: new Date(Date.now() + 60_000),
+      ipAddress: '127.0.0.1',
+      userAgent: 'jest',
+    } as never);
+    mockRepo.revokeSession.mockResolvedValue({} as never);
+    mockRepo.findUserById.mockResolvedValue({
+      id: 'u2',
+      status: 'LOCKED',
+      deletedAt: null,
+      lockedUntil: new Date(Date.now() + 300_000),
+      role: { name: 'STUDENT' },
+    } as never);
+
+    await expect(service.refreshTokens(token)).rejects.toMatchObject({ statusCode: 423 });
+  });
+});
+
+describe('SSRF URL guardrails', () => {
+  it('blocks loopback, IPv6-mapped IPv4, and numeric IP targets', () => {
+    expect(validateExternalFetchUrl('http://127.0.0.1:5000/api').valid).toBe(false);
+    expect(validateExternalFetchUrl('https://169.254.169.254/latest/meta-data').valid).toBe(false);
+    expect(validateExternalFetchUrl('https://[::ffff:127.0.0.1]/secret').valid).toBe(false);
+    expect(validateExternalFetchUrl('https://2130706433/secret').valid).toBe(false);
+    expect(validateExternalFetchUrl('https://0x7f000001/secret').valid).toBe(false);
+    expect(validateProviderUrl('https://[::ffff:10.0.0.1]/v1', 'custom').valid).toBe(false);
   });
 
-  it('should create and revoke session', async () => {
-    (prisma.session.create as jest.Mock).mockResolvedValue({ id: 'sess-1', token: 'jwt' });
-    (prisma.session.delete as jest.Mock).mockResolvedValue({ id: 'sess-1' });
-    const session = await prisma.session.create({ data: { userId: 'user-1', token: 'jwt', expiresAt: new Date() } as any });
-    expect(session.token).toBe('jwt');
-    await prisma.session.delete({ where: { id: 'sess-1' } });
-    expect(prisma.session.delete).toHaveBeenCalled();
+  it('allows public HTTPS URLs', () => {
+    expect(validateExternalFetchUrl('https://example.edu/syllabus').valid).toBe(true);
+    expect(validateProviderUrl('https://api.openai.com/v1', 'openai').valid).toBe(true);
+  });
+});
+
+describe('In-memory Redis TTL enforcement', () => {
+  afterAll(async () => {
+    await closeRedis();
+  });
+
+  it('expires keys after TTL seconds', async () => {
+    const redis = getRedis();
+    await redis.setex('ttl-test', 0.05, 'secret');
+    expect(await redis.get('ttl-test')).toBe('secret');
+    await new Promise((r) => setTimeout(r, 80));
+    expect(await redis.get('ttl-test')).toBeNull();
   });
 });
