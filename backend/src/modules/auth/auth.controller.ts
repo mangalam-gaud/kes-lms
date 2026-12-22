@@ -5,13 +5,8 @@ import { LoginInput, ChangePasswordInput, ForgotPasswordInput, ResetPasswordInpu
 import { env } from '../../config/env';
 import { verifyTurnstileToken } from '../../utils/turnstile';
 import { EVENTS, eventBus } from '../../events';
-
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  secure: env.isProduction(),
-  sameSite: 'lax' as const,
-  path: '/',
-};
+import { issueCsrfToken } from '../../middleware/csrf';
+import { setSessionCookie, clearSessionCookie } from '../../utils/cookies';
 
 const authService = new AuthService();
 
@@ -42,15 +37,17 @@ export class AuthController {
         deviceName
       );
 
-      res.cookie('accessToken', result.accessToken, {
-        ...COOKIE_OPTIONS,
-        maxAge: 15 * 60 * 1000,
+      setSessionCookie(res, req, 'accessToken', result.accessToken, {
+        httpOnly: true,
+        maxAgeMs: 15 * 60 * 1000,
       });
 
-      res.cookie('refreshToken', result.refreshToken, {
-        ...COOKIE_OPTIONS,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+      setSessionCookie(res, req, 'refreshToken', result.refreshToken, {
+        httpOnly: true,
+        maxAgeMs: 7 * 24 * 60 * 60 * 1000,
       });
+
+      await issueCsrfToken(req, res);
 
       res.json(successResponse({
         user: result.user,
@@ -64,8 +61,10 @@ export class AuthController {
   async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       await authService.logout(req.user!.id);
-      res.clearCookie('accessToken', { path: '/' });
-      res.clearCookie('refreshToken', { path: '/' });
+      clearSessionCookie(res, req, 'accessToken', { httpOnly: true });
+      clearSessionCookie(res, req, 'refreshToken', { httpOnly: true });
+      clearSessionCookie(res, req, 'csrf-token', { httpOnly: false });
+      clearSessionCookie(res, req, 'csrf-sid', { httpOnly: true });
       res.json(successResponse(null, 'Logged out successfully'));
     } catch (error) {
       next(error);
@@ -82,15 +81,17 @@ export class AuthController {
 
       const result = await authService.refreshTokens(refreshToken);
 
-      res.cookie('accessToken', result.tokens.accessToken, {
-        ...COOKIE_OPTIONS,
-        maxAge: 15 * 60 * 1000,
+      setSessionCookie(res, req, 'accessToken', result.tokens.accessToken, {
+        httpOnly: true,
+        maxAgeMs: 15 * 60 * 1000,
       });
 
-      res.cookie('refreshToken', result.refreshToken, {
-        ...COOKIE_OPTIONS,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+      setSessionCookie(res, req, 'refreshToken', result.refreshToken, {
+        httpOnly: true,
+        maxAgeMs: 7 * 24 * 60 * 60 * 1000,
       });
+
+      await issueCsrfToken(req, res);
 
       res.json(successResponse(null, 'Tokens refreshed'));
     } catch (error) {
@@ -102,8 +103,10 @@ export class AuthController {
     try {
       const { currentPassword, newPassword } = req.body as ChangePasswordInput;
       await authService.changePassword(req.user!.id, currentPassword, newPassword);
-      res.clearCookie('accessToken', { path: '/' });
-      res.clearCookie('refreshToken', { path: '/' });
+      clearSessionCookie(res, req, 'accessToken', { httpOnly: true });
+      clearSessionCookie(res, req, 'refreshToken', { httpOnly: true });
+      clearSessionCookie(res, req, 'csrf-token', { httpOnly: false });
+      clearSessionCookie(res, req, 'csrf-sid', { httpOnly: true });
       res.json(successResponse(null, 'Password changed successfully. Please login again.'));
     } catch (error) {
       next(error);

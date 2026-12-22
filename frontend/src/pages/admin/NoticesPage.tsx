@@ -35,30 +35,30 @@ const NOTICE_CATEGORIES = ['GENERAL', 'ACADEMIC', 'EXAMINATION', 'ASSIGNMENT', '
 const TARGET_AUDIENCES = ['ALL_USERS', 'ALL_STUDENTS', 'ALL_TEACHERS', 'SPECIFIC_BATCHES', 'SPECIFIC_STUDENTS', 'SPECIFIC_TEACHERS'] as const;
 
 const statusColors: Record<string, string> = {
-  DRAFT: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  SCHEDULED: 'bg-primary/15 text-brand-300 border border-primary/30',
+  DRAFT: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  SCHEDULED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
   EXPIRED: 'bg-secondary text-muted-foreground border border-border',
-  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const priorityColors: Record<string, string> = {
   LOW: 'bg-secondary text-muted-foreground border border-border',
-  NORMAL: 'bg-primary/15 text-brand-300 border border-primary/30',
-  HIGH: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  URGENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  NORMAL: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  HIGH: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  URGENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const categoryColors: Record<string, string> = {
   GENERAL: 'bg-secondary text-muted-foreground border border-border',
-  ACADEMIC: 'bg-primary/15 text-brand-300 border border-primary/30',
-  EXAMINATION: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
-  ASSIGNMENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  ATTENDANCE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  EVENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
-  PLACEMENT: 'bg-emerald-100 text-emerald-800',
+  ACADEMIC: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  EXAMINATION: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  ASSIGNMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  ATTENDANCE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  EVENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  PLACEMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   SYSTEM: 'bg-secondary text-muted-foreground border border-border',
-  EMERGENCY: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  EMERGENCY: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 function buildQuery(params: Record<string, string | number | boolean | undefined>) {
@@ -306,13 +306,13 @@ export default function NoticesPage() {
                       <Button variant="ghost" size="sm" onClick={() => openView(notice)}><Eye className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="sm" onClick={() => openEdit(notice)}><Pencil className="h-4 w-4" /></Button>
                       {(notice.status === 'DRAFT' || notice.status === 'SCHEDULED') && (
-                        <Button variant="ghost" size="sm" onClick={() => publishNotice(notice.id)} title="Publish"><Send className="h-4 w-4 text-mint-400" /></Button>
+                        <Button variant="ghost" size="sm" onClick={() => publishNotice(notice.id)} title="Publish"><Send className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button>
                       )}
                       {notice.status === 'DRAFT' && (
-                        <Button variant="ghost" size="sm" onClick={() => scheduleNotice(notice.id)} title="Schedule"><CalendarClock className="h-4 w-4 text-blue-600" /></Button>
+                        <Button variant="ghost" size="sm" onClick={() => scheduleNotice(notice.id)} title="Schedule"><CalendarClock className="h-4 w-4 text-harbour-600 dark:text-harbour-300" /></Button>
                       )}
                       {notice.status !== 'ARCHIVED' && (
-                        <Button variant="ghost" size="sm" onClick={() => archiveNotice(notice.id)} title="Archive"><Archive className="h-4 w-4 text-orange-600" /></Button>
+                        <Button variant="ghost" size="sm" onClick={() => archiveNotice(notice.id)} title="Archive"><Archive className="h-4 w-4 text-brass-600 dark:text-brass-300" /></Button>
                       )}
                       <Button variant="ghost" size="sm" onClick={() => deleteNotice(notice.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>

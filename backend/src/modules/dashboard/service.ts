@@ -4,7 +4,7 @@ import { logger } from '../../utils/logger';
 
 const repo = new DashboardRepository();
 
-const CACHE_TTL_MS = 15_000;
+const CACHE_TTL_MS = 60_000;
 const MAX_CACHE_ENTRIES = 200;
 
 interface CacheEntry<T> {

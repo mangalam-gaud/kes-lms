@@ -12,16 +12,16 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const TYPE_COLORS: Record<string, string> = {
-  INFORMATION: 'bg-primary/15 text-brand-300 border border-primary/30',
-  SUCCESS: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  WARNING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  ERROR: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  INFORMATION: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  SUCCESS: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  WARNING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  ERROR: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  UNREAD: 'bg-primary/15 text-brand-300 border border-primary/30',
+  UNREAD: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
   READ: 'bg-secondary text-muted-foreground border border-border',
-  ARCHIVED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  ARCHIVED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
 };
 
 type Notification = {
@@ -103,10 +103,10 @@ export default function NotificationsPage() {
 
   const typeIcon = (t: string) => {
     switch (t) {
-      case 'SUCCESS': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'WARNING': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'ERROR': return <XCircle className="h-4 w-4 text-red-500" />;
-      default: return <Info className="h-4 w-4 text-blue-500" />;
+      case 'SUCCESS': return <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-400" />;
+      case 'WARNING': return <AlertTriangle className="h-4 w-4 text-brass-600 dark:text-brass-300" />;
+      case 'ERROR': return <XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" />;
+      default: return <Info className="h-4 w-4 text-harbour-600 dark:text-harbour-300" />;
     }
   };
 
@@ -115,8 +115,8 @@ export default function NotificationsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold flex items-center gap-2"><Bell className="h-6 w-6 shrink-0" /> Notification Center</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {meta.unreadCount > 0 ? <span className="font-semibold text-blue-600">{meta.unreadCount} unread</span> : 'No unread notifications'}
+          <p className="text-sm text-muted-foreground mt-1">
+            {meta.unreadCount > 0 ? <span className="font-semibold text-primary">{meta.unreadCount} unread</span> : 'No unread notifications'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +129,7 @@ export default function NotificationsPage() {
         <CardHeader className="pb-3">
           <div className="flex flex-wrap gap-3 items-center">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Search notifications..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -167,9 +167,9 @@ export default function NotificationsPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-gray-400" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
           ) : notifications.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <Bell className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p>No notifications found</p>
             </div>
@@ -187,20 +187,20 @@ export default function NotificationsPage() {
               </TableHeader>
               <TableBody>
                 {notifications.map((n) => (
-                  <TableRow key={n.id} className={n.status === 'UNREAD' ? 'bg-blue-50/50' : ''}>
+                  <TableRow key={n.id} className={n.status === 'UNREAD' ? 'bg-primary/5' : ''}>
                     <TableCell>{typeIcon(n.type)}</TableCell>
                     <TableCell className="max-w-xs">
                       <p className="font-medium truncate">{n.title}</p>
-                      <p className="text-xs text-gray-500 truncate">{n.message}</p>
+                      <p className="text-xs text-muted-foreground truncate">{n.message}</p>
                     </TableCell>
                     <TableCell><Badge className={TYPE_COLORS[n.type] || ''}>{n.type}</Badge></TableCell>
                     <TableCell><Badge className={STATUS_COLORS[n.status] || ''}>{n.status}</Badge></TableCell>
-                    <TableCell className="text-sm text-gray-500">{new Date(n.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{new Date(n.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => openView(n)}><Eye className="h-4 w-4" /></Button>
                         {n.status === 'UNREAD' && <Button variant="ghost" size="sm" onClick={() => handleMarkRead(n.id)}><CheckCheck className="h-4 w-4" /></Button>}
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-red-500" /></Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -210,7 +210,7 @@ export default function NotificationsPage() {
           )}
           {meta.totalPages > 1 && (
             <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-500">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
+              <p className="text-sm text-muted-foreground">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
@@ -231,11 +231,11 @@ export default function NotificationsPage() {
                 <Badge variant="outline">{viewNotif.priority}</Badge>
               </div>
               <p className="text-sm whitespace-pre-wrap">{viewNotif.message}</p>
-              <div className="text-xs text-gray-500 space-y-1">
+              <div className="text-xs text-muted-foreground space-y-1">
                 <p>Received: {new Date(viewNotif.createdAt).toLocaleString()}</p>
                 {viewNotif.readAt && <p>Read: {new Date(viewNotif.readAt).toLocaleString()}</p>}
                 {viewNotif.referenceType && <p>Reference: {viewNotif.referenceType} {viewNotif.referenceId && `(${viewNotif.referenceId.slice(0, 8)}...)`}</p>}
-                {viewNotif.link && <p className="break-all">Link: <a href={viewNotif.link} className="text-blue-600 underline" target="_blank" rel="noopener">{viewNotif.link}</a></p>}
+                {viewNotif.link && <p className="break-all">Link: <a href={viewNotif.link} className="text-primary underline" target="_blank" rel="noopener">{viewNotif.link}</a></p>}
               </div>
             </div>
           )}

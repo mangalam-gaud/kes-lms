@@ -732,7 +732,7 @@ export default function AIPage() {
               <CardHeader className="pb-1.5">
                 <CardTitle className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                   <span>Error / Expired Queue</span>
-                  <AlertTriangle className={cn('h-4 w-4', stats && stats.errorCount > 0 ? 'text-red-500' : 'text-muted-foreground')} />
+                  <AlertTriangle className={cn('h-4 w-4', stats && stats.errorCount > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-muted-foreground')} />
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -924,7 +924,7 @@ export default function AIPage() {
                               <Pause className="h-3 w-3 text-amber-600" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleDelete(item.id, item.displayName)} title="Delete">
-                              <Trash2 className="h-3 w-3 text-[#fd8bad]" />
+                              <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />
                             </Button>
                           </div>
                         </TableCell>
@@ -981,7 +981,7 @@ export default function AIPage() {
                                 <RotateCw className="h-3 w-3" />
                               </Button>
                               <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleDelete(item.id, item.displayName)} title="Delete">
-                                <Trash2 className="h-3 w-3 text-[#fd8bad]" />
+                                <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />
                               </Button>
                             </div>
                           </TableCell>
@@ -1031,7 +1031,7 @@ export default function AIPage() {
                               <Pencil className="h-3 w-3" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleDelete(item.id, item.displayName)} title="Delete">
-                              <Trash2 className="h-3 w-3 text-[#fd8bad]" />
+                              <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />
                             </Button>
                           </div>
                         </TableCell>
@@ -1044,7 +1044,7 @@ export default function AIPage() {
           </Card>
 
           {/* Active Guardrails Strip */}
-          <Card className="border-emerald-500/25 bg-emerald-500/5">
+          <Card className="border-pine-600/25 bg-pine-600/5">
             <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -1508,7 +1508,7 @@ export default function AIPage() {
                           onClick={() => setBatchRows((rows) => rows.filter((_, i) => i !== idx))}
                           title="Remove row"
                         >
-                          <Trash2 className="h-3 w-3 text-[#fd8bad]" />
+                          <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />
                         </Button>
                       </div>
                     ))}
@@ -1605,12 +1605,12 @@ export default function AIPage() {
                     <TableRow key={k.id}>
                       <TableCell className="font-medium">{k.title}</TableCell>
                       <TableCell><Badge variant="outline">{k.type}</Badge></TableCell>
-                      <TableCell><Badge className={k.status === 'READY' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : k.status === 'FAILED' ? 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30' : 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30'}>{k.status}</Badge></TableCell>
+                      <TableCell><Badge className={k.status === 'READY' ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : k.status === 'FAILED' ? 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30' : 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30'}>{k.status}</Badge></TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{k.fileName || k.sourceUrl || '-'}</TableCell>
                       <TableCell>{k._count?.chunks || 0}</TableCell>
                       <TableCell className="text-xs">{formatDate(k.createdAt)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => handleDeleteKnowledge(k.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => handleDeleteKnowledge(k.id)}><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}

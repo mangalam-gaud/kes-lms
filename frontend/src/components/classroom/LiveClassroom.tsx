@@ -18,15 +18,17 @@ import {
   MicOff,
   Radio,
   RefreshCw,
-  ServerCrash,
   Square,
   Users,
+  UserX,
+  VolumeX,
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import WebRtcClassroom, { type JoinLecture, type WebRtcSessionPayload } from './WebRtcClassroom';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const textEncoder = new TextEncoder();
@@ -41,18 +43,8 @@ function getCsrfHeaders(): Record<string, string> {
   return headers;
 }
 
-interface JoinLecture {
-  id: string;
-  title: string;
-  status: string;
-  joinCode?: string | null;
-  startedAt?: string | null;
-  subject: { name: string; code: string };
-  batch: { name: string };
-  teacher: { firstName: string; lastName: string };
-}
-
-interface TokenPayload {
+interface LiveKitTokenPayload {
+  mode?: 'livekit';
   token: string;
   serverUrl: string;
   roomName: string;
@@ -63,6 +55,8 @@ interface TokenPayload {
   isHost: boolean;
   lecture: JoinLecture;
 }
+
+type SessionPayload = LiveKitTokenPayload | WebRtcSessionPayload;
 
 interface ClassroomControlsBarProps {
   lecture: JoinLecture;
@@ -175,6 +169,48 @@ function ClassroomToolbar({
     }
   }
 
+  async function muteAllStudents() {
+    setUpdatingId('__all__');
+    try {
+      const res = await fetch(
+        `${API_BASE}/livekit/lectures/${encodeURIComponent(lecture.id)}/mute-all`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: getCsrfHeaders(),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || 'Could not mute students');
+      toast.success('All student speakers muted');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not mute students');
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function removeParticipant(identity: string, name: string) {
+    setUpdatingId(identity);
+    try {
+      const res = await fetch(
+        `${API_BASE}/livekit/lectures/${encodeURIComponent(lecture.id)}/participants/${encodeURIComponent(identity)}/kick`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: getCsrfHeaders(),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || 'Could not remove participant');
+      toast.success(`Removed ${name} from classroom`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not remove participant');
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   async function copyJoinCode() {
     if (!lecture.joinCode) return;
     try {
@@ -191,27 +227,27 @@ function ClassroomToolbar({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 sm:px-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262D3B] bg-[#151A22] px-3 py-2.5 text-[#EDF0F5] sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => navigate(backPath)}
-            className="h-8 shrink-0 px-2 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+            className="h-8 shrink-0 px-2 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
           >
             <ArrowLeft className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">Back</span>
           </Button>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate text-sm font-semibold text-white sm:text-base">{lecture.title}</h1>
-              <Badge className="shrink-0 bg-emerald-600 px-1.5 py-0 text-[10px] font-semibold uppercase tracking-wide text-white">
-                <Radio className="mr-1 h-2.5 w-2.5 animate-pulse" />
+              <h1 className="truncate font-display text-sm font-semibold text-white sm:text-base">{lecture.title}</h1>
+              <Badge variant="destructive" className="shrink-0">
+                <Radio className="mr-1 h-2.5 w-2.5" />
                 Live
               </Badge>
             </div>
-            <p className="truncate text-xs text-zinc-400">
+            <p className="truncate text-xs text-[#949CAE]">
               {lecture.subject.name} ({lecture.subject.code}) · {lecture.batch.name}
             </p>
           </div>
@@ -224,7 +260,7 @@ function ClassroomToolbar({
               variant="outline"
               size="sm"
               onClick={copyJoinCode}
-              className="hidden h-8 border-zinc-700 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-200 hover:bg-zinc-800 hover:text-white md:inline-flex"
+              className="hidden h-8 border-[#262D3B] bg-[#0E1117] px-2.5 font-mono text-xs text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white md:inline-flex"
             >
               {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-400" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
               {lecture.joinCode}
@@ -240,11 +276,11 @@ function ClassroomToolbar({
               className={
                 handRaised
                   ? 'h-8 bg-amber-500 text-zinc-950 hover:bg-amber-400'
-                  : 'h-8 border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white'
+                  : 'h-8 border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white'
               }
             >
               <Hand className="h-3.5 w-3.5 sm:mr-1.5" />
-              <span className="hidden sm:inline">{handRaised ? 'Lower Hand' : 'Raise Hand'}</span>
+              <span className="hidden sm:inline">{handRaised ? 'Lower hand' : 'Raise hand'}</span>
             </Button>
           )}
 
@@ -253,12 +289,12 @@ function ClassroomToolbar({
             variant="outline"
             size="sm"
             onClick={() => setDrawerOpen((open) => !open)}
-            className="relative h-8 border-zinc-700 bg-zinc-900 px-2.5 text-zinc-200 hover:bg-zinc-800 hover:text-white"
+            className="relative h-8 border-[#262D3B] bg-[#0E1117] px-2.5 text-[#EDF0F5] hover:bg-[#1D232E] hover:text-white"
           >
             <Users className="mr-1.5 h-3.5 w-3.5" />
-            <span className="text-xs">{participants.length}</span>
+            <span className="font-mono text-xs">{participants.length}</span>
             {isHost && raisedCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-zinc-950">
+              <span className="ml-1 rounded bg-amber-500 px-1 text-[10px] font-bold text-zinc-950">
                 {raisedCount}
               </span>
             )}
@@ -274,7 +310,7 @@ function ClassroomToolbar({
               className="h-8 px-2.5 text-xs"
             >
               {ending ? <Loader2 className="h-3.5 w-3.5 animate-spin sm:mr-1.5" /> : <Square className="h-3.5 w-3.5 sm:mr-1.5" />}
-              <span className="hidden sm:inline">End Class</span>
+              <span className="hidden sm:inline">End class</span>
             </Button>
           )}
         </div>
@@ -282,12 +318,12 @@ function ClassroomToolbar({
 
       {confirmEnd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <Card className="w-full max-w-sm border-zinc-800 bg-zinc-950 text-zinc-100">
+          <Card className="w-full max-w-sm border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">End this live class?</CardTitle>
+              <CardTitle className="font-display text-base">End this live class?</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-[#949CAE]">
                 All participants will be disconnected and the lecture will be marked as completed.
               </p>
               <div className="flex justify-end gap-2">
@@ -296,7 +332,7 @@ function ClassroomToolbar({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmEnd(false)}
-                  className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                  className="border-[#262D3B] bg-[#0E1117] text-[#EDF0F5] hover:bg-[#1D232E]"
                 >
                   Cancel
                 </Button>
@@ -310,7 +346,7 @@ function ClassroomToolbar({
                     await onEndClass();
                   }}
                 >
-                  End Class
+                  End class
                 </Button>
               </div>
             </CardContent>
@@ -319,23 +355,38 @@ function ClassroomToolbar({
       )}
 
       {drawerOpen && (
-        <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-xs flex-col border-l border-zinc-800 bg-zinc-950/95 text-zinc-100 shadow-2xl backdrop-blur">
-          <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+        <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-xs flex-col border-l border-[#262D3B] bg-[#151A22] text-[#EDF0F5] shadow-2xl">
+          <div className="flex items-center justify-between border-b border-[#262D3B] px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold">Participants ({participants.length})</h2>
+              <h2 className="font-display text-sm font-semibold">Participants ({participants.length})</h2>
               {isHost && (
-                <p className="text-xs text-zinc-400">Manage student mic & camera access</p>
+                <p className="text-xs text-[#949CAE]">Manage student mic &amp; camera access</p>
               )}
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setDrawerOpen(false)}
-              className="h-8 w-8 p-0 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              {isHost && participants.length > 1 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={updatingId === '__all__'}
+                  onClick={() => void muteAllStudents()}
+                  className="h-7 border-[#262D3B] bg-[#0E1117] px-2 text-[11px] text-[#EDF0F5] hover:bg-[#1D232E]"
+                >
+                  <VolumeX className="mr-1 h-3 w-3" />
+                  Mute all
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setDrawerOpen(false)}
+                className="h-8 w-8 p-0 text-[#949CAE] hover:bg-[#1D232E] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
             {participants.map((p) => {
@@ -348,7 +399,7 @@ function ClassroomToolbar({
               return (
                 <div
                   key={p.identity}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-md border border-[#262D3B] bg-[#0E1117] px-3 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -357,34 +408,43 @@ function ClassroomToolbar({
                       </span>
                       {isRaised && <Hand className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
                     </div>
-                    <p className="text-[11px] uppercase tracking-wide text-zinc-400">{pRole}</p>
+                    <p className="text-[11px] text-[#949CAE]">{pRole}</p>
                   </div>
 
                   {isHost && !isSelf && pRole === 'STUDENT' && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={canSpeak ? 'outline' : 'default'}
-                      disabled={updatingId === p.identity}
-                      onClick={() => toggleSpeakerPermission(p.identity, !canSpeak, name)}
-                      className={
-                        canSpeak
-                          ? 'h-7 shrink-0 border-emerald-700/70 bg-emerald-950/60 px-2 text-xs text-emerald-300 hover:bg-emerald-900/60'
-                          : 'h-7 shrink-0 bg-zinc-800 px-2 text-xs text-zinc-100 hover:bg-zinc-700'
-                      }
-                    >
-                      {updatingId === p.identity ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : canSpeak ? (
-                        <>
-                          <Mic className="mr-1 h-3 w-3" /> Mute
-                        </>
-                      ) : (
-                        <>
-                          <MicOff className="mr-1 h-3 w-3" /> Allow
-                        </>
-                      )}
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={canSpeak ? 'default' : 'outline'}
+                        disabled={updatingId === p.identity}
+                        onClick={() => void toggleSpeakerPermission(p.identity, !canSpeak, name)}
+                        className="h-7 px-2 text-xs"
+                      >
+                        {updatingId === p.identity ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : canSpeak ? (
+                          <>
+                            <Mic className="mr-1 h-3 w-3" /> Mute
+                          </>
+                        ) : (
+                          <>
+                            <MicOff className="mr-1 h-3 w-3" /> Allow
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={updatingId === p.identity}
+                        onClick={() => void removeParticipant(p.identity, name)}
+                        title={`Remove ${name}`}
+                        className="h-7 w-7 p-0 text-[#949CAE] hover:bg-destructive/20 hover:text-destructive"
+                      >
+                        <UserX className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   )}
                 </div>
               );
@@ -403,17 +463,15 @@ interface LiveClassroomProps {
 
 export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProps) {
   const navigate = useNavigate();
-  const [session, setSession] = useState<TokenPayload | null>(null);
+  const [session, setSession] = useState<SessionPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [unconfigured, setUnconfigured] = useState(false);
   const [disconnected, setDisconnected] = useState(false);
   const [ending, setEnding] = useState(false);
 
   const joinClass = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setUnconfigured(false);
     setDisconnected(false);
 
     try {
@@ -424,17 +482,11 @@ export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProp
       });
       const json = await res.json();
 
-      if (res.status === 503) {
-        setUnconfigured(true);
-        setError(json.message || json.error || 'LiveKit is not configured yet.');
-        return;
-      }
-
       if (!res.ok) {
         throw new Error(json.message || json.error || 'Could not join classroom');
       }
 
-      setSession(json.data as TokenPayload);
+      setSession(json.data as SessionPayload);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to live classroom');
     } finally {
@@ -467,56 +519,21 @@ export default function LiveClassroom({ lectureId, backPath }: LiveClassroomProp
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-zinc-950 text-zinc-100">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
-        <p className="text-sm text-zinc-300">Connecting to live classroom...</p>
-      </div>
-    );
-  }
-
-  if (unconfigured) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 text-zinc-100">
-        <Card className="w-full max-w-lg border-amber-500/40 bg-zinc-900 text-zinc-100">
-          <CardHeader className="pb-3">
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
-              <ServerCrash className="h-5 w-5" />
-            </div>
-            <CardTitle className="text-lg">LiveKit server not configured</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm text-zinc-300">
-            <p>
-              The live classroom is ready to use. Add these three environment variables to{' '}
-              <code className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-xs text-amber-300">backend/.env</code>{' '}
-              and restart the server to start streaming:
-            </p>
-            <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-emerald-300">
-{`LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your_api_key
-LIVEKIT_API_SECRET=your_api_secret`}
-            </pre>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button type="button" variant="outline" size="sm" onClick={() => navigate(backPath)}>
-                <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Live Classes
-              </Button>
-              <Button type="button" size="sm" onClick={() => void joinClass()}>
-                <RefreshCw className="mr-1.5 h-4 w-4" /> Check Again
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#0E1117] text-[#EDF0F5]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#5C8DF0]" />
+        <p className="text-sm text-[#949CAE]">Connecting to live classroom...</p>
       </div>
     );
   }
 
   if (error || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 text-zinc-100">
-        <Card className="w-full max-w-md border-zinc-800 bg-zinc-900 text-zinc-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#0E1117] p-4 text-[#EDF0F5]">
+        <Card className="w-full max-w-md border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Unable to join class</CardTitle>
+            <CardTitle className="font-display text-lg">Unable to join class</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-zinc-300">
+          <CardContent className="space-y-4 text-sm text-[#949CAE]">
             <p>{error || 'Classroom session could not be initialized.'}</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => navigate(backPath)}>
@@ -532,21 +549,33 @@ LIVEKIT_API_SECRET=your_api_secret`}
     );
   }
 
+  if (session.mode === 'webrtc') {
+    return (
+      <WebRtcClassroom
+        session={session}
+        backPath={backPath}
+        onEndClass={handleEndClass}
+        ending={ending}
+        onRejoin={() => void joinClass()}
+      />
+    );
+  }
+
   if (disconnected) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4 text-zinc-100">
-        <Card className="w-full max-w-md border-zinc-800 bg-zinc-900 text-zinc-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#0E1117] p-4 text-[#EDF0F5]">
+        <Card className="w-full max-w-md border-[#262D3B] bg-[#151A22] text-[#EDF0F5]">
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">You left the classroom</CardTitle>
+            <CardTitle className="font-display text-lg">You left the classroom</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-zinc-300">
-            <p className="text-zinc-400">{session.lecture.title}</p>
+          <CardContent className="space-y-4 text-sm text-[#949CAE]">
+            <p>{session.lecture.title}</p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => navigate(backPath)}>
                 <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Live Classes
               </Button>
               <Button type="button" size="sm" onClick={() => void joinClass()}>
-                Rejoin Class
+                Rejoin class
               </Button>
             </div>
           </CardContent>
@@ -556,13 +585,24 @@ LIVEKIT_API_SECRET=your_api_secret`}
   }
 
   return (
-    <div className="flex h-screen min-h-0 flex-col bg-zinc-950">
+    <div className="flex h-screen min-h-0 flex-col bg-[#0E1117]">
       <LiveKitRoom
         token={session.token}
         serverUrl={session.serverUrl}
         connect={true}
         audio={false}
         video={false}
+        options={{
+          adaptiveStream: true,
+          dynacast: true,
+          publishDefaults: {
+            simulcast: true,
+            videoEncoding: {
+              maxBitrate: 900_000,
+              maxFramerate: 24,
+            },
+          },
+        }}
         data-lk-theme="default"
         className="flex min-h-0 flex-1 flex-col"
         onDisconnected={() => setDisconnected(true)}

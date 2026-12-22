@@ -4,51 +4,60 @@ import { ArrowRight, RefreshCw, AlertCircle, type LucideIcon } from 'lucide-reac
 import { cn } from '@/lib/utils';
 
 export const CHART_PALETTE = {
-  brass: '#475569',      // Slate ink
-  sapphire: '#1d4ed8',   // Oxford blue
-  emerald: '#15803d',    // Forest green
-  terracotta: '#b45309', // Deep amber
-  burgundy: '#b0183a',   // Oxblood crimson
-  plum: '#4338ca',       // Indigo
+  cobalt: '#1b3b6f',
+  vermilion: '#c84b31',
+  emerald: '#146d48',
+  amber: '#c77c08',
+  slate: '#64748b',
+  // Semantic aliases kept for compatibility across inner pages
+  navy: '#1b3b6f',
+  sapphire: '#2e5ba8',
+  crimson: '#c84b31',
+  rose: '#c84b31',
+  terracotta: '#c84b31',
+  brass: '#c77c08',
+  burgundy: '#9e2a3b',
+  plum: '#475569',
 } as const;
 
 export const CHART_SERIES = [
-  CHART_PALETTE.sapphire,
+  CHART_PALETTE.cobalt,
+  CHART_PALETTE.vermilion,
   CHART_PALETTE.emerald,
-  CHART_PALETTE.brass,
-  CHART_PALETTE.terracotta,
-  CHART_PALETTE.plum,
-  CHART_PALETTE.burgundy,
+  CHART_PALETTE.amber,
+  CHART_PALETTE.sapphire,
+  CHART_PALETTE.slate,
 ] as const;
 
-export const CHART_GRID_STROKE = 'rgba(148, 163, 184, 0.22)';
+export const CHART_GRID_STROKE = 'rgba(100, 116, 139, 0.14)';
 
-export const CHART_CURSOR_FILL = { fill: 'rgba(29, 78, 216, 0.06)' };
+export const CHART_CURSOR_FILL = { fill: 'rgba(27, 59, 111, 0.05)' };
 
 export const CHART_AXIS_TICK = {
-  fill: '#64748b',
+  fill: '#5b6372',
   fontSize: 11,
-  fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
 };
 
 export const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#0f172a',
-  border: '1px solid #334155',
-  borderRadius: '8px',
-  color: '#f8fafc',
+  backgroundColor: '#141820',
+  border: '1px solid #262d3b',
+  borderRadius: '6px',
+  color: '#edf0f5',
   fontSize: '12px',
-  boxShadow: '0 10px 25px rgba(15, 23, 42, 0.22)',
+  fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+  boxShadow: '0 8px 20px -4px rgba(14, 17, 23, 0.25)',
 };
 
 export const CHART_TOOLTIP_ITEM_STYLE = {
-  color: '#e2e8f0',
+  color: '#edf0f5',
   paddingTop: '2px',
   paddingBottom: '2px',
 };
 
 export const CHART_TOOLTIP_LABEL_STYLE = {
-  color: '#93c5fd',
-  fontWeight: 500,
+  color: '#93b4f5',
+  fontWeight: 600,
   marginBottom: '4px',
 };
 
@@ -61,24 +70,20 @@ interface DashboardHeroProps {
 
 export function DashboardHero({ eyebrow, title, description, action }: DashboardHeroProps) {
   return (
-    <div className="h-hero-surface relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-8">
-      <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
-        <div className="min-w-0 max-w-2xl space-y-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-primary">
-            {eyebrow}
-          </p>
-          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-foreground sm:text-[32px] sm:leading-[1.15]">
-            {title}
-          </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-        </div>
-        {action && <div className="w-full shrink-0 sm:w-auto">{action}</div>}
+    <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 max-w-2xl space-y-1">
+        <p className="text-[13px] font-medium text-primary">{eyebrow}</p>
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[30px] sm:leading-[1.15]">
+          {title}
+        </h1>
+        <p className="text-[14px] leading-relaxed text-muted-foreground">{description}</p>
       </div>
+      {action && <div className="w-full shrink-0 sm:w-auto">{action}</div>}
     </div>
   );
 }
 
-interface QuickActionCardProps {
+export interface QuickActionCardProps {
   title: string;
   description: string;
   to: string;
@@ -89,19 +94,35 @@ export function QuickActionCard({ title, description, to, icon: Icon }: QuickAct
   return (
     <Link
       to={to}
-      className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors duration-150 hover:border-primary/40 hover:bg-secondary/50 sm:gap-4 sm:p-4"
+      className="group flex min-w-0 items-center justify-between gap-3 bg-card px-4 py-3.5 transition-colors hover:bg-secondary/60"
     >
-      <div className="flex min-w-0 items-center gap-3.5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-          <Icon className="h-[18px] w-[18px]" />
-        </span>
+      <div className="flex min-w-0 items-center gap-3">
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">{title}</p>
-          <p className="truncate text-xs text-muted-foreground">{description}</p>
+          <p className="truncate text-[13.5px] font-medium text-foreground">{title}</p>
+          <p className="truncate text-[12px] text-muted-foreground">{description}</p>
         </div>
       </div>
-      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" />
     </Link>
+  );
+}
+
+export function QuickActionStrip({ items }: { items: QuickActionCardProps[] }) {
+  return (
+    <div className="grid divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      {items.map((item, idx) => (
+        <div
+          key={item.to}
+          className={cn(
+            idx % 2 === 1 && 'sm:border-l sm:border-border lg:border-l-0',
+            idx >= 2 && 'sm:border-t sm:border-border lg:border-t-0'
+          )}
+        >
+          <QuickActionCard {...item} />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -113,9 +134,10 @@ export type MetricTone =
   | 'terracotta'
   | 'burgundy'
   | 'warning'
-  | 'danger';
+  | 'danger'
+  | 'crimson';
 
-interface MetricTileProps {
+export interface MetricTileProps {
   label: string;
   value: string | number;
   icon: LucideIcon;
@@ -123,53 +145,89 @@ interface MetricTileProps {
   hint?: string;
 }
 
-const TONE_ICON_STYLES: Record<MetricTone, string> = {
-  default: 'bg-secondary text-muted-foreground',
-  brass: 'bg-slate-500/10 text-slate-700 dark:bg-slate-400/15 dark:text-slate-300',
-  sapphire: 'bg-[#1d4ed8]/10 text-[#1d4ed8] dark:bg-[#60a5fa]/15 dark:text-[#93c5fd]',
-  emerald: 'bg-[#15803d]/10 text-[#15803d] dark:bg-[#4ade80]/15 dark:text-[#4ade80]',
-  terracotta: 'bg-[#b45309]/10 text-[#b45309] dark:bg-[#fbbf24]/15 dark:text-[#fbbf24]',
-  burgundy: 'bg-[#b0183a]/10 text-[#9f1239] dark:bg-[#fb7185]/15 dark:text-[#fda4af]',
-  warning: 'bg-[#b45309]/10 text-[#b45309] dark:bg-[#fbbf24]/15 dark:text-[#fbbf24]',
-  danger: 'bg-[#b0183a]/10 text-[#9f1239] dark:bg-[#fb7185]/15 dark:text-[#fda4af]',
-};
-
 const TONE_VALUE_STYLES: Record<MetricTone, string> = {
   default: 'text-foreground',
-  brass: 'text-slate-800 dark:text-slate-200',
-  sapphire: 'text-[#1d4ed8] dark:text-[#93c5fd]',
-  emerald: 'text-[#15803d] dark:text-[#4ade80]',
-  terracotta: 'text-[#b45309] dark:text-[#fbbf24]',
-  burgundy: 'text-[#9f1239] dark:text-[#fda4af]',
-  warning: 'text-[#b45309] dark:text-[#fbbf24]',
-  danger: 'text-[#9f1239] dark:text-[#fda4af]',
+  crimson: 'text-primary',
+  brass: 'text-amber-700 dark:text-amber-400',
+  sapphire: 'text-primary',
+  emerald: 'text-emerald-700 dark:text-emerald-400',
+  terracotta: 'text-amber-700 dark:text-amber-400',
+  burgundy: 'text-rose-700 dark:text-rose-400',
+  warning: 'text-amber-700 dark:text-amber-400',
+  danger: 'text-rose-700 dark:text-rose-400',
 };
 
 export function MetricTile({ label, value, icon: Icon, tone = 'default', hint }: MetricTileProps) {
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/30 sm:gap-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2.5 sm:gap-3">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <span
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-            TONE_ICON_STYLES[tone]
-          )}
-        >
-          <Icon className="h-4 w-4" />
-        </span>
+    <div className="flex min-w-0 flex-col justify-between gap-3.5 bg-card px-5 py-4.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[13px] font-medium text-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground/65" />
       </div>
       <div className="min-w-0 space-y-1">
         <p
           className={cn(
-            'break-words font-display text-lg font-semibold tabular-nums tracking-tight min-[400px]:text-xl sm:text-2xl',
+            'font-display text-[30px] font-semibold leading-none tabular-nums tracking-[-0.03em]',
             TONE_VALUE_STYLES[tone]
           )}
         >
           {value}
         </p>
-        {hint && <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{hint}</p>}
+        {hint && <p className="truncate text-[12px] text-muted-foreground">{hint}</p>}
       </div>
+    </div>
+  );
+}
+
+export function MetricLedgerStrip({ items }: { items: MetricTileProps[] }) {
+  return (
+    <div className="grid divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      {items.map((item, idx) => (
+        <div
+          key={item.label}
+          className={cn(
+            idx % 2 === 1 && 'sm:border-l sm:border-border lg:border-l-0',
+            idx >= 2 && 'sm:border-t sm:border-border lg:border-t-0'
+          )}
+        >
+          <MetricTile {...item} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export interface SecondaryStatItem {
+  label: string;
+  value: string | number;
+  tone?: 'default' | 'emerald' | 'warning' | 'danger';
+}
+
+export function SecondaryStatStrip({ items }: { items: SecondaryStatItem[] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4 text-[13px]">
+      {items.map((item, idx) => (
+        <div key={item.label} className="flex items-center gap-2">
+          {idx > 0 && (
+            <span className="mr-3 hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+          )}
+          <span className="text-muted-foreground">{item.label}</span>
+          <span
+            className={cn(
+              'font-mono font-medium tabular-nums',
+              item.tone === 'emerald'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : item.tone === 'warning'
+                ? 'text-amber-700 dark:text-amber-400'
+                : item.tone === 'danger'
+                ? 'text-rose-700 dark:text-rose-400'
+                : 'text-foreground'
+            )}
+          >
+            {item.value}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -194,28 +252,28 @@ export function PanelCard({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
+        'flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card',
         className
       )}
     >
-      <div className="flex items-start justify-between gap-3 border-b border-border/80 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4">
+      <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-3.5">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[15px] font-semibold leading-snug text-foreground">
+          <h2 className="font-display text-[15.5px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
             {title}
           </h2>
-          {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
         </div>
         {actionLabel && actionTo && (
           <Link
             to={actionTo}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-primary transition-colors hover:opacity-80"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-1.5 py-1 text-[12.5px] font-medium text-primary underline-offset-4 transition-colors hover:underline"
           >
             <span>{actionLabel}</span>
             <ArrowRight className="h-3 w-3" />
           </Link>
         )}
       </div>
-      <div className="min-w-0 flex-1 p-4 sm:p-6">{children}</div>
+      <div className="min-w-0 flex-1 p-5">{children}</div>
     </section>
   );
 }
@@ -227,22 +285,22 @@ interface DashboardErrorStateProps {
 
 export function DashboardErrorState({ message, onRetry }: DashboardErrorStateProps) {
   return (
-    <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-xl border border-destructive/30 bg-card p-5 text-center sm:min-h-[360px] sm:p-8">
-      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+    <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-lg border border-destructive/25 bg-card p-6 text-center sm:min-h-[340px]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-md border border-destructive/20 bg-destructive/10 text-destructive">
         <AlertCircle className="h-5 w-5" />
       </div>
       <div className="max-w-md space-y-1">
-        <h2 className="font-serif text-xl font-medium text-foreground">
+        <h2 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
           Unable to load dashboard
         </h2>
-        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-[13.5px] text-muted-foreground">{message}</p>
       </div>
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90"
+        className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
       >
-        <RefreshCw className="h-4 w-4" />
+        <RefreshCw className="h-3.5 w-3.5" />
         <span>Try again</span>
       </button>
     </div>
@@ -251,7 +309,7 @@ export function DashboardErrorState({ message, onRetry }: DashboardErrorStatePro
 
 export function ChartEmpty({ text }: { text: string }) {
   return (
-    <div className="flex h-[220px] items-center justify-center rounded-lg border border-dashed border-border bg-background/50 px-4 text-center text-xs text-muted-foreground">
+    <div className="flex h-[200px] items-center justify-center rounded-md border border-dashed border-border bg-secondary/30 px-4 text-center text-[12.5px] text-muted-foreground">
       {text}
     </div>
   );

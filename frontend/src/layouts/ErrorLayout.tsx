@@ -1,30 +1,38 @@
 import { useRouteError, isRouteErrorResponse, Link } from 'react-router-dom';
-import { Button } from '../components/ui/button';
+import BrandLogo from '@/components/common/BrandLogo';
+import { Button } from '@/components/ui/button';
 
 export default function ErrorLayout() {
   const error = useRouteError();
 
   let title = 'Something went wrong';
-  let message = 'An unexpected error occurred. Please try again.';
+  let message = 'An unexpected error occurred. Please try again or return to the portal home page.';
 
   if (isRouteErrorResponse(error)) {
-    title = `${error.status} ${error.statusText}`;
+    title = error.status === 404 ? 'Page not found' : `${error.status} ${error.statusText}`;
     if (error.status === 404) {
-      message = 'The page you are looking for does not exist.';
+      message = 'The page you requested could not be found in KES Shroff LMS.';
     } else if (error.status === 403) {
-      message = 'You do not have permission to access this page.';
+      message = 'You do not have permission to view this page.';
     }
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="text-center max-w-md">
-        <h1 className="text-4xl font-bold text-foreground mb-4">{title}</h1>
-        <p className="text-muted-foreground mb-8">{message}</p>
-        <div className="flex gap-4 justify-center">
-          <Button onClick={() => window.location.reload()}>Try Again</Button>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-12 text-foreground">
+      <div className="w-full max-w-md space-y-6 text-center">
+        <div className="flex justify-center">
+          <BrandLogo size="sm" />
+        </div>
+        <div className="space-y-2 border-y border-border py-8">
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.025em] text-foreground">
+            {title}
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">{message}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button onClick={() => window.location.reload()}>Try again</Button>
           <Button variant="outline" asChild>
-            <Link to="/">Go Home</Link>
+            <Link to="/">Return home</Link>
           </Button>
         </div>
       </div>

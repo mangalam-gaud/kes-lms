@@ -13,12 +13,28 @@ import { registerRoutes } from './routes';
 import { setupSwagger } from './docs/swagger';
 
 const app = express();
+app.set('trust proxy', 1);
 
 setupSwagger(app);
 
 app.use(securityHeaders);
+const allowedOrigins = new Set(
+  [
+    env.corsOrigin,
+    ...(env.isProduction() ? [] : ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5173', 'http://127.0.0.1:5173']),
+  ]
+    .filter(Boolean)
+    .flatMap((o) => o.split(',').map((s) => s.trim()))
+);
+
 app.use(cors({
-  origin: env.corsOrigin || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(null, false);
+  },
   credentials: true,
 }));
 

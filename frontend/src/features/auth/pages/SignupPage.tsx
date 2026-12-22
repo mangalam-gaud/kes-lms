@@ -77,32 +77,32 @@ export default function SignupPage() {
   if (submittedData) {
     return (
       <div className="space-y-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-primary/25 bg-primary-soft text-primary">
           <Check className="h-5 w-5" />
         </div>
         <div className="space-y-2">
-          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-[#0E1F3D]">
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
             Account request submitted
           </h1>
-          <p className="text-sm leading-relaxed text-[#5E6573]">
-            Your <span className="font-medium text-[#0E1F3D]">{submittedData.role.toLowerCase()}</span>{' '}
-            profile request for <span className="font-medium text-[#0E1F3D]">{submittedData.fullName}</span>{' '}
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Your <span className="font-medium text-foreground">{submittedData.role.toLowerCase()}</span>{' '}
+            profile request for <span className="font-medium text-foreground">{submittedData.fullName}</span>{' '}
             ({submittedData.identifier}) has been captured for administrator review. Account activation requires institute approval.
           </p>
         </div>
-        <div className="space-y-2 rounded-md border border-[#E2E5EA] bg-[#FAFAFA] p-4 text-sm">
+        <div className="space-y-2 rounded-md border border-border bg-secondary/50 p-4 text-sm">
           <div className="flex justify-between gap-4">
-            <span className="text-[#5E6573]">Email</span>
-            <span className="truncate font-medium text-[#0E1F3D]">{submittedData.email}</span>
+            <span className="text-muted-foreground">Email</span>
+            <span className="truncate font-medium text-foreground">{submittedData.email}</span>
           </div>
           <div className="flex justify-between gap-4">
-            <span className="text-[#5E6573]">Department</span>
-            <span className="font-medium text-[#0E1F3D]">{submittedData.department}</span>
+            <span className="text-muted-foreground">Department</span>
+            <span className="font-medium text-foreground">{submittedData.department}</span>
           </div>
         </div>
         <Link
           to="/login"
-          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B]"
+          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
           Return to sign in
         </Link>
@@ -112,22 +112,19 @@ export default function SignupPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
-          Account request
-        </p>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-[-0.02em] text-[#0E1F3D]">
-          Request portal access
+      <div className="space-y-1.5">
+        <h1 className="font-serif text-[32px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
+          Request access
         </h1>
-        <p className="text-sm text-[#5E6573]">
+        <p className="text-sm text-muted-foreground">
           Submit your details to request an approved student or faculty account.
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
-          <Label className="text-sm font-medium text-[#111827]">Account type</Label>
-          <div className="grid grid-cols-2 gap-1 rounded-md border border-[#E2E5EA] bg-[#F3F4F6] p-1">
+          <Label className="text-[13px] font-medium text-foreground">Account type</Label>
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-secondary/60 p-1">
             {(['STUDENT', 'TEACHER'] as const).map((item) => {
               const active = role === item;
               return (
@@ -136,10 +133,10 @@ export default function SignupPage() {
                   type="button"
                   onClick={() => setValue('role', item, { shouldValidate: true })}
                   className={cn(
-                    'rounded-[5px] py-2 text-sm font-medium transition-colors',
+                    'rounded px-3 py-1.5 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-white text-[#0E1F3D] shadow-sm ring-1 ring-[#E2E5EA]'
-                      : 'text-[#5E6573] hover:text-[#0E1F3D]'
+                      ? 'bg-card text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {item === 'STUDENT' ? 'Student' : 'Faculty'}
@@ -150,76 +147,70 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="fullName" className="text-sm font-medium text-[#111827]">
+          <Label htmlFor="fullName" className="text-[13px] font-medium text-foreground">
             Full name
           </Label>
-          <Input
-            id="fullName"
-            placeholder="Enter your full name"
-            className="h-11 rounded-md border-[#D4D8DF] bg-white text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
-            {...register('fullName')}
-          />
+          <Input id="fullName" placeholder="Enter your full name" {...register('fullName')} />
           {errors.fullName && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.fullName.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.fullName.message}</p>
           )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-sm font-medium text-[#111827]">
+            <Label htmlFor="email" className="text-[13px] font-medium text-foreground">
               Institute email
             </Label>
             <Input
               id="email"
               type="email"
               placeholder="name@kesshroffcollege.edu"
-              className="h-11 rounded-md border-[#D4D8DF] bg-white text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
               {...register('email')}
             />
             {errors.email && (
-              <p className="text-xs font-medium text-[#B0183A]">{errors.email.message}</p>
+              <p className="text-xs font-medium text-destructive">{errors.email.message}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="identifier" className="text-sm font-medium text-[#111827]">
+            <Label htmlFor="identifier" className="text-[13px] font-medium text-foreground">
               {role === 'STUDENT' ? 'Student ID' : 'Faculty ID'}
             </Label>
             <Input
               id="identifier"
               placeholder={role === 'STUDENT' ? 'e.g. CS20260001' : 'e.g. TCHCS001'}
-              className="h-11 rounded-md border-[#D4D8DF] bg-white font-mono text-sm text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
+              className="font-mono"
               {...register('identifier')}
             />
             {errors.identifier && (
-              <p className="text-xs font-medium text-[#B0183A]">{errors.identifier.message}</p>
+              <p className="text-xs font-medium text-destructive">{errors.identifier.message}</p>
             )}
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="department" className="text-sm font-medium text-[#111827]">
+          <Label htmlFor="department" className="text-[13px] font-medium text-foreground">
             Department
           </Label>
           <select
             id="department"
-            className="flex h-11 w-full rounded-md border border-[#D4D8DF] bg-white px-3.5 text-sm text-[#0E1F3D] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20"
+            className="flex h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
             {...register('department')}
           >
             {DEPARTMENTS.map((dept) => (
-              <option key={dept} value={dept} className="bg-white text-[#0E1F3D]">
+              <option key={dept} value={dept}>
                 {dept}
               </option>
             ))}
           </select>
           {errors.department && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.department.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.department.message}</p>
           )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-sm font-medium text-[#111827]">
+            <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
               Password
             </Label>
             <div className="relative">
@@ -227,36 +218,35 @@ export default function SignupPage() {
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Create password"
-                className="h-11 rounded-md border-[#D4D8DF] bg-white pr-10 text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
+                className="pr-10"
                 {...register('password')}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 flex h-11 w-10 items-center justify-center text-[#6B7280] transition-colors hover:text-[#0E1F3D]"
+                className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
             {errors.password && (
-              <p className="text-xs font-medium text-[#B0183A]">{errors.password.message}</p>
+              <p className="text-xs font-medium text-destructive">{errors.password.message}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword" className="text-sm font-medium text-[#111827]">
+            <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-foreground">
               Confirm password
             </Label>
             <Input
               id="confirmPassword"
               type={showPassword ? 'text' : 'password'}
               placeholder="Repeat password"
-              className="h-11 rounded-md border-[#D4D8DF] bg-white text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
               {...register('confirmPassword')}
             />
             {errors.confirmPassword && (
-              <p className="text-xs font-medium text-[#B0183A]">
+              <p className="text-xs font-medium text-destructive">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -269,13 +259,13 @@ export default function SignupPage() {
               key={check.label}
               className={cn(
                 'flex items-center gap-1.5 text-xs',
-                check.met ? 'font-medium text-[#0E1F3D]' : 'text-[#6B7280]'
+                check.met ? 'font-medium text-foreground' : 'text-muted-foreground'
               )}
             >
               {check.met ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
               ) : (
-                <AlertCircle className="h-3.5 w-3.5 shrink-0 opacity-50" />
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 opacity-45" />
               )}
               <span>{check.label}</span>
             </div>
@@ -285,18 +275,15 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           Submit account request
         </button>
       </form>
 
-      <div className="border-t border-[#E2E5EA] pt-5 text-center text-sm text-[#5E6573]">
+      <div className="border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
         Already have an account?{' '}
-        <Link
-          to="/login"
-          className="font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
-        >
+        <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Sign in
         </Link>
       </div>

@@ -1,6 +1,7 @@
 export interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
+  error?: string;
   data?: T;
   errors?: Record<string, string[]>;
   meta?: {
@@ -26,6 +27,7 @@ export function errorResponse(message: string, errors?: Record<string, string[]>
   return {
     success: false,
     message,
+    error: message,
     ...(errors ? { errors } : {}),
     timestamp: new Date().toISOString(),
   };

@@ -95,7 +95,7 @@ export default function DownloadsPage() {
             <Download className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <Badge className={downloads.length > 0 ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-secondary text-muted-foreground border border-border'}>
+            <Badge className={downloads.length > 0 ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-secondary text-muted-foreground border border-border'}>
               {downloads.length > 0 ? `${downloads.length} files available` : 'No files cached'}
             </Badge>
           </CardContent>
@@ -140,7 +140,7 @@ export default function DownloadsPage() {
                   <TableCell className="text-xs">{formatDate(d.downloadedAt)}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="outline" size="sm" onClick={() => handleDelete(d.id)} disabled={deleting === d.id}>
-                      {deleting === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3 text-[#fd8bad]" />}
+                      {deleting === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" />}
                     </Button>
                   </TableCell>
                 </TableRow>

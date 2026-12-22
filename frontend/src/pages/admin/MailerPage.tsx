@@ -12,10 +12,10 @@ import toast from 'react-hot-toast';
 const API_BASE = '/api/v1/communication';
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  SENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  FAILED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
-  RETRYING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+  PENDING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  SENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  RETRYING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
 };
 
 type Email = {
@@ -74,7 +74,7 @@ export default function MailerPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold flex items-center gap-2"><Mail className="h-6 w-6 shrink-0" /> Email Logs</h1>
-          <p className="text-sm text-gray-500 mt-1">Track email delivery status and history</p>
+          <p className="text-sm text-muted-foreground mt-1">Track email delivery status and history</p>
         </div>
         <Button variant="outline" size="sm" className="w-fit shrink-0" onClick={() => setShowFilters(!showFilters)}>
           <Filter className="h-4 w-4 mr-1" /> Filters
@@ -85,7 +85,7 @@ export default function MailerPage() {
         <CardHeader className="pb-3">
           <div className="flex flex-wrap gap-3 items-center">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Search by subject or recipient..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -114,9 +114,9 @@ export default function MailerPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-gray-400" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
           ) : emails.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <Mail className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p>No email logs found</p>
             </div>
@@ -139,9 +139,9 @@ export default function MailerPage() {
                     <TableCell className="font-medium max-w-xs truncate">{e.subject}</TableCell>
                     <TableCell className="text-sm">{e.recipient}</TableCell>
                     <TableCell><Badge className={STATUS_COLORS[e.status] || ''}>{e.status}</Badge></TableCell>
-                    <TableCell className="text-sm text-gray-500">{e.user?.username || '-'}</TableCell>
-                    <TableCell className="text-sm text-gray-500">{new Date(e.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-sm text-gray-500">{e.sentAt ? new Date(e.sentAt).toLocaleString() : '-'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{e.user?.username || '-'}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{new Date(e.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{e.sentAt ? new Date(e.sentAt).toLocaleString() : '-'}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm" onClick={() => { setViewEmail(e); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
                     </TableCell>
@@ -152,7 +152,7 @@ export default function MailerPage() {
           )}
           {meta.totalPages > 1 && (
             <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-500">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
+              <p className="text-sm text-muted-foreground">Showing {((page - 1) * limit) + 1}-{Math.min(page * limit, meta.total)} of {meta.total}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
@@ -173,7 +173,7 @@ export default function MailerPage() {
               {viewEmail.user && <div><span className="font-medium">User:</span> <p className="mt-1">{viewEmail.user.username}</p></div>}
               <div><span className="font-medium">Created:</span> <p className="mt-1">{new Date(viewEmail.createdAt).toLocaleString()}</p></div>
               {viewEmail.sentAt && <div><span className="font-medium">Sent At:</span> <p className="mt-1">{new Date(viewEmail.sentAt).toLocaleString()}</p></div>}
-              {viewEmail.errorMessage && <div><span className="font-medium text-[#fd8bad]">Error:</span> <p className="mt-1 text-[#fd8bad]">{viewEmail.errorMessage}</p></div>}
+              {viewEmail.errorMessage && <div><span className="font-medium text-oxblood-600 dark:text-oxblood-300">Error:</span> <p className="mt-1 text-oxblood-600 dark:text-oxblood-300">{viewEmail.errorMessage}</p></div>}
             </div>
           )}
         </DialogContent>

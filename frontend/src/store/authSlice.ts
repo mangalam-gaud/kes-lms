@@ -6,6 +6,7 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitialized: boolean;
   error: string | null;
 }
 
@@ -13,8 +14,14 @@ const initialState: AuthState = {
   user: null,
   isAuthenticated: false,
   isLoading: false,
+  isInitialized: false,
   error: null,
 };
+
+function extractErrorMessage(error: unknown, fallback: string): string {
+  const err = error as { response?: { data?: { message?: string; error?: string } } };
+  return err?.response?.data?.message || err?.response?.data?.error || fallback;
+}
 
 export const login = createAsyncThunk(
   'auth/login',
@@ -27,8 +34,8 @@ export const login = createAsyncThunk(
       localStorage.setItem('deviceId', deviceId);
       const response = await authService.login(username, password, deviceId);
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.error || 'Login failed');
+    } catch (error: unknown) {
+      return rejectWithValue(extractErrorMessage(error, 'Login failed'));
     }
   }
 );
@@ -39,8 +46,8 @@ export const fetchMe = createAsyncThunk(
     try {
       const response = await authService.getMe();
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.error || 'Failed to fetch user');
+    } catch (error: unknown) {
+      return rejectWithValue(extractErrorMessage(error, 'Failed to fetch user'));
     }
   }
 );
@@ -58,10 +65,12 @@ const authSlice = createSlice({
     setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
       state.isAuthenticated = true;
+      state.isInitialized = true;
     },
     clearAuth: (state) => {
       state.user = null;
       state.isAuthenticated = false;
+      state.isInitialized = true;
       state.error = null;
     },
   },
@@ -73,6 +82,7 @@ const authSlice = createSlice({
       })
       .addCase(login.fulfilled, (state, action) => {
         state.isLoading = false;
+        state.isInitialized = true;
         state.user = action.payload.user;
         state.isAuthenticated = true;
       })
@@ -83,14 +93,17 @@ const authSlice = createSlice({
       .addCase(fetchMe.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = true;
+        state.isInitialized = true;
       })
       .addCase(fetchMe.rejected, (state) => {
         state.user = null;
         state.isAuthenticated = false;
+        state.isInitialized = true;
       })
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
         state.isAuthenticated = false;
+        state.isInitialized = true;
         state.error = null;
       });
   },

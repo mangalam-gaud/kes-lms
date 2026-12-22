@@ -70,8 +70,8 @@ export default function Header() {
     <>
       <header
         className={cn(
-          'fixed top-0 right-0 left-0 z-30 flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/95 px-3 backdrop-blur-xl transition-all duration-200 sm:px-5 lg:px-8',
-          sidebarCollapsed ? 'lg:left-[72px]' : 'lg:left-64'
+          'fixed top-0 right-0 left-0 z-30 flex h-14 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/85 px-3 backdrop-blur-md transition-[left] duration-200 sm:px-5 lg:px-8',
+          sidebarCollapsed ? 'lg:left-[68px]' : 'lg:left-60'
         )}
       >
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -79,63 +79,57 @@ export default function Header() {
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('kes:toggle-mobile-nav'))}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-secondary lg:hidden"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-secondary lg:hidden"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-[17px] w-[17px]" />
           </button>
 
-          <span className="truncate font-display text-sm font-semibold tracking-[-0.01em] text-foreground whitespace-nowrap">
-            {roleLabel} Workspace
+          <span className="truncate font-display text-[15px] font-semibold tracking-[-0.015em] text-foreground whitespace-nowrap">
+            {roleLabel}
           </span>
 
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="hidden items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground whitespace-nowrap md:inline-flex"
+            className="hidden h-8 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground whitespace-nowrap md:inline-flex"
           >
             <Search className="h-3.5 w-3.5" />
-            <span>Search or jump...</span>
-            <kbd className="ml-3 rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-              Ctrl K
+            <span>Search...</span>
+            <kbd className="ml-6 rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              ⌘K
             </kbd>
           </button>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
             aria-label="Search workspace"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:hidden"
           >
             <Search className="h-4 w-4" />
           </button>
 
           <AppearanceMenu align="right" compact />
 
-          <div className="hidden items-center gap-2.5 border-l border-border pl-3 sm:flex">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={user.profile.imageUrl} />
-              <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-                {getInitials(user.profile.firstName, user.profile.lastName)}
+          <div className="hidden items-center gap-2 border-l border-border pl-3 sm:flex">
+            <Avatar className="h-7 w-7">
+              <AvatarImage src={user.profile?.imageUrl} />
+              <AvatarFallback className="bg-primary text-[11px] font-medium text-primary-foreground">
+                {getInitials(user.profile?.firstName, user.profile?.lastName, user.username || roleLabel)}
               </AvatarFallback>
             </Avatar>
-            <div className="hidden leading-tight md:block">
-              <p className="whitespace-nowrap text-sm font-medium text-foreground">
-                {user.profile.firstName} {user.profile.lastName}
-              </p>
-              <p className="whitespace-nowrap text-xs text-muted-foreground">{roleLabel}</p>
-            </div>
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
             aria-label="Sign out"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary whitespace-nowrap sm:px-3"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground whitespace-nowrap sm:px-3"
           >
-            <LogOut className="h-4 w-4 text-muted-foreground" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>

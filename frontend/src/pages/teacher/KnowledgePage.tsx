@@ -33,10 +33,10 @@ interface KnowledgeItem {
 }
 
 const statusIcons: Record<string, React.ReactNode> = {
-  PENDING: <Clock className="h-4 w-4 text-yellow-500" />,
-  PROCESSING: <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />,
-  READY: <CheckCircle className="h-4 w-4 text-green-500" />,
-  FAILED: <AlertCircle className="h-4 w-4 text-red-500" />,
+  PENDING: <Clock className="h-4 w-4 text-brass-600 dark:text-brass-300" />,
+  PROCESSING: <Loader2 className="h-4 w-4 text-harbour-600 dark:text-harbour-300 animate-spin" />,
+  READY: <CheckCircle className="h-4 w-4 text-pine-600 dark:text-pine-400" />,
+  FAILED: <AlertCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" />,
 };
 
 export default function KnowledgePage() {
@@ -166,7 +166,7 @@ export default function KnowledgePage() {
                   <TableCell>{item._count?.chunks || 0}</TableCell>
                   <TableCell className="text-xs">{formatDate(item.createdAt)}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(item.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
+                    <Button variant="outline" size="sm" onClick={() => handleDelete(item.id)}><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
                   </TableCell>
                 </TableRow>
               ))}

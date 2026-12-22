@@ -19,8 +19,10 @@
   "dependencies": {
     "@neon/config": "^1.18.1",
     "@neon/env": "^2.1.30",
+    "@types/ws": "^8.18.2",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1",
-    "workbox-strategies": "^7.4.1"
+    "workbox-strategies": "^7.4.1",
+    "ws": "^8.23.4"
   }
 }

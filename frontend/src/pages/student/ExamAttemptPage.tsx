@@ -371,10 +371,10 @@ export default function ExamAttemptPage() {
   const getPaletteColor = (state: string): string => {
     switch (state) {
       case ANSWER_STATES.NOT_VISITED: return 'bg-secondary text-muted-foreground border border-border';
-      case ANSWER_STATES.NOT_ANSWERED: return 'bg-[#b0183a]/10 text-[#9f1239] dark:text-[#fda4af] border border-[#b0183a]/35';
-      case ANSWER_STATES.ANSWERED: return 'bg-[#15803d] text-white border border-[#15803d]';
-      case ANSWER_STATES.MARKED_FOR_REVIEW: return 'bg-[#1d4ed8]/10 text-[#1d4ed8] dark:text-[#93c5fd] border border-[#1d4ed8]/35';
-      case ANSWER_STATES.ANSWERED_AND_MARKED: return 'bg-[#1d4ed8] text-white border border-[#1d4ed8]';
+      case ANSWER_STATES.NOT_ANSWERED: return 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/35';
+      case ANSWER_STATES.ANSWERED: return 'bg-pine-600 text-white border border-pine-600';
+      case ANSWER_STATES.MARKED_FOR_REVIEW: return 'bg-harbour-500/10 text-harbour-600 dark:text-harbour-300 border border-harbour-500/35';
+      case ANSWER_STATES.ANSWERED_AND_MARKED: return 'bg-harbour-500 text-white border border-harbour-500';
       default: return 'bg-secondary text-muted-foreground border border-border';
     }
   };
@@ -522,7 +522,7 @@ export default function ExamAttemptPage() {
                   </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" size="sm" className="text-[#1d4ed8] dark:text-[#93c5fd]" onClick={handleMarkForReview}>
+                  <Button variant="ghost" size="sm" className="text-harbour-600 dark:text-harbour-300" onClick={handleMarkForReview}>
                     <Flag className="h-4 w-4 mr-1" /> Mark for Review
                   </Button>
                   <Button variant="ghost" size="sm" onClick={handleClearResponse}>
@@ -555,19 +555,19 @@ export default function ExamAttemptPage() {
 
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-secondary border border-border" /> Not Visited</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#b0183a]/10 border border-[#b0183a]/35" /> Not Answered</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#15803d]" /> Answered</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#1d4ed8]/10 border border-[#1d4ed8]/35" /> Marked &amp; Review</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-[#1d4ed8]" /> Ans &amp; Marked</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-oxblood-500/10 border border-oxblood-500/35" /> Not Answered</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-pine-600" /> Answered</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-harbour-500/10 border border-harbour-500/35" /> Marked &amp; Review</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-harbour-500" /> Ans &amp; Marked</div>
           </div>
 
           <hr className="my-4 border-border" />
 
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>Total</span><span className="font-semibold tabular-nums">{summary.total}</span></div>
-            <div className="flex justify-between"><span>Answered</span><span className="font-semibold tabular-nums text-[#15803d] dark:text-[#4ade80]">{summary.answered}</span></div>
-            <div className="flex justify-between"><span>Not Answered</span><span className="font-semibold tabular-nums text-[#9f1239] dark:text-[#fda4af]">{summary.notAnswered}</span></div>
-            <div className="flex justify-between"><span>Marked for Review</span><span className="font-semibold tabular-nums text-[#1d4ed8] dark:text-[#93c5fd]">{summary.markedForReview}</span></div>
+            <div className="flex justify-between"><span>Answered</span><span className="font-semibold tabular-nums text-pine-700 dark:text-pine-300">{summary.answered}</span></div>
+            <div className="flex justify-between"><span>Not Answered</span><span className="font-semibold tabular-nums text-oxblood-600 dark:text-oxblood-300">{summary.notAnswered}</span></div>
+            <div className="flex justify-between"><span>Marked for Review</span><span className="font-semibold tabular-nums text-harbour-600 dark:text-harbour-300">{summary.markedForReview}</span></div>
           </div>
         </div>
       </div>

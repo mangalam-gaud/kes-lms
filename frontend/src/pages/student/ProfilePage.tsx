@@ -40,7 +40,7 @@ export default function ProfilePage() {
             <Avatar className="h-12 w-12 shrink-0 sm:h-14 sm:w-14">
               <AvatarImage src={user.profile.imageUrl} />
               <AvatarFallback className="bg-primary text-primary-foreground text-base font-semibold">
-                {getInitials(user.profile.firstName, user.profile.lastName)}
+                {getInitials(user.profile?.firstName, user.profile?.lastName, user.username)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 space-y-0.5">

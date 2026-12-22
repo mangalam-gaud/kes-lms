@@ -33,25 +33,25 @@ export default function Workload() {
   if (!workload) return <p className="text-center text-muted-foreground py-12">No data available</p>;
 
   const items = [
-    { label: 'Assigned Subjects', value: workload.subjectCount, icon: BookOpen, color: 'text-[#1d4ed8] dark:text-[#93c5fd]' },
-    { label: 'Assigned Batches', value: workload.batchCount, icon: Users, color: 'text-[#15803d] dark:text-[#4ade80]' },
-    { label: "Today's Classes", value: workload.todayLectures, icon: Calendar, color: 'text-slate-600 dark:text-slate-300' },
-    { label: 'Upcoming Classes', value: workload.upcomingLectures, icon: Clock, color: 'text-[#b45309] dark:text-[#fbbf24]' },
+    { label: 'Assigned Subjects', value: workload.subjectCount, icon: BookOpen, color: 'text-harbour-600 dark:text-harbour-300' },
+    { label: 'Assigned Batches', value: workload.batchCount, icon: Users, color: 'text-pine-600 dark:text-pine-400' },
+    { label: "Today's Classes", value: workload.todayLectures, icon: Calendar, color: 'text-foreground' },
+    { label: 'Upcoming Classes', value: workload.upcomingLectures, icon: Clock, color: 'text-brass-600 dark:text-brass-300' },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Workload Summary</h1>
+      <h1 className="font-display text-2xl font-medium tracking-tight">Workload Summary</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {items.map((item) => (
           <Card key={item.label}>
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-lg bg-background ${item.color}`}>
-                  <item.icon className="h-6 w-6" />
+                <div className={`p-3 rounded-md bg-secondary ${item.color}`}>
+                  <item.icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold">{item.value}</p>
+                  <p className="font-display text-3xl font-medium tabular-nums">{item.value}</p>
                   <p className="text-sm text-muted-foreground">{item.label}</p>
                 </div>
               </div>

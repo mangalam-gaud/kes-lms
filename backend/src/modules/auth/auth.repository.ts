@@ -1,14 +1,32 @@
 import { prisma } from '../../config/database';
 
+const AUTH_USER_SELECT = {
+  id: true,
+  username: true,
+  email: true,
+  passwordHash: true,
+  emailVerified: true,
+  mustChangePassword: true,
+  status: true,
+  failedLoginAttempts: true,
+  lockedUntil: true,
+  deletedAt: true,
+  role: {
+    select: { name: true },
+  },
+  teacherProfile: {
+    select: { id: true, firstName: true, lastName: true, profilePhoto: true },
+  },
+  studentProfile: {
+    select: { id: true, firstName: true, lastName: true, profilePhoto: true },
+  },
+} as const;
+
 export class AuthRepository {
   async findUserByUsername(username: string) {
     const user = await prisma.user.findUnique({
       where: { username },
-      include: {
-        role: true,
-        teacherProfile: true,
-        studentProfile: true,
-      },
+      select: AUTH_USER_SELECT,
     });
     if (!user || user.deletedAt) return null;
     return user;
@@ -17,22 +35,14 @@ export class AuthRepository {
   async findUserByEmail(email: string) {
     return prisma.user.findUnique({
       where: { email },
-      include: {
-        role: true,
-        teacherProfile: true,
-        studentProfile: true,
-      },
+      select: AUTH_USER_SELECT,
     });
   }
 
   async findUserById(id: string) {
     return prisma.user.findUnique({
       where: { id },
-      include: {
-        role: true,
-        teacherProfile: true,
-        studentProfile: true,
-      },
+      select: AUTH_USER_SELECT,
     });
   }
 
@@ -98,6 +108,18 @@ export class AuthRepository {
     });
   }
 
+  async recordSuccessfulLogin(userId: string) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        failedLoginAttempts: 0,
+        status: 'ACTIVE',
+        lockedUntil: null,
+        lastLoginAt: new Date(),
+      },
+    });
+  }
+
   async updateLastLogin(userId: string) {
     return prisma.user.update({
       where: { id: userId },
@@ -117,9 +139,13 @@ export class AuthRepository {
     });
   }
 
-  async deactivateAllSessions(userId: string) {
+  async deactivateAllSessions(userId: string, excludeRefreshTokenHash?: string) {
     return prisma.userSession.updateMany({
-      where: { userId, revoked: false },
+      where: {
+        userId,
+        revoked: false,
+        ...(excludeRefreshTokenHash ? { refreshTokenHash: { not: excludeRefreshTokenHash } } : {}),
+      },
       data: { revoked: true },
     });
   }

@@ -41,7 +41,12 @@ export default function TeacherRecordingsPage() {
     } catch (err: any) { toast.error(err.message); }
   }
 
-  const sc: Record<string, string> = { PROCESSING: 'bg-yellow-500', AVAILABLE: 'bg-green-500', FAILED: 'bg-red-500', DELETED: 'bg-gray-500' };
+  const sc: Record<string, string> = {
+    PROCESSING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25',
+    AVAILABLE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25',
+    FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25',
+    DELETED: 'bg-secondary text-muted-foreground border border-border',
+  };
 
   function fmtDuration(s: number | null) { if (!s) return '-'; const m = Math.floor(s / 60); return `${m}m ${s % 60}s`; }
   function fmtSize(b: number | null) { if (!b) return '-'; return b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`; }
@@ -72,7 +77,7 @@ export default function TeacherRecordingsPage() {
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.lecture?.title || r.fileName}</TableCell>
                   <TableCell><span className="text-xs text-muted-foreground">{r.lecture?.subject?.name} / {r.lecture?.batch?.name}</span></TableCell>
-                  <TableCell><Badge className={`${sc[r.status] || 'bg-gray-500'} text-white`}>{r.status}</Badge></TableCell>
+                  <TableCell><Badge className={sc[r.status] || 'bg-secondary text-muted-foreground border border-border'}>{r.status}</Badge></TableCell>
                   <TableCell>{fmtDuration(r.duration)}</TableCell>
                   <TableCell>{fmtSize(r.storageSize)}</TableCell>
                   <TableCell className="text-right">

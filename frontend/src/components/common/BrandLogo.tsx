@@ -9,20 +9,28 @@ interface BrandLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { icon: 'h-8 w-8', text: 'text-[17px]', lms: 'text-[10px]', sub: 'text-[10px]' },
-  md: { icon: 'h-9 w-9', text: 'text-[19px]', lms: 'text-[11px]', sub: 'text-[11px]' },
-  lg: { icon: 'h-11 w-11', text: 'text-[22px]', lms: 'text-xs', sub: 'text-xs' },
-  xl: { icon: 'h-14 w-14', text: 'text-[26px]', lms: 'text-xs', sub: 'text-xs' },
+  sm: { icon: 'h-7 w-7', title: 'text-[15.5px]', sub: 'text-[11px]' },
+  md: { icon: 'h-7 w-7', title: 'text-[16.5px]', sub: 'text-[11.5px]' },
+  lg: { icon: 'h-8 w-8', title: 'text-[19px]', sub: 'text-xs' },
+  xl: { icon: 'h-10 w-10', title: 'text-[23px]', sub: 'text-xs' },
 } as const;
 
+/**
+ * K.E.S. Shroff College Open Folio Crest.
+ * Twin architectural book leaves inside a Prussian Cobalt badge with a Vermilion bookmark accent.
+ */
 export function BrandLogoMark({
   className,
-  variant = 'navy',
+  variant = 'dark',
 }: {
   className?: string;
-  variant?: 'navy' | 'ivory';
+  variant?: 'dark' | 'light';
 }) {
-  const isIvory = variant === 'ivory';
+  const isLight = variant === 'light';
+  const badgeFill = isLight ? '#FFFFFF' : '#1B3B6F';
+  const pageFill = isLight ? '#1B3B6F' : '#FFFFFF';
+  const ribbonFill = '#C84B31';
+
   return (
     <svg
       viewBox="0 0 64 64"
@@ -30,44 +38,13 @@ export function BrandLogoMark({
       aria-hidden="true"
       className={cn('shrink-0', className)}
     >
-      <rect
-        width="64"
-        height="64"
-        rx="14"
-        fill={isIvory ? '#FAF9F6' : '#0E1F3D'}
-      />
-      <rect
-        x="4"
-        y="4"
-        width="56"
-        height="56"
-        rx="11"
-        stroke={isIvory ? '#B88D35' : '#C9A24B'}
-        strokeOpacity={isIvory ? '0.55' : '0.42'}
-        strokeWidth="1.25"
-      />
-      {/* Rising scholarship beacon star */}
-      <path
-        d="M32 10L34.3 16.2L40.5 18.5L34.3 20.8L32 27L29.7 20.8L23.5 18.5L29.7 16.2L32 10Z"
-        fill={isIvory ? '#B88D35' : '#D4AF5A'}
-      />
-      {/* Open book left page */}
-      <path
-        d="M30.5 32.5C25.5 28.8 18.8 28.2 13 30.2V45.8C18.8 43.9 25.5 44.5 30.5 48.2V32.5Z"
-        fill={isIvory ? '#0E1F3D' : '#FFFFFF'}
-      />
-      {/* Open book right page */}
-      <path
-        d="M33.5 32.5C38.5 28.8 45.2 28.2 51 30.2V45.8C45.2 43.9 38.5 44.5 33.5 48.2V32.5Z"
-        fill={isIvory ? '#243B63' : '#DCE4F0'}
-      />
-      {/* Scholar gold spine underline */}
-      <path
-        d="M13 49.4C19.2 47.4 26 48 32 52C38 48 44.8 47.4 51 49.4"
-        stroke={isIvory ? '#B88D35' : '#C9A24B'}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <rect width="64" height="64" rx="14" fill={badgeFill} />
+      {/* Left open folio leaf */}
+      <polygon points="15,19 30.5,23 30.5,46 15,42" fill={pageFill} />
+      {/* Right open folio leaf */}
+      <polygon points="33.5,23 49,19 49,42 33.5,46" fill={pageFill} />
+      {/* Vermilion bookmark ribbon extending from the right leaf */}
+      <polygon points="40.5,14 45.5,14 45.5,25 43,23 40.5,25" fill={ribbonFill} />
     </svg>
   );
 }
@@ -85,37 +62,23 @@ export default function BrandLogo({
 
   return (
     <span className={cn('inline-flex items-center gap-2.5 select-none whitespace-nowrap', className)}>
-      <BrandLogoMark
-        variant={isLight ? 'ivory' : 'navy'}
-        className={cn(s.icon, 'shadow-sm ring-1 ring-black/5')}
-      />
+      <BrandLogoMark variant={isLight ? 'light' : 'dark'} className={s.icon} />
       {showWordmark && (
         <span className="flex flex-col leading-none">
-          <span className="inline-flex items-baseline gap-1.5">
-            <span
-              className={cn(
-                'font-serif font-semibold tracking-[-0.02em]',
-                isLight ? 'text-white' : isDark ? 'text-[#0E1F3D]' : 'text-foreground',
-                s.text
-              )}
-            >
-              KES
-            </span>
-            <span
-              className={cn(
-                'font-sans font-semibold tracking-[0.16em] uppercase',
-                isLight ? 'text-[#E5C97B]' : isDark ? 'text-[#9A7426]' : 'text-[#9A7426] dark:text-[#D4AF5A]',
-                s.lms
-              )}
-            >
-              LMS
-            </span>
+          <span
+            className={cn(
+              'font-display font-semibold tracking-[-0.025em]',
+              isLight ? 'text-white' : isDark ? 'text-[#141820]' : 'text-foreground',
+              s.title
+            )}
+          >
+            KES Shroff
           </span>
           {subtitle && (
             <span
               className={cn(
-                'mt-0.5 font-normal tracking-normal',
-                isLight ? 'text-white/70' : isDark ? 'text-[#5E6573]' : 'text-muted-foreground',
+                'mt-0.5 font-sans font-normal',
+                isLight ? 'text-white/65' : isDark ? 'text-[#5A6270]' : 'text-muted-foreground',
                 s.sub
               )}
             >

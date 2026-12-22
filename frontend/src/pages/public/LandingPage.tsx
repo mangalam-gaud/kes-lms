@@ -2,194 +2,168 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Calendar,
-  Check,
   ChevronDown,
-  ClipboardCheck,
-  Cpu,
   Download,
-  FileText,
-  GraduationCap,
-  LineChart,
   Loader2,
   Menu,
-  ShieldCheck,
-  Smartphone,
-  Video,
+  Radio,
   X,
-  Building2,
-  Landmark,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import BrandLogo from '@/components/common/BrandLogo';
+import AppearanceMenu from '@/components/common/AppearanceMenu';
 import SignInModal from '@/components/auth/SignInModal';
 import { DEMO_ACCOUNTS, type DemoAccount } from '@/components/auth/demoAccounts';
 import { openPWAInstallModal } from '@/components/PWAInstallPrompt';
 import { cn } from '@/lib/utils';
+import campusDeskPhoto from '@/assets/images/editorial_campus_desk_1797938016607.jpg';
+import seminarRoomPhoto from '@/assets/images/seminar_room_daylight_1797938017570.jpg';
 
-import studentsLibrary from '@/assets/images/students_library_collab_1797770975242.webp';
-import professorSeminar from '@/assets/images/professor_seminar_teaching_1797770975064.webp';
-import campusHero from '@/assets/images/campus_hero_architecture_1797770208617.webp';
-import campusLibraryHall from '@/assets/images/campus_library_hall_1797770208260.webp';
-import campusLectureStudio from '@/assets/images/campus_lecture_studio_1797770207629.webp';
-import campusColonnade from '@/assets/images/campus_courtyard_detail_1797770206877.webp';
+type PreviewRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
-const PROGRAMS = [
-  {
-    code: 'BCA',
-    department: 'Computer Science',
-    title: 'Bachelor of Computer Applications',
-    duration: '3 Years · Full-Time',
-    icon: Cpu,
-  },
-  {
-    code: 'B.Sc. IT',
-    department: 'Information Technology',
-    title: 'B.Sc. Information Technology',
-    duration: '3 Years · Full-Time',
-    icon: BookOpen,
-  },
-  {
-    code: 'B.Sc. DS',
-    department: 'Data Science & Analytics',
-    title: 'B.Sc. Data Science',
-    duration: '3 Years · Full-Time',
-    icon: LineChart,
-  },
-  {
-    code: 'B.Com. (Hons)',
-    department: 'Commerce & Accountancy',
-    title: 'B.Com. Honours in Finance',
-    duration: '3 Years · Full-Time',
-    icon: Landmark,
-  },
-] as const;
-
-type ShowcaseRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
-
-const WORKSPACES: Record<
-  ShowcaseRole,
+const WORKSPACE_VIEW: Record<
+  PreviewRole,
   {
     label: string;
-    eyebrow: string;
-    title: string;
-    description: string;
-    image: string;
-    imageAlt: string;
-    imageWidth: number;
-    imageHeight: number;
-    aspectClass: string;
-    objectPosition: string;
-    points: string[];
+    heading: string;
+    summary: string;
+    metrics: Array<{ label: string; value: string; note: string }>;
+    scheduleTitle: string;
+    schedule: Array<{ code: string; title: string; meta: string; time: string; live?: boolean }>;
+    progressTitle: string;
+    progress: Array<{ name: string; sub: string; pct: number }>;
     demoId: string;
     cta: string;
   }
 > = {
   STUDENT: {
-    label: 'Students',
-    eyebrow: 'Learner Workspace',
-    title: 'Stay effortlessly ahead of every lecture, deadline, and exam.',
-    description:
-      'A calm daily academic home designed so students spend less time hunting for links and more time actually learning.',
-    image: studentsLibrary,
-    imageAlt: 'University students collaborating in a sunlit reading hall',
-    imageWidth: 1200,
-    imageHeight: 670,
-    aspectClass: 'aspect-[16/9]',
-    objectPosition: 'object-[50%_42%]',
-    points: [
-      'Weekly timetable with live classes and session recordings',
-      'Subject-wise attendance tracking with early threshold alerts',
-      'Assignments, submission statuses, and graded feedback',
-      'Online examination portal with clear results history',
+    label: 'Student',
+    heading: 'Daily schedule, registers, and semester deadlines',
+    summary: 'Everything an enrolled student checks before a lecture or assessment.',
+    metrics: [
+      { label: 'Attendance', value: '88.4%', note: 'Above 75% norm' },
+      { label: 'Pending work', value: '2', note: 'Due this week' },
+      { label: 'Average score', value: '81.2%', note: 'Semester V internal' },
+      { label: 'Upcoming exams', value: '3', note: 'Next in 6 days' },
+    ],
+    scheduleTitle: "Today's lectures",
+    schedule: [
+      { code: 'BCA-501', title: 'Database Management Systems', meta: 'Prof. Mehta · Room B-204', time: 'Live', live: true },
+      { code: 'BCA-503', title: 'Software Engineering', meta: 'Prof. Kulkarni · Online room', time: '11:30 AM' },
+      { code: 'BCA-505', title: 'Web Technologies Lab', meta: 'Prof. Desai · Computer Lab 2', time: '02:00 PM' },
+    ],
+    progressTitle: 'Subject attendance standing',
+    progress: [
+      { name: 'Database Management Systems', sub: '23 of 25 attended', pct: 92 },
+      { name: 'Software Engineering', sub: '19 of 22 attended', pct: 86 },
+      { name: 'Web Technologies', sub: '17 of 18 attended', pct: 94 },
+      { name: 'Applied Statistics', sub: '14 of 18 attended', pct: 78 },
     ],
     demoId: 'student-aarav',
-    cta: 'Open Student demo (Aarav)',
+    cta: 'Launch student demo',
   },
   TEACHER: {
     label: 'Faculty',
-    eyebrow: 'Teaching Workspace',
-    title: 'Run batches, attendance, and assessments from one focused desk.',
-    description:
-      'Built for college faculty to streamline repetitive class logistics and keep attention on mentorship and instruction.',
-    image: professorSeminar,
-    imageAlt: 'Professor leading an engaging university seminar discussion',
-    imageWidth: 1000,
-    imageHeight: 747,
-    aspectClass: 'aspect-[4/3]',
-    objectPosition: 'object-[50%_22%]',
-    points: [
-      'Today’s class schedule, live teaching rooms, and recordings',
-      'Fast batch-wise attendance marking with automatic summaries',
-      'Publish assignments, review submissions, and track late work',
-      'Manage unit exams, pass/fail outcomes, and subject resources',
+    heading: 'Assigned batches, attendance marking, and grading queue',
+    summary: 'Run live classroom sessions and track submissions across assigned sections.',
+    metrics: [
+      { label: 'Assigned batches', value: '4', note: 'BCA & B.Sc. IT' },
+      { label: "Today's lectures", value: '3', note: 'One active now' },
+      { label: 'Pending reviews', value: '18', note: 'Across two tasks' },
+      { label: 'Batch attendance', value: '84.6%', note: 'Fourteen-day average' },
+    ],
+    scheduleTitle: 'Teaching timetable',
+    schedule: [
+      { code: 'TY-BCA', title: 'Database Management Systems', meta: '58 enrolled · Live classroom', time: 'Live', live: true },
+      { code: 'SY-IT', title: 'Computer Networks', meta: '62 enrolled · Lab 1', time: '12:00 PM' },
+      { code: 'TY-BCA', title: 'SQL Practical Evaluation', meta: '29 submissions waiting', time: '03:15 PM' },
+    ],
+    progressTitle: 'Submission completion by batch',
+    progress: [
+      { name: 'TY-BCA Assignment 3', sub: '41 of 58 submitted', pct: 71 },
+      { name: 'SY-IT Subnetting Quiz', sub: '56 of 62 graded', pct: 90 },
+      { name: 'TY-B Normalization Sheet', sub: '49 of 55 submitted', pct: 89 },
+      { name: 'FY-A Lab Record 2', sub: '51 of 60 submitted', pct: 85 },
     ],
     demoId: 'faculty',
-    cta: 'Open Faculty demo (Nikhil)',
+    cta: 'Launch faculty demo',
   },
   ADMIN: {
-    label: 'Administration',
-    eyebrow: 'Campus Operations',
-    title: 'Clear institutional oversight across every department and term.',
-    description:
-      'Coordinate academic years, programs, timetables, notices, and role-based access from one cohesive governance console.',
-    image: campusColonnade,
-    imageAlt: 'Limestone campus colonnade walkway in soft daylight',
-    imageWidth: 960,
-    imageHeight: 717,
-    aspectClass: 'aspect-[4/3]',
-    objectPosition: 'object-center',
-    points: [
-      'Manage departments, programs, subjects, and active batches',
-      'Monitor campus-wide attendance health and exam trends',
-      'Publish targeted notices for students, faculty, or all users',
-      'Maintain clean role-based access and academic records',
+    label: 'Administrator',
+    heading: 'Institute operations, attendance alerts, and service checks',
+    summary: 'Oversight across undergraduate departments, faculty allocations, and uptime.',
+    metrics: [
+      { label: 'Enrolled students', value: '1,284', note: 'Four degree programmes' },
+      { label: 'Campus attendance', value: '83.9%', note: '12 below 75%' },
+      { label: 'Submission rate', value: '91.4%', note: 'Current term' },
+      { label: 'Exam pass rate', value: '88.7%', note: 'Last evaluated cycle' },
+    ],
+    scheduleTitle: 'Department schedules & services',
+    schedule: [
+      { code: 'RTC', title: 'Live Classroom Media Nodes', meta: '3 active rooms · 142 connected', time: 'Healthy', live: true },
+      { code: 'EXAM', title: 'Semester V Internal Tests', meta: 'Schedule published to batches', time: 'Active' },
+      { code: 'MAIL', title: 'Campus Notice Dispatch', meta: 'Circulars and fee reminders', time: 'Ready' },
+    ],
+    progressTitle: 'Attendance compliance by department',
+    progress: [
+      { name: 'Bachelor of Computer Applications', sub: '342 active students', pct: 88 },
+      { name: 'B.Sc. Information Technology', sub: '318 active students', pct: 85 },
+      { name: 'B.Sc. Data Science', sub: '214 active students', pct: 91 },
+      { name: 'B.Com. Honours', sub: '410 active students', pct: 80 },
     ],
     demoId: 'admin',
-    cta: 'Open Admin demo',
+    cta: 'Launch admin demo',
   },
 };
 
-const CORE_CAPABILITIES = [
+const CAPABILITIES = [
   {
-    icon: Video,
-    title: 'Live Classes & Archives',
-    description: 'Join scheduled sessions and revisit recorded lectures organized cleanly by subject and batch.',
+    num: '01',
+    title: 'Browser-native live classrooms & session archives',
+    desc: 'Faculty launch scheduled lectures directly from the timetable with built-in audio, video, and automatic recording links filed back under each subject.',
   },
   {
-    icon: ClipboardCheck,
-    title: 'Attendance Discipline',
-    description: 'Transparent daily registers and early alerts help students and faculty stay on track all term.',
+    num: '02',
+    title: 'Daily attendance registers tied to the 75% threshold',
+    desc: 'Roll-call entries update subject-level percentages immediately and flag students slipping below university eligibility before internal assessments.',
   },
   {
-    icon: FileText,
-    title: 'Assignments & Grading',
-    description: 'Structured coursework briefs, timely submissions, and graded evaluation in one clean timeline.',
+    num: '03',
+    title: 'Timed assessments & structured assignment grading',
+    desc: 'Students navigate question palettes with autosaved responses while faculty review, grade, and publish internal score transcripts.',
   },
   {
-    icon: Calendar,
-    title: 'Exams & Timetables',
-    description: 'Integrated semester schedules, timed assessments, and instant pass/fail performance views.',
+    num: '04',
+    title: 'Department timetables, notices, and offline install',
+    desc: 'Weekly schedules, holidays, announcements, and downloaded reading sheets stay organized across mobile and desktop browsers as an installable web app.',
   },
+] as const;
+
+const PROGRAMMES = [
+  { code: 'BCA', name: 'Bachelor of Computer Applications', department: 'Computer Science', duration: '3 years', semesters: '6' },
+  { code: 'BSC-IT', name: 'B.Sc. Information Technology', department: 'Information Systems', duration: '3 years', semesters: '6' },
+  { code: 'BSC-DS', name: 'B.Sc. Data Science & Analytics', department: 'Quantitative Studies', duration: '3 years', semesters: '6' },
+  { code: 'BCOM-H', name: 'B.Com. Honours (Finance & Accounting)', department: 'Commerce', duration: '3 years', semesters: '6' },
 ] as const;
 
 const FAQS = [
   {
-    q: 'How can I explore the portal right away?',
-    a: 'Click Sign in to open the login dialog, then select any one-click demo profile (Admin, Nikhil for Faculty, or Aarav and Meera for Students) to enter a live workspace.',
+    q: 'Can I preview the platform without an account?',
+    a: 'Yes. Select any role below or open the sign-in screen to enter pre-configured Student, Faculty, or Admin workspaces in one click.',
   },
   {
-    q: 'Can I install KES LMS on my phone or laptop?',
-    a: 'Yes. Select Install App in the top navigation or footer to add KES LMS to your home screen or desktop dock for full-screen launch and offline access to cached schedules.',
+    q: 'How are student and faculty credentials issued?',
+    a: 'The college office provisions official accounts for enrolled students, faculty, and administrative staff. Prospective users can also request access from the registration page.',
   },
   {
-    q: 'Who receives official college portal accounts?',
-    a: 'Enrolled students, faculty members, and authorized administrators of K.E.S. Shroff College receive individual accounts issued by the college office.',
+    q: 'Does the portal work on phones as well as laptops?',
+    a: 'Yes. Every timetable, classroom, and exam view is responsive and can be added to your phone or desktop home screen via the Progressive Web App installer.',
   },
   {
-    q: 'What if I forget my account password?',
-    a: 'Use the Forgot password link inside the sign-in dialog and enter your registered institute email to receive password recovery instructions.',
+    q: 'What should I do if I forget my password?',
+    a: 'Open Sign in and select Forgot password to receive a reset link at your registered institute email address.',
   },
 ] as const;
 
@@ -197,16 +171,18 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const { isAuthenticated, user, login, isLoading } = useAuth();
   const [signInOpen, setSignInOpen] = useState(false);
-  const [modalRole, setModalRole] = useState<'ADMIN' | 'TEACHER' | 'STUDENT' | null>(null);
+  const [modalRole, setModalRole] = useState<PreviewRole | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeWorkspace, setActiveWorkspace] = useState<ShowcaseRole>('STUDENT');
+  const [activeRole, setActiveRole] = useState<PreviewRole>('STUDENT');
   const [openFaq, setOpenFaq] = useState<number>(0);
   const [busyDemoId, setBusyDemoId] = useState<string | null>(null);
+  const [deskImgFailed, setDeskImgFailed] = useState(false);
+  const [roomImgFailed, setRoomImgFailed] = useState(false);
 
   const portalPath =
     isAuthenticated && user?.role ? `/${user.role.toLowerCase()}/dashboard` : null;
 
-  const openSignIn = (role: 'ADMIN' | 'TEACHER' | 'STUDENT' | null = null) => {
+  const openSignIn = (role: PreviewRole | null = null) => {
     setModalRole(role);
     setSignInOpen(true);
   };
@@ -215,8 +191,12 @@ export default function LandingPage() {
     setBusyDemoId(account.id);
     try {
       const result = await login(account.username, account.password);
-      const payload = result.payload as { mustChangePassword?: boolean; user?: { role?: string } } | string;
-      if (result.meta.requestStatus === 'fulfilled' && typeof payload === 'object' && payload?.user?.role) {
+      const payload = result.payload as { user?: { role?: string } } | string;
+      if (
+        result.meta.requestStatus === 'fulfilled' &&
+        typeof payload === 'object' &&
+        payload?.user?.role
+      ) {
         navigate(`/${payload.user.role.toLowerCase()}/dashboard`, { replace: true });
       } else {
         openSignIn(account.role);
@@ -228,58 +208,57 @@ export default function LandingPage() {
     }
   };
 
-  const currentWorkspace = WORKSPACES[activeWorkspace];
+  const launchDemoById = (id: string, fallbackRole: PreviewRole) => {
+    const demo = DEMO_ACCOUNTS.find((a) => a.id === id);
+    if (demo) void handleDirectDemo(demo);
+    else openSignIn(fallbackRole);
+  };
+
+  const currentView = WORKSPACE_VIEW[activeRole];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0E1F3D] font-sans selection:bg-[#0E1F3D] selection:text-white">
-      {/* Prestigious Sticky Header */}
-      <header className="sticky top-0 z-40 h-[72px] border-b border-[#E4E2DC]/90 bg-[#FAF9F6]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground">
+      {/* Strict 3-Zone Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-8 px-5 sm:px-8">
           <Link to="/" className="shrink-0 whitespace-nowrap transition-opacity hover:opacity-85">
-            <BrandLogo size="md" tone="dark" subtitle="K.E.S. Shroff College" />
+            <BrandLogo size="md" />
           </Link>
 
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-8 text-[14px] font-medium text-[#475569]"
+            className="hidden items-center gap-7 text-[13.5px] font-medium text-muted-foreground md:flex"
           >
-            <a href="#programs" className="whitespace-nowrap transition-colors hover:text-[#0E1F3D]">
-              Programs
+            <a href="#workspace" className="whitespace-nowrap shrink-0 underline-offset-4 hover:text-foreground hover:underline">
+              Workspace
             </a>
-            <a href="#workspaces" className="whitespace-nowrap transition-colors hover:text-[#0E1F3D]">
-              Workspaces
+            <a href="#curriculum" className="whitespace-nowrap shrink-0 underline-offset-4 hover:text-foreground hover:underline">
+              Capabilities
             </a>
-            <a href="#campus" className="whitespace-nowrap transition-colors hover:text-[#0E1F3D]">
-              Campus Life
+            <a href="#departments" className="whitespace-nowrap shrink-0 underline-offset-4 hover:text-foreground hover:underline">
+              Departments
             </a>
-            <a href="#faq" className="whitespace-nowrap transition-colors hover:text-[#0E1F3D]">
-              FAQ
+            <a href="#support" className="whitespace-nowrap shrink-0 underline-offset-4 hover:text-foreground hover:underline">
+              Support
             </a>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={openPWAInstallModal}
-              className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#D8D5CE] bg-white px-3.5 text-xs font-semibold text-[#0E1F3D] whitespace-nowrap transition-colors hover:border-[#0E1F3D]/40 hover:bg-[#F5F4F0]"
-            >
-              <Download className="h-3.5 w-3.5 text-[#1D4ED8]" />
-              <span>Install App</span>
-            </button>
+            <AppearanceMenu align="right" compact />
 
             {portalPath ? (
               <Link
                 to={portalPath}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0E1F3D] px-4 text-sm font-medium text-white whitespace-nowrap shadow-sm transition-colors hover:bg-[#17305C]"
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
               >
-                <span>Dashboard</span>
+                <span>Open portal</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => openSignIn(null)}
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-[#0E1F3D] px-4 text-sm font-medium text-white whitespace-nowrap shadow-sm transition-colors hover:bg-[#17305C]"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
               >
                 Sign in
               </button>
@@ -289,7 +268,7 @@ export default function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4E2DC] bg-white text-[#0E1F3D] md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground md:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -297,19 +276,19 @@ export default function LandingPage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-b border-[#E4E2DC] bg-white px-5 py-4 shadow-lg md:hidden">
-            <nav className="flex flex-col space-y-1 text-sm font-medium">
+          <div className="border-t border-border bg-card px-5 py-3 md:hidden">
+            <nav className="flex flex-col space-y-1 text-sm">
               {[
-                { label: 'Programs', href: '#programs' },
-                { label: 'Workspaces', href: '#workspaces' },
-                { label: 'Campus Life', href: '#campus' },
-                { label: 'FAQ', href: '#faq' },
+                { label: 'Workspace', href: '#workspace' },
+                { label: 'Capabilities', href: '#curriculum' },
+                { label: 'Departments', href: '#departments' },
+                { label: 'Support', href: '#support' },
               ].map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-[#374151] transition-colors hover:bg-[#FAF9F6] hover:text-[#0E1F3D]"
+                  className="rounded-md px-3 py-2 text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   {link.label}
                 </a>
@@ -320,10 +299,10 @@ export default function LandingPage() {
                   setMobileMenuOpen(false);
                   openPWAInstallModal();
                 }}
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[#1D4ED8] transition-colors hover:bg-[#EFF6FF]"
+                className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 <Download className="h-4 w-4" />
-                <span>Install App</span>
+                <span>Install app</span>
               </button>
             </nav>
           </div>
@@ -331,558 +310,492 @@ export default function LandingPage() {
       </header>
 
       <main>
-        {/* Flagship Editorial Academic Hero */}
-        <section className="relative overflow-hidden border-b border-[#E4E2DC]">
-          {/* Ultra-subtle architectural grid */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(14,31,61,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(14,31,61,0.035)_1px,transparent_1px)] bg-[size:64px_64px]"
-          />
+        {/* Hero: Left-Aligned Editorial Split + Real Study Photography */}
+        <section className="mx-auto max-w-[1240px] px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="flex flex-col justify-between lg:col-span-6 lg:py-2">
+              <div>
+                <p className="text-[13px] font-medium text-muted-foreground">
+                  K.E.S. Shroff College of Arts &amp; Commerce · Mumbai
+                </p>
 
-          <div className="relative mx-auto max-w-[1280px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-24">
-            <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-              <div className="flex flex-col justify-center space-y-7 lg:col-span-6">
-                <div className="space-y-5">
-                  <div className="animate-fade-up inline-flex items-center gap-3">
-                    <span className="h-px w-8 bg-[#C9A24B]" aria-hidden="true" />
-                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9A7426]">
-                      K.E.S. Shroff College · Academic Term 2025–26
-                    </span>
-                  </div>
+                <h1 className="animate-fade-up mt-4 max-w-xl font-display text-[clamp(2.35rem,4.3vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-foreground">
+                  Coursework, attendance, and live classes in one academic ledger.
+                </h1>
 
-                  <h1 className="animate-fade-up-delay-1 font-serif text-[clamp(2rem,4.6vw,4rem)] font-medium leading-[1.06] tracking-[-0.025em] text-[#0E1F3D]">
-                    Where academic clarity meets everyday momentum.
-                  </h1>
+                <p className="animate-fade-up-delay-1 mt-5 max-w-lg text-[16px] leading-[1.6] text-muted-foreground">
+                  A structured learning portal connecting undergraduate schedules, daily registers, online exams, and lecture recordings for students, faculty, and department offices.
+                </p>
 
-                  <p className="animate-fade-up-delay-2 max-w-[50ch] text-[16px] leading-[1.7] text-[#475569]">
-                    A distinguished digital campus bringing lectures, timetables, attendance, coursework, and examinations together for students, faculty, and academic leaders.
-                  </p>
-                </div>
-
-                <div className="animate-fade-up-delay-2 flex flex-wrap items-center gap-3.5">
+                <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3">
                   {portalPath ? (
                     <Link
                       to={portalPath}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0E1F3D] px-6 text-sm font-medium text-white shadow-sm whitespace-nowrap transition-all hover:bg-[#17305C] hover:shadow-md"
+                      className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-[14px] font-medium text-primary-foreground whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
                     >
-                      <span>Open dashboard</span>
+                      <span>Continue to dashboard</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openSignIn(null)}
+                        className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-[14px] font-medium text-primary-foreground whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
+                      >
+                        <span>Sign in to portal</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => launchDemoById('student-aarav', 'STUDENT')}
+                        disabled={isLoading}
+                        className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-5 text-[14px] font-medium text-foreground whitespace-nowrap shrink-0 transition-colors hover:bg-secondary disabled:opacity-60"
+                      >
+                        {busyDemoId === 'student-aarav' && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <span>Try Student Demo</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {!portalPath && (
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
+                    <span>Direct workspace preview:</span>
                     <button
                       type="button"
-                      onClick={() => openSignIn(null)}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0E1F3D] px-6 text-sm font-medium text-white shadow-sm whitespace-nowrap transition-all hover:bg-[#17305C] hover:shadow-md"
+                      onClick={() => launchDemoById('faculty', 'TEACHER')}
+                      disabled={isLoading}
+                      className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
                     >
-                      <span>Enter Campus Portal</span>
-                      <ArrowRight className="h-4 w-4" />
+                      Faculty demo
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={openPWAInstallModal}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#D8D5CE] bg-white px-5 text-sm font-medium text-[#0E1F3D] whitespace-nowrap transition-colors hover:border-[#0E1F3D]/40 hover:bg-[#F5F4F0]"
-                  >
-                    <Download className="h-4 w-4 text-[#1D4ED8]" />
-                    <span>Install App</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="animate-fade-up-delay-1 lg:col-span-6">
-                <div className="relative">
-                  {/* Soft decorative corner accent frame */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-2xl border border-[#C9A24B]/35 sm:block"
-                  />
-
-                  <figure className="relative overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white p-2 shadow-xl">
-                    <div className="overflow-hidden rounded-xl aspect-[16/9]">
-                      <img
-                        src={campusHero}
-                        alt="Sunlit stone courtyard and modern glass academic pavilion"
-                        width={1280}
-                        height={714}
-                        loading="eager"
-                        decoding="async"
-                        className="h-full w-full object-cover object-center"
-                      />
-                    </div>
-                    <figcaption className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-xs">
-                      <span className="font-serif italic text-[#475569]">
-                        Sunlit campus courtyard · Academic pavilion
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#0E1F3D]">
-                        <GraduationCap className="h-3.5 w-3.5 text-[#9A7426]" />
-                        <span>4 Programs · 3 Portals</span>
-                      </span>
-                    </figcaption>
-                  </figure>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Core Academic Capabilities Bar */}
-        <section className="border-b border-[#E4E2DC] bg-white">
-          <div className="mx-auto grid max-w-[1280px] gap-px bg-[#E4E2DC] sm:grid-cols-2 lg:grid-cols-4">
-            {CORE_CAPABILITIES.map((cap) => (
-              <div key={cap.title} className="bg-white p-7 sm:p-8">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E1F3D] text-[#E5C97B]">
-                  <cap.icon className="h-[18px] w-[18px]" />
-                </span>
-                <h2 className="mt-4 font-serif text-lg font-medium text-[#0E1F3D]">
-                  {cap.title}
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5E6573]">
-                  {cap.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Academic Programs Directory */}
-        <section id="programs" className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-xl">
-              <div className="flex items-center gap-3">
-                <span className="h-px w-6 bg-[#C9A24B]" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A7426]">
-                  Academic Programs
-                </span>
-              </div>
-              <h2 className="mt-3 font-serif text-3xl sm:text-[40px] font-medium leading-[1.12] tracking-[-0.025em] text-[#0E1F3D]">
-                Four departments united under one portal
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#5E6573]">
-              Every degree program maintains organized subjects, dedicated faculty batches, timetables, and assessment records.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PROGRAMS.map((program) => (
-              <div
-                key={program.code}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E4E2DC] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E1F3D]/30 hover:shadow-lg"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FAF9F6] text-[#0E1F3D] ring-1 ring-[#E4E2DC] transition-colors group-hover:bg-[#0E1F3D] group-hover:text-[#E5C97B] group-hover:ring-[#0E1F3D]">
-                      <program.icon className="h-[18px] w-[18px]" />
-                    </span>
-                    <span className="font-mono text-xs font-medium text-[#9A7426]">
-                      {program.code}
-                    </span>
+                    <span aria-hidden="true">/</span>
+                    <button
+                      type="button"
+                      onClick={() => launchDemoById('admin', 'ADMIN')}
+                      disabled={isLoading}
+                      className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      Admin demo
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <button
+                      type="button"
+                      onClick={openPWAInstallModal}
+                      className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Install app</span>
+                    </button>
                   </div>
-                  <h3 className="mt-5 font-serif text-xl font-medium leading-snug text-[#0E1F3D]">
-                    {program.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs font-medium text-[#1D4ED8]">
-                    {program.department}
+                )}
+              </div>
+
+              {/* Clean Tabular Summary Strip — Hairline Divider, No Cards */}
+              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-border pt-6">
+                <div>
+                  <p className="font-display text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+                    4
+                  </p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
+                    Undergraduate degree programmes
                   </p>
                 </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[#EAE8E2] pt-4 text-xs text-[#64748B]">
-                  <span>{program.duration}</span>
-                  <Building2 className="h-3.5 w-3.5 text-[#94A3B8]" />
+                <div>
+                  <p className="font-display text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+                    75%
+                  </p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
+                    Automated eligibility tracking
+                  </p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+                    6
+                  </p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
+                    Semesters per cohort record
+                  </p>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* Right Framed Editorial Photography */}
+            <div className="relative min-h-[340px] overflow-hidden rounded-lg border border-border bg-secondary lg:col-span-6 lg:min-h-[490px]">
+              {!deskImgFailed ? (
+                <img
+                  src={campusDeskPhoto}
+                  alt="University study desk with linen-bound textbook and handwritten grid notes by a sunlit campus window"
+                  referrerPolicy="no-referrer"
+                  onError={() => setDeskImgFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-brand-50 to-secondary p-8 text-center">
+                  <BookOpen className="h-8 w-8 text-primary" />
+                  <p className="mt-3 font-display text-lg font-medium text-foreground">
+                    K.E.S. Shroff Academic Workspace
+                  </p>
+                </div>
+              )}
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-6 pb-5 pt-16 text-white">
+                <p className="text-[12.5px] text-white/80">
+                  Academic Term 2025–2026 · Kandivali West, Mumbai
+                </p>
+                <p className="mt-0.5 font-display text-[17px] font-medium text-white">
+                  Built for daily lectures, registers, and internal evaluation
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Interactive Role Workspaces Showcase */}
-        <section id="workspaces" className="border-y border-[#E4E2DC] bg-white">
-          <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        {/* Interactive Role Ledger on Tonal Mineral Plane — Open Hairline Layout, Zero Fake Browser Dots */}
+        <section id="workspace" className="border-y border-border bg-secondary">
+          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-22">
+            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div className="max-w-xl">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-6 bg-[#C9A24B]" aria-hidden="true" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A7426]">
-                    Dedicated Workspaces
-                  </span>
-                </div>
-                <h2 className="mt-3 font-serif text-3xl sm:text-[40px] font-medium leading-[1.12] tracking-[-0.025em] text-[#0E1F3D]">
-                  Tailored for every role on campus
+                <h2 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[34px]">
+                  Structured views for every campus role
                 </h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+                  Switch between Student, Faculty, and Administrator views to inspect the live workspace layout.
+                </p>
               </div>
 
               <div
                 role="tablist"
-                aria-label="Workspace roles"
-                className="inline-flex max-w-full overflow-x-auto scrollbar-hide rounded-xl border border-[#E4E2DC] bg-[#FAF9F6] p-1 self-start"
+                aria-label="Inspect role workspace"
+                className="inline-flex w-fit items-center gap-1 rounded-md border border-border bg-card p-1"
               >
                 {(['STUDENT', 'TEACHER', 'ADMIN'] as const).map((role) => {
-                  const active = activeWorkspace === role;
+                  const active = activeRole === role;
                   return (
                     <button
                       key={role}
                       role="tab"
-                      aria-selected={active}
                       type="button"
-                      onClick={() => setActiveWorkspace(role)}
+                      aria-selected={active}
+                      onClick={() => setActiveRole(role)}
                       className={cn(
-                        'rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-all sm:px-4',
+                        'rounded px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors',
                         active
-                          ? 'bg-[#0E1F3D] text-white shadow-sm'
-                          : 'text-[#5E6573] hover:text-[#0E1F3D]'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
-                      {WORKSPACES[role].label}
+                      {WORKSPACE_VIEW[role].label}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-              <div className="lg:col-span-6">
-                <div
-                  className={cn(
-                    'overflow-hidden rounded-2xl border border-[#E4E2DC] bg-[#FAF9F6] shadow-md',
-                    currentWorkspace.aspectClass
-                  )}
-                >
-                  <img
-                    src={currentWorkspace.image}
-                    alt={currentWorkspace.imageAlt}
-                    width={currentWorkspace.imageWidth}
-                    height={currentWorkspace.imageHeight}
-                    loading="lazy"
-                    decoding="async"
-                    className={cn(
-                      'h-full w-full object-cover transition-transform duration-500',
-                      currentWorkspace.objectPosition
-                    )}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-6 lg:col-span-6">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
-                    {currentWorkspace.eyebrow}
+            {/* Single Clean Sheet — Divided by Hairlines, Not Box Cages */}
+            <div className="mt-8 overflow-hidden rounded-lg border border-border bg-card">
+              {/* Role Banner Header */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-5">
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-medium text-muted-foreground">
+                    {currentView.label} view · {currentView.summary}
                   </p>
-                  <h3 className="mt-2 font-serif text-2xl sm:text-[32px] font-medium leading-[1.18] tracking-[-0.02em] text-[#0E1F3D]">
-                    {currentWorkspace.title}
+                  <h3 className="mt-1 font-display text-[20px] font-semibold tracking-[-0.02em] text-foreground">
+                    {currentView.heading}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#475569]">
-                    {currentWorkspace.description}
-                  </p>
                 </div>
-
-                <ul className="space-y-3 border-t border-[#EAE8E2] pt-5">
-                  {currentWorkspace.points.map((point) => (
-                    <li key={point} className="flex items-start gap-3 text-sm text-[#334155]">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0D7A5F]/10 text-[#0D7A5F]">
-                        <Check className="h-3 w-3" />
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => {
-                      const demo = DEMO_ACCOUNTS.find((a) => a.id === currentWorkspace.demoId);
-                      if (demo) void handleDirectDemo(demo);
-                      else openSignIn(activeWorkspace);
-                    }}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0E1F3D] px-6 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#17305C] disabled:opacity-60"
-                  >
-                    {busyDemoId === currentWorkspace.demoId && (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    )}
-                    <span>{currentWorkspace.cta}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-
-                  <Link
-                    to="/signup"
-                    className="text-sm font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
-                  >
-                    Request official account
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Campus Life Editorial Bento + PWA App Card */}
-        <section id="campus" className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-          <div className="max-w-xl">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-6 bg-[#C9A24B]" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A7426]">
-                Campus Environment
-              </span>
-            </div>
-            <h2 className="mt-3 font-serif text-3xl sm:text-[40px] font-medium leading-[1.12] tracking-[-0.025em] text-[#0E1F3D]">
-              Designed for calm, focused study everywhere
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            {/* Large library card */}
-            <figure className="flex flex-col overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white lg:col-span-7">
-              <div className="overflow-hidden aspect-[4/3] lg:flex-1">
-                <img
-                  src={campusLibraryHall}
-                  alt="Quiet contemporary reading hall with oak desks and tall daylight windows"
-                  width={1100}
-                  height={821}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-              <figcaption className="flex flex-col gap-1 border-t border-[#EAE8E2] p-6">
-                <span className="font-serif text-xl font-medium text-[#0E1F3D]">
-                  Organized Study Commons
-                </span>
-                <span className="text-sm text-[#5E6573]">
-                  Readings, unit notes, recordings, and coursework gathered cleanly under each enrolled subject.
-                </span>
-              </figcaption>
-            </figure>
-
-            <div className="flex flex-col gap-6 lg:col-span-5">
-              {/* Lecture studio card */}
-              <figure className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white">
-                <div className="overflow-hidden aspect-[4/3]">
-                  <img
-                    src={campusLectureStudio}
-                    alt="Minimalist wood university seminar room with skylight"
-                    width={960}
-                    height={717}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-                <figcaption className="border-t border-[#EAE8E2] p-5">
-                  <p className="font-serif text-lg font-medium text-[#0E1F3D]">
-                    Live &amp; Recorded Sessions
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5E6573]">
-                    Never miss a concept—every lecture links directly to schedules and replay archives.
-                  </p>
-                </figcaption>
-              </figure>
-
-              {/* Installable Mobile App Highlight Card */}
-              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#0E1F3D] p-6 text-white shadow-lg">
-                <div>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#E5C97B] ring-1 ring-[#D4AF5A]/40">
-                    <Smartphone className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 font-serif text-2xl font-medium text-white">
-                    Take KES LMS with you
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/75">
-                    Install our lightweight web app on iOS, Android, or desktop for instant launch, full-screen focus, and offline access to cached schedules.
-                  </p>
-                </div>
-
                 <button
                   type="button"
-                  onClick={openPWAInstallModal}
-                  className="mt-6 inline-flex h-10 w-fit items-center gap-2 rounded-lg bg-[#E5C97B] px-4 text-sm font-semibold text-[#0E1F3D] transition-colors hover:bg-[#F0D995]"
+                  onClick={() => launchDemoById(currentView.demoId, activeRole)}
+                  disabled={isLoading}
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-4 text-[13px] font-medium text-foreground whitespace-nowrap shrink-0 transition-colors hover:bg-secondary disabled:opacity-60"
                 >
-                  <Download className="h-4 w-4" />
-                  <span>Install Web App</span>
+                  {busyDemoId === currentView.demoId && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{currentView.cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </div>
 
-            {/* Bottom wide colonnade banner */}
-            <div className="grid items-center overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white md:grid-cols-12 lg:col-span-12">
-              <div className="overflow-hidden aspect-[4/3] md:aspect-auto md:h-full md:col-span-5">
-                <img
-                  src={campusColonnade}
-                  alt="Limestone campus colonnade walkway in soft daylight"
-                  width={960}
-                  height={717}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-              <div className="flex flex-col justify-center gap-4 p-7 sm:p-10 md:col-span-7">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#0D7A5F]">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>Institutional Trust</span>
-                </div>
-                <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#0E1F3D]">
-                  Strictly separated roles for students, faculty, and administration.
-                </h3>
-                <p className="max-w-[58ch] text-sm leading-relaxed text-[#475569]">
-                  Every portal view stays scoped strictly to its verified academic role, protecting institutional records, grades, and daily attendance integrity across the college.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Frequently Asked Questions */}
-        <section id="faq" className="border-t border-[#E4E2DC] bg-white">
-          <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-            <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-              <div className="space-y-4 lg:col-span-4">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-6 bg-[#C9A24B]" aria-hidden="true" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A7426]">
-                    Support
-                  </span>
-                </div>
-                <h2 className="font-serif text-3xl font-medium tracking-[-0.025em] text-[#0E1F3D]">
-                  Common questions
-                </h2>
-                <p className="text-sm leading-relaxed text-[#5E6573]">
-                  Everything students, faculty, and campus offices need to get started quickly.
-                </p>
+              {/* Unboxed 4-Metric Hairline Strip */}
+              <div className="grid grid-cols-2 divide-y divide-border border-b border-border sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                {currentView.metrics.map((m) => (
+                  <div key={m.label} className="px-6 py-4">
+                    <p className="text-[12px] text-muted-foreground">{m.label}</p>
+                    <p className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                      {m.value}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">{m.note}</p>
+                  </div>
+                ))}
               </div>
 
-              <div className="divide-y divide-[#E4E2DC] border-y border-[#E4E2DC] lg:col-span-8">
-                {FAQS.map((item, idx) => {
-                  const open = openFaq === idx;
-                  return (
-                    <div key={item.q}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(open ? -1 : idx)}
-                        aria-expanded={open}
-                        className="flex w-full items-center justify-between gap-6 py-5 text-left"
+              {/* Open 2-Column Content */}
+              <div className="grid divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                <div className="p-6 lg:col-span-6">
+                  <p className="text-[13px] font-semibold text-foreground">
+                    {currentView.scheduleTitle}
+                  </p>
+                  <div className="mt-4 divide-y divide-border">
+                    {currentView.schedule.map((row) => (
+                      <div
+                        key={row.title}
+                        className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                       >
-                        <span className="text-[15px] font-medium text-[#0E1F3D]">{item.q}</span>
-                        <ChevronDown
-                          className={cn(
-                            'h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200',
-                            open && 'rotate-180 text-[#0E1F3D]'
-                          )}
-                        />
-                      </button>
-                      {open && (
-                        <p className="max-w-[64ch] pb-5 pr-8 text-sm leading-relaxed text-[#475569]">
-                          {item.a}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
+                        <div className="min-w-0">
+                          <p className="truncate text-[14px] font-medium text-foreground">
+                            {row.title}
+                          </p>
+                          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                            <span className="font-mono text-[11.5px]">{row.code}</span>
+                            <span className="mx-1.5" aria-hidden="true">·</span>
+                            <span>{row.meta}</span>
+                          </p>
+                        </div>
+                        {row.live ? (
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-oxblood-600 dark:text-oxblood-400">
+                            <Radio className="h-3.5 w-3.5" />
+                            <span>{row.time}</span>
+                          </span>
+                        ) : (
+                          <span className="shrink-0 font-mono text-[12px] text-muted-foreground tabular-nums">
+                            {row.time}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-6 lg:col-span-6">
+                  <p className="text-[13px] font-semibold text-foreground">
+                    {currentView.progressTitle}
+                  </p>
+                  <div className="mt-4 space-y-4">
+                    {currentView.progress.map((item) => (
+                      <div key={item.name} className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <div className="min-w-0">
+                            <span className="truncate text-[13.5px] font-medium text-foreground">
+                              {item.name}
+                            </span>
+                            <span className="ml-2 text-[12px] text-muted-foreground">
+                              {item.sub}
+                            </span>
+                          </div>
+                          <span className="shrink-0 font-mono text-[12.5px] font-medium text-foreground tabular-nums">
+                            {item.pct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all duration-300"
+                            style={{ width: `${item.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Prestigious Closing Callout */}
-        <section className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-          <div className="relative overflow-hidden rounded-2xl bg-[#0E1F3D] px-7 py-12 text-white shadow-xl sm:px-12 sm:py-14">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#1D4ED8]/25 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-[#C9A24B]/20 blur-3xl"
-            />
-
-            <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-              <div className="max-w-xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C97B]">
-                  K.E.S. Shroff College · Mumbai
-                </p>
-                <h2 className="mt-2 font-serif text-3xl sm:text-[36px] font-medium leading-tight tracking-[-0.02em] text-white">
-                  Step into your campus workspace
+        {/* Capabilities: Architectural Photo + Clean Numbered List (Zero Bento Slop) */}
+        <section id="curriculum" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-24">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-6">
+              <div>
+                <h2 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[34px]">
+                  Built around how a college term actually runs
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-white/75">
-                  Sign in with your college account or explore live Student, Faculty, and Administrator demos right away.
+                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
+                  Every module connects back to official batches, subjects, and rosters so nothing is entered twice.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                {portalPath ? (
-                  <Link
-                    to={portalPath}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#0E1F3D] whitespace-nowrap transition-colors hover:bg-[#FAF9F6]"
-                  >
-                    <span>Open dashboard</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+              <div className="overflow-hidden rounded-lg border border-border bg-secondary aspect-[16/10]">
+                {!roomImgFailed ? (
+                  <img
+                    src={seminarRoomPhoto}
+                    alt="Sunlit university seminar room with birch wood tables and tall steel windows"
+                    referrerPolicy="no-referrer"
+                    onError={() => setRoomImgFailed(true)}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => openSignIn(null)}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#0E1F3D] whitespace-nowrap transition-colors hover:bg-[#FAF9F6]"
-                  >
-                    <span>Sign in to portal</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+                  <div className="flex h-full w-full items-center justify-center p-6 text-sm text-muted-foreground">
+                    K.E.S. Shroff Seminar Wing
+                  </div>
                 )}
-
-                <button
-                  type="button"
-                  onClick={openPWAInstallModal}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-white/15"
-                >
-                  <Download className="h-4 w-4 text-[#E5C97B]" />
-                  <span>Install App</span>
-                </button>
               </div>
+            </div>
+
+            <div className="divide-y divide-border border-y border-border lg:col-span-6">
+              {CAPABILITIES.map((cap) => (
+                <div key={cap.num} className="grid gap-3 py-6 sm:grid-cols-12 sm:gap-6">
+                  <span className="font-mono text-[13px] font-medium text-primary sm:col-span-2">
+                    {cap.num}.
+                  </span>
+                  <div className="sm:col-span-10">
+                    <h3 className="font-display text-[18px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
+                      {cap.title}
+                    </h3>
+                    <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
+                      {cap.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Programmes Directory Table */}
+        <section id="departments" className="border-t border-border bg-secondary">
+          <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-24">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-[28px] font-semibold tracking-[-0.025em] text-foreground sm:text-[32px]">
+                  Supported undergraduate programmes
+                </h2>
+                <p className="mt-2 text-[14.5px] text-muted-foreground">
+                  Departments actively scheduled and tracked inside KES Shroff LMS.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openSignIn(null)}
+                className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <span>Open portal</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-8 overflow-x-auto rounded-lg border border-border bg-card">
+              <table className="w-full min-w-[600px] text-left text-[14px]">
+                <thead>
+                  <tr className="border-b border-border text-[12px] font-medium text-muted-foreground">
+                    <th className="px-5 py-3.5">Code</th>
+                    <th className="px-5 py-3.5">Programme</th>
+                    <th className="px-5 py-3.5">Department</th>
+                    <th className="px-5 py-3.5">Duration</th>
+                    <th className="px-5 py-3.5 text-right">Semesters</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {PROGRAMMES.map((p) => (
+                    <tr
+                      key={p.code}
+                      onClick={() => openSignIn(null)}
+                      className="cursor-pointer transition-colors hover:bg-secondary/60"
+                    >
+                      <td className="px-5 py-4 font-mono text-[12.5px] font-medium text-primary">
+                        {p.code}
+                      </td>
+                      <td className="px-5 py-4 font-medium text-foreground">{p.name}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{p.department}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{p.duration}</td>
+                      <td className="px-5 py-4 text-right font-mono text-muted-foreground tabular-nums">
+                        {p.semesters}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* Compact Support FAQ */}
+        <section id="support" className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-24">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <h2 className="font-display text-[28px] font-semibold tracking-[-0.025em] text-foreground">
+                Frequently asked questions
+              </h2>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+                Quick guidance on demo accounts, campus login credentials, and installing the web app.
+              </p>
+              <button
+                type="button"
+                onClick={openPWAInstallModal}
+                className="mt-6 inline-flex items-center gap-2 text-[13.5px] font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <Download className="h-4 w-4" />
+                <span>Install on desktop or mobile</span>
+              </button>
+            </div>
+
+            <div className="divide-y divide-border border-y border-border lg:col-span-8">
+              {FAQS.map((item, idx) => {
+                const open = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(open ? -1 : idx)}
+                      aria-expanded={open}
+                      className="flex w-full items-center justify-between gap-6 py-4 text-left"
+                    >
+                      <span className="text-[15px] font-medium text-foreground">{item.q}</span>
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150',
+                          open && 'rotate-180 text-foreground'
+                        )}
+                      />
+                    </button>
+                    {open && (
+                      <p className="max-w-[65ch] pb-4 text-[14px] leading-[1.6] text-muted-foreground">
+                        {item.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
       </main>
 
-      {/* Refined University Footer */}
-      <footer className="border-t border-[#E4E2DC] bg-white">
-        <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 lg:px-10">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
-            <div className="space-y-2">
-              <BrandLogo size="md" tone="dark" />
-              <p className="text-xs text-[#64748B]">
-                K.E.S. Shroff College · Bhulabhai Desai Road, Kandivali West, Mumbai
-              </p>
+      {/* Quiet Institutional Footer */}
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <BrandLogo size="sm" />
+              <span className="hidden h-4 w-px bg-border sm:inline-block" aria-hidden="true" />
+              <span className="text-[13px] text-muted-foreground">
+                Bhulabhai Desai Road, Kandivali West, Mumbai 400067
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-[#475569]">
-              <a href="#programs" className="transition-colors hover:text-[#0E1F3D]">
-                Programs
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-muted-foreground">
+              <a href="#workspace" className="hover:text-foreground">
+                Workspace
               </a>
-              <a href="#workspaces" className="transition-colors hover:text-[#0E1F3D]">
-                Workspaces
+              <a href="#curriculum" className="hover:text-foreground">
+                Capabilities
               </a>
-              <a href="#campus" className="transition-colors hover:text-[#0E1F3D]">
-                Campus Life
+              <a href="#departments" className="hover:text-foreground">
+                Departments
               </a>
-              <button
-                type="button"
-                onClick={openPWAInstallModal}
-                className="transition-colors hover:text-[#0E1F3D]"
-              >
-                Install App
-              </button>
-              <Link to="/signup" className="transition-colors hover:text-[#0E1F3D]">
+              <Link to="/signup" className="hover:text-foreground">
                 Request access
               </Link>
-              <Link to="/login" className="font-medium text-[#0E1F3D] hover:text-[#1D4ED8]">
+              <Link to="/login" className="font-medium text-foreground hover:underline underline-offset-4">
                 Sign in
               </Link>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#EAE8E2] pt-6 text-xs text-[#64748B]">
-            <span>© {new Date().getFullYear()} K.E.S. Shroff College. All rights reserved.</span>
-            <span className="font-mono">keslms.ai.studio</span>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-[12px] text-muted-foreground">
+            <span>© {new Date().getFullYear()} K.E.S. Shroff College</span>
+            <span>Academic Learning Management System</span>
           </div>
         </div>
       </footer>

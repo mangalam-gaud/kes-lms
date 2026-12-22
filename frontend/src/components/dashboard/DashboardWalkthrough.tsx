@@ -83,13 +83,6 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    try {
-      const dismissed = window.localStorage.getItem(`${STORAGE_PREFIX}${role}`);
-      setVisible(dismissed !== '1');
-    } catch {
-      setVisible(false);
-    }
-
     const onOpen = (event: Event) => {
       const custom = event as CustomEvent<{ role?: WalkthroughRole }>;
       if (!custom.detail?.role || custom.detail.role === role) {
@@ -119,7 +112,7 @@ export default function DashboardWalkthrough({ role }: { role: WalkthroughRole }
   return (
     <section
       aria-label="Workspace quick walkthrough"
-      className="animate-fade-up mb-6 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="animate-fade-up mb-6 rounded-lg border border-border bg-card p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">

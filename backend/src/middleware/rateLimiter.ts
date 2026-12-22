@@ -1,8 +1,36 @@
+import type { Request } from 'express';
 import rateLimit from 'express-rate-limit';
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env';
+
+function getCampusRateLimitKey(req: Request): string {
+  let token: string | undefined;
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.slice(7);
+  } else if (req.cookies?.accessToken) {
+    token = req.cookies.accessToken;
+  }
+
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, env.jwtAccessSecret) as { id?: string };
+      if (decoded?.id) {
+        return `user:${decoded.id}`;
+      }
+    } catch {
+      // Fall back to IP when token is expired or invalid
+    }
+  }
+
+  return `ip:${req.ip || 'unknown'}`;
+}
 
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 600,
+  keyGenerator: getCampusRateLimitKey,
+  skip: (req) => req.path === '/health' || req.path.startsWith('/livekit/webhook'),
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many requests, please try again later' },
@@ -10,7 +38,7 @@ export const apiLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 25,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many login attempts, please try again later' },

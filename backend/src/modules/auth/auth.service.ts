@@ -6,7 +6,41 @@ import { AppError } from '../../middleware/errorHandler';
 import { LoginResponse, AuthTokens, UserSessionResponse, UserDeviceResponse, SecurityLogResponse } from './auth.types';
 import { logger } from '../../utils/logger';
 import { getRedis } from '../../config/redis';
+import { DashboardService } from '../dashboard/service';
 import crypto from 'crypto';
+
+const dashboardService = new DashboardService();
+
+const ME_CACHE_TTL_MS = 60_000;
+const meCache = new Map<string, { value: Record<string, unknown>; expiresAt: number }>();
+
+function setMeCache(userId: string, value: Record<string, unknown>) {
+  if (meCache.size > 500) {
+    const now = Date.now();
+    for (const [k, v] of meCache.entries()) {
+      if (v.expiresAt <= now) meCache.delete(k);
+    }
+  }
+  meCache.set(userId, { value, expiresAt: Date.now() + ME_CACHE_TTL_MS });
+}
+
+function invalidateMeCache(userId: string) {
+  meCache.delete(userId);
+}
+
+function warmDashboardCache(userId: string, role: string) {
+  const promise =
+    role === 'ADMIN'
+      ? dashboardService.getAdminDashboard()
+      : role === 'TEACHER'
+      ? dashboardService.getTeacherDashboard(userId)
+      : role === 'STUDENT'
+      ? dashboardService.getStudentDashboard(userId)
+      : null;
+  promise?.catch((err) => {
+    logger.warn('Background dashboard warmup failed', { userId, role, err: err instanceof Error ? err.message : String(err) });
+  });
+}
 
 export class AuthService {
   private repository = new AuthRepository();
@@ -57,38 +91,48 @@ export class AuthService {
       throw new AppError(401, 'Invalid credentials');
     }
 
-    await this.repository.resetFailedAttempts(user.id);
-    await this.repository.updateLastLogin(user.id);
-
-    await this.repository.deactivateAllSessions(user.id);
-
     const tokens = await this.generateTokens(user.id, user.role.name, user.email || undefined);
 
-    await this.repository.createSession(
-      user.id,
-      tokens.refreshToken,
-      ipAddress,
-      userAgent
-    );
+    // Only await session creation + single merged login-state update so login returns fast.
+    await Promise.all([
+      this.repository.createSession(user.id, tokens.refreshToken, ipAddress, userAgent),
+      this.repository.recordSuccessfulLogin(user.id),
+    ]);
 
-    if (deviceId) {
-      const deviceCount = await this.repository.countUserDevices(user.id);
-      if (deviceCount >= env.maxRememberedDevices) {
-        await this.repository.removeOldestDevice(user.id, env.maxRememberedDevices - 1);
-      }
-      await this.repository.upsertDevice(user.id, deviceId, deviceName, undefined, undefined, ipAddress);
-    }
-
-    await this.repository.createSecurityLog(
-      user.id,
-      'LOGIN_SUCCESS',
-      'Login successful',
-      ipAddress,
-      userAgent
-    );
+    // Revoke previous sessions, track device, and write security log asynchronously.
+    void Promise.allSettled([
+      this.repository.deactivateAllSessions(user.id, tokens.refreshToken),
+      deviceId
+        ? this.repository
+            .upsertDevice(user.id, deviceId, deviceName, undefined, undefined, ipAddress)
+            .then(() => this.repository.removeOldestDevice(user.id, env.maxRememberedDevices))
+        : Promise.resolve(),
+      this.repository.createSecurityLog(user.id, 'LOGIN_SUCCESS', 'Login successful', ipAddress, userAgent),
+    ]).catch((err) => {
+      logger.warn('Post-login background tasks error', { userId: user.id, err: String(err) });
+    });
 
     const profile = user.teacherProfile || user.studentProfile;
     const roleName = user.role.name;
+
+    setMeCache(user.id, {
+      id: user.id,
+      username: user.username,
+      role: roleName,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      mustChangePassword: user.mustChangePassword,
+      status: 'ACTIVE',
+      profile: {
+        id: profile?.id,
+        firstName: profile?.firstName || '',
+        lastName: profile?.lastName || '',
+        imageUrl: profile?.profilePhoto || null,
+      },
+    });
+
+    // Warm the role dashboard cache in the background so the redirect renders instantaneously.
+    warmDashboardCache(user.id, roleName);
 
     logger.info(`User ${user.username} logged in`, { userId: user.id, role: roleName });
 
@@ -110,8 +154,9 @@ export class AuthService {
   }
 
   async logout(userId: string): Promise<void> {
+    invalidateMeCache(userId);
     await this.repository.deactivateAllSessions(userId);
-    await this.repository.createSecurityLog(userId, 'LOGOUT', 'User logged out');
+    void this.repository.createSecurityLog(userId, 'LOGOUT', 'User logged out').catch(() => {});
   }
 
   async refreshTokens(refreshTokenStr: string): Promise<{ tokens: AuthTokens; refreshToken: string }> {
@@ -185,6 +230,7 @@ export class AuthService {
     await this.repository.addPasswordHistory(userId, user.passwordHash);
 
     await this.repository.deactivateAllSessions(userId);
+    invalidateMeCache(userId);
     await this.repository.createSecurityLog(userId, 'PASSWORD_CHANGED', 'Password changed successfully');
   }
 
@@ -224,6 +270,7 @@ export class AuthService {
     await this.repository.updatePassword(userId, hash);
     await this.repository.addPasswordHistory(userId, user.passwordHash);
     await this.repository.deactivateAllSessions(userId);
+    invalidateMeCache(userId);
     await redis.del(`password-reset:${tokenHash}`);
 
     await this.repository.createSecurityLog(userId, 'PASSWORD_RESET_COMPLETED', 'Password reset completed');
@@ -239,6 +286,7 @@ export class AuthService {
     }
 
     await this.repository.markEmailVerified(userId);
+    invalidateMeCache(userId);
     await redis.del(`email-verify:${tokenHash}`);
 
     await this.repository.createSecurityLog(userId, 'EMAIL_VERIFIED', 'Email verified successfully');
@@ -258,12 +306,17 @@ export class AuthService {
   }
 
   async me(userId: string) {
+    const cached = meCache.get(userId);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+
     const user = await this.repository.findUserById(userId);
     if (!user) throw new AppError(404, 'User not found');
 
     const profile = user.teacherProfile || user.studentProfile;
 
-    return {
+    const payload = {
       id: user.id,
       username: user.username,
       role: user.role.name,
@@ -273,11 +326,13 @@ export class AuthService {
       status: user.status,
       profile: {
         id: profile?.id,
-        firstName: profile?.firstName,
-        lastName: profile?.lastName,
-        imageUrl: profile?.profilePhoto,
+        firstName: profile?.firstName || '',
+        lastName: profile?.lastName || '',
+        imageUrl: profile?.profilePhoto || null,
       },
     };
+    setMeCache(userId, payload);
+    return payload;
   }
 
   async getSessions(userId: string): Promise<UserSessionResponse[]> {

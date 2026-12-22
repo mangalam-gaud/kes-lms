@@ -4,123 +4,122 @@
 
 @layer base {
   /* =========================================================
-     LIGHT MODE — Warm Porcelain (#FAF9F6) & Oxford Navy (#0E1F3D)
-     Prestigious modern university clarity with crisp stone hairlines
+     LIGHT MODE — Daylight Mineral Paper & Prussian Cobalt
      ========================================================= */
   :root,
   [data-accent='cobalt'] {
-    --background: 45 25% 97%; /* #faf9f6 warm porcelain */
-    --foreground: 218 63% 15%; /* #0e1f3d Oxford navy ink */
-    --card: 0 0% 100%; /* #ffffff */
-    --card-foreground: 218 63% 15%;
+    --background: 60 14% 98%; /* #fafaf8 daylight mineral */
+    --foreground: 220 23% 10%; /* #141820 deep ink */
+    --card: 0 0% 100%; /* #ffffff clean sheet */
+    --card-foreground: 220 23% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 218 63% 15%;
-    --primary: 218 63% 15%; /* #0e1f3d Oxford navy */
+    --popover-foreground: 220 23% 10%;
+    --primary: 217 61% 27%; /* #1b3b6f Prussian Cobalt */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: #17305c;
-    --primary-soft: 214 100% 96%; /* #eff6ff */
-    --primary-soft-foreground: 224 64% 33%; /* #1e3a8a */
-    --secondary: 40 20% 94%; /* #f3f1eb */
-    --secondary-foreground: 218 63% 15%;
-    --muted: 40 16% 94%; /* #f3f1ec */
-    --muted-foreground: 215 16% 38%; /* #516075 */
-    --accent: 40 20% 92%;
-    --accent-foreground: 218 63% 15%;
-    --destructive: 347 77% 39%; /* #b0183a */
+    --primary-hover: #142d57;
+    --primary-soft: 217 64% 96%;
+    --primary-soft-foreground: 217 61% 25%;
+    --secondary: 75 11% 94.5%; /* #f2f3ef mineral wash */
+    --secondary-foreground: 220 22% 16%;
+    --muted: 75 11% 94.5%;
+    --muted-foreground: 218 11% 40%; /* #5a6270 */
+    --accent: 75 10% 91.5%;
+    --accent-foreground: 220 23% 12%;
+    --destructive: 10 61% 48%; /* #c84b31 editorial vermilion */
     --destructive-foreground: 0 0% 100%;
-    --success: 165 81% 26%; /* #0d7a5f */
-    --warning: 32 95% 37%; /* #b45309 */
-    --border: 42 15% 88%; /* #e4e2dc warm stone hairline */
-    --input: 40 12% 82%; /* #d8d5ce */
-    --ring: 224 76% 48%;
-    --radius: 0.625rem;
+    --success: 155 69% 28%;
+    --warning: 36 92% 38%;
+    --border: 68 12% 88.5%; /* #e4e5df crisp hairline */
+    --input: 68 11% 83%;
+    --ring: 217 61% 34%;
+    --radius: 0.5rem;
     color-scheme: light;
   }
 
-  [data-accent='forest'] {
-    --primary: 142 72% 29%; /* #15803d */
+  [data-accent='vermilion'] {
+    --primary: 10 64% 43%; /* #b43922 editorial vermilion */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: #166534;
-    --primary-soft: 138 76% 95%;
-    --primary-soft-foreground: 144 61% 20%;
-    --ring: 142 72% 29%;
+    --primary-hover: #972e1b;
+    --primary-soft: 12 72% 96%;
+    --primary-soft-foreground: 10 64% 36%;
+    --ring: 10 64% 45%;
   }
 
-  [data-accent='oxblood'] {
-    --primary: 343 79% 35%; /* #9f1239 */
+  [data-accent='graphite'] {
+    --primary: 220 18% 12%; /* #191d24 charcoal ink */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: #881337;
-    --primary-soft: 356 100% 96%;
-    --primary-soft-foreground: 343 72% 28%;
-    --ring: 343 79% 35%;
+    --primary-hover: #282e39;
+    --primary-soft: 75 10% 93%;
+    --primary-soft-foreground: 220 18% 14%;
+    --ring: 220 18% 26%;
   }
 
-  [data-accent='ink'] {
-    --primary: 222 47% 11%; /* #0f172a */
+  [data-accent='sage'] {
+    --primary: 158 56% 24%; /* #1b5e46 botanical sage ink */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: #1e293b;
-    --primary-soft: 220 14% 94%;
-    --primary-soft-foreground: 222 47% 11%;
-    --ring: 222 47% 18%;
+    --primary-hover: #144936;
+    --primary-soft: 155 42% 95%;
+    --primary-soft-foreground: 158 56% 22%;
+    --ring: 158 56% 30%;
   }
 
   /* =========================================================
-     DARK MODE — Cool Architectural Graphite (#0E0F11)
+     DARK MODE — Late-Night Study Slate
      ========================================================= */
   .dark,
   .dark[data-accent='cobalt'] {
-    --background: 220 10% 6%; /* #0e0f11 */
-    --foreground: 220 14% 95%; /* #f1f2f5 */
-    --card: 220 9% 9%; /* #151619 */
-    --card-foreground: 220 14% 95%;
-    --popover: 220 9% 11%; /* #191b1f */
-    --popover-foreground: 220 14% 95%;
-    --primary: 217 91% 65%; /* #5a94f8 */
-    --primary-foreground: 222 47% 8%;
-    --primary-hover: #73a6fb;
-    --primary-soft: 222 47% 16%;
-    --primary-soft-foreground: 213 94% 78%;
-    --secondary: 220 9% 13%; /* #1e2024 */
-    --secondary-foreground: 220 14% 94%;
-    --muted: 220 9% 13%;
-    --muted-foreground: 220 9% 63%; /* #989fab */
-    --accent: 220 9% 15%;
-    --accent-foreground: 220 14% 95%;
-    --destructive: 348 83% 65%;
-    --destructive-foreground: 222 47% 8%;
-    --success: 142 69% 58%;
-    --warning: 38 92% 60%;
-    --border: 220 9% 16%; /* #25272d */
-    --input: 220 9% 21%; /* #31343c */
-    --ring: 217 91% 65%;
+    --background: 220 21% 7%; /* #0e1117 deep study slate */
+    --foreground: 218 22% 94%; /* #edf0f5 crisp silk ink */
+    --card: 218 22% 10.5%; /* #151a22 */
+    --card-foreground: 218 22% 94%;
+    --popover: 218 22% 12.5%;
+    --popover-foreground: 218 22% 94%;
+    --primary: 220 82% 65%; /* #5c8df0 luminous cobalt */
+    --primary-foreground: 220 45% 8%;
+    --primary-hover: #7aa3f4;
+    --primary-soft: 219 42% 17%;
+    --primary-soft-foreground: 219 85% 82%;
+    --secondary: 219 20% 14.5%; /* #1d232e */
+    --secondary-foreground: 218 18% 90%;
+    --muted: 219 20% 14.5%;
+    --muted-foreground: 218 12% 62%;
+    --accent: 219 20% 17.5%;
+    --accent-foreground: 218 20% 95%;
+    --destructive: 10 82% 64%;
+    --destructive-foreground: 10 45% 8%;
+    --success: 154 60% 52%;
+    --warning: 38 92% 62%;
+    --border: 219 19% 19%; /* #262d3b */
+    --input: 219 19% 23%;
+    --ring: 220 82% 65%;
     color-scheme: dark;
   }
 
-  .dark[data-accent='forest'] {
-    --primary: 142 69% 58%;
-    --primary-foreground: 144 45% 8%;
-    --primary-hover: #86efac;
-    --primary-soft: 144 38% 14%;
-    --primary-soft-foreground: 142 76% 73%;
-    --ring: 142 69% 58%;
+  .dark[data-accent='vermilion'] {
+    --primary: 10 82% 64%;
+    --primary-foreground: 10 45% 8%;
+    --primary-hover: #f59581;
+    --primary-soft: 10 38% 17%;
+    --primary-soft-foreground: 10 85% 82%;
+    --ring: 10 82% 64%;
   }
 
-  .dark[data-accent='oxblood'] {
-    --primary: 351 95% 71%;
-    --primary-foreground: 343 45% 8%;
-    --primary-hover: #fda4af;
-    --primary-soft: 343 40% 16%;
-    --primary-soft-foreground: 351 95% 82%;
-    --ring: 351 95% 71%;
-  }
-
-  .dark[data-accent='ink'] {
-    --primary: 220 14% 95%;
-    --primary-foreground: 222 47% 10%;
+  .dark[data-accent='graphite'] {
+    --primary: 218 22% 94%;
+    --primary-foreground: 220 21% 7%;
     --primary-hover: #ffffff;
-    --primary-soft: 220 9% 18%;
-    --primary-soft-foreground: 220 14% 92%;
-    --ring: 220 14% 85%;
+    --primary-soft: 219 20% 18%;
+    --primary-soft-foreground: 218 22% 92%;
+    --ring: 218 22% 78%;
+  }
+
+  .dark[data-accent='sage'] {
+    --primary: 154 56% 52%;
+    --primary-foreground: 154 40% 7%;
+    --primary-hover: #6cd3a7;
+    --primary-soft: 155 34% 15%;
+    --primary-soft-foreground: 154 62% 76%;
+    --ring: 154 56% 52%;
   }
 }
 
@@ -134,6 +133,7 @@
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -144,11 +144,19 @@
 
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
     @apply font-display;
     letter-spacing: -0.025em;
     text-wrap: balance;
+  }
+
+  h4 {
+    @apply font-sans;
+    letter-spacing: -0.015em;
+  }
+
+  .dark body {
+    letter-spacing: 0.006em;
   }
 
   button,
@@ -173,14 +181,12 @@
     color: hsl(var(--primary-soft-foreground));
   }
 
-  /* Quiet Swiss hairline hero band — adapts cleanly to both light and dark modes */
-  .h-hero-surface {
-    background-color: hsl(var(--card));
-    border-color: hsl(var(--border));
+  .card-shadow {
+    box-shadow: 0 1px 2px rgba(20, 24, 32, 0.03);
   }
 
-  .h-cta-surface {
-    background-color: #111827;
+  .dark .card-shadow {
+    box-shadow: none;
   }
 
   .scrollbar-hide {
@@ -192,7 +198,7 @@
     display: none;
   }
 
-  @keyframes fadeUpIn {
+  @keyframes surfaceIn {
     from {
       opacity: 0;
       transform: translateY(6px);
@@ -204,15 +210,15 @@
   }
 
   .animate-fade-up {
-    animation: fadeUpIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: surfaceIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .animate-fade-up-delay-1 {
-    animation: fadeUpIn 320ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+    animation: surfaceIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
   }
 
   .animate-fade-up-delay-2 {
-    animation: fadeUpIn 360ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+    animation: surfaceIn 300ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
   }
 }
 

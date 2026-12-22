@@ -30,18 +30,18 @@ export default function LectureAnalyticsPage() {
   if (!data) return <p className="text-muted-foreground">Failed to load analytics</p>;
 
   const cards = [
-    { title: 'Total Lectures', value: data.totalLectures, icon: BookOpen, color: 'text-[#1d4ed8] dark:text-[#93c5fd]' },
-    { title: "Today's Lectures", value: data.todayLectures, icon: Calendar, color: 'text-[#15803d] dark:text-[#4ade80]' },
-    { title: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, color: 'text-[#b45309] dark:text-[#fbbf24]' },
-    { title: 'Completed', value: data.completedLectures, icon: CheckCircle, color: 'text-[#15803d] dark:text-[#4ade80]' },
-    { title: 'Cancelled', value: data.cancelledLectures, icon: XCircle, color: 'text-[#9f1239] dark:text-[#fda4af]' },
-    { title: 'Avg Duration', value: `${Math.round(data.averageDuration)} min`, icon: Clock, color: 'text-slate-600 dark:text-slate-300' },
+    { title: 'Total Lectures', value: data.totalLectures, icon: BookOpen, color: 'text-harbour-600 dark:text-harbour-300' },
+    { title: "Today's Lectures", value: data.todayLectures, icon: Calendar, color: 'text-pine-600 dark:text-pine-400' },
+    { title: 'Upcoming', value: data.upcomingLectures, icon: BarChart3, color: 'text-brass-600 dark:text-brass-300' },
+    { title: 'Completed', value: data.completedLectures, icon: CheckCircle, color: 'text-pine-600 dark:text-pine-400' },
+    { title: 'Cancelled', value: data.cancelledLectures, icon: XCircle, color: 'text-oxblood-600 dark:text-oxblood-300' },
+    { title: 'Avg Duration', value: `${Math.round(data.averageDuration)} min`, icon: Clock, color: 'text-muted-foreground' },
     { title: 'Recordings', value: data.recordingsAvailable, icon: Video, color: 'text-primary' },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Lecture Analytics</h1>
+      <h1 className="font-display text-2xl font-medium tracking-tight">Lecture Analytics</h1>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.title}>
@@ -50,7 +50,7 @@ export default function LectureAnalyticsPage() {
               <c.icon className={`h-4 w-4 ${c.color}`} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{c.value}</div>
+              <div className="font-display text-2xl font-medium tabular-nums">{c.value}</div>
             </CardContent>
           </Card>
         ))}

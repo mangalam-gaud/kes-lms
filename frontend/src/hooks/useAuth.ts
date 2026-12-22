@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 
 export function useAuth() {
   const dispatch = useAppDispatch();
-  const { user, isAuthenticated, isLoading, error } = useAppSelector((state) => state.auth);
+  const { user, isAuthenticated, isLoading, isInitialized, error } = useAppSelector((state) => state.auth);
 
   const loginUser = useCallback(
     (username: string, password: string) => dispatch(login({ username, password })),
@@ -19,6 +19,7 @@ export function useAuth() {
     user,
     isAuthenticated,
     isLoading,
+    isInitialized,
     error,
     login: loginUser,
     logout: logoutUser,

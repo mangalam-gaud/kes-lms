@@ -20,6 +20,15 @@ export function formatTime(date: string | Date): string {
   }).format(new Date(date));
 }
 
-export function getInitials(firstName: string, lastName: string): string {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+export function getInitials(
+  firstName?: string | null,
+  lastName?: string | null,
+  fallback?: string | null
+): string {
+  const first = (firstName || '').trim();
+  const last = (lastName || '').trim();
+  const combined = `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+  if (combined) return combined;
+  const fb = (fallback || '').trim();
+  return fb ? fb.slice(0, 2).toUpperCase() : 'U';
 }

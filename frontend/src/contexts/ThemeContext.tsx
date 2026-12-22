@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
-export type AccentTheme = 'cobalt' | 'forest' | 'oxblood' | 'ink';
+export type AccentTheme = 'cobalt' | 'vermilion' | 'graphite' | 'sage';
 
 export const ACCENT_THEMES: ReadonlyArray<{
   id: AccentTheme;
@@ -10,10 +10,10 @@ export const ACCENT_THEMES: ReadonlyArray<{
   swatchLight: string;
   swatchDark: string;
 }> = [
-  { id: 'cobalt', label: 'Oxford Blue', swatchLight: '#1d4ed8', swatchDark: '#60a5fa' },
-  { id: 'forest', label: 'Forest Ink', swatchLight: '#15803d', swatchDark: '#4ade80' },
-  { id: 'oxblood', label: 'Oxblood', swatchLight: '#9f1239', swatchDark: '#fb7185' },
-  { id: 'ink', label: 'Graphite', swatchLight: '#111827', swatchDark: '#f3f4f6' },
+  { id: 'cobalt', label: 'Prussian Cobalt', swatchLight: '#1b3b6f', swatchDark: '#5c8df0' },
+  { id: 'vermilion', label: 'Vermilion', swatchLight: '#b43922', swatchDark: '#ee755c' },
+  { id: 'graphite', label: 'Graphite', swatchLight: '#191d24', swatchDark: '#edf0f5' },
+  { id: 'sage', label: 'Sage Ink', swatchLight: '#1b5e46', swatchDark: '#4ec992' },
 ];
 
 const VALID_ACCENTS: ReadonlySet<string> = new Set(ACCENT_THEMES.map((item) => item.id));

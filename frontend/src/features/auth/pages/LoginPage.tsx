@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -17,7 +18,6 @@ import { loginFormSchema, LoginFormData } from '../../../validators/auth';
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
 import { DEMO_ACCOUNTS, type DemoAccount } from '@/components/auth/demoAccounts';
-import { cn } from '@/lib/utils';
 
 const ROLE_ICONS = {
   ADMIN: ShieldCheck,
@@ -27,7 +27,7 @@ const ROLE_ICONS = {
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { login, user, isAuthenticated, isLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [activeDemoId, setActiveDemoId] = useState<string | null>(null);
@@ -40,10 +40,11 @@ export default function LoginPage() {
     resolver: zodResolver(loginFormSchema),
   });
 
-  if (isAuthenticated) {
-    navigate('/', { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated && user?.role) {
+      navigate(`/${user.role.toLowerCase()}/dashboard`, { replace: true });
+    }
+  }, [isAuthenticated, user?.role, navigate]);
 
   const performLogin = async (username: string, password: string, demoId?: string) => {
     setError(null);
@@ -57,10 +58,12 @@ export default function LoginPage() {
         return;
       }
       setActiveDemoId(null);
+      const role = typeof payload === 'object' && payload?.user?.role ? payload.user.role.toLowerCase() : null;
       if (typeof payload === 'object' && payload?.mustChangePassword) {
-        navigate('/change-password', { replace: true, state: { force: true } });
-      } else if (typeof payload === 'object' && payload?.user?.role) {
-        navigate(`/${payload.user.role.toLowerCase()}/dashboard`, { replace: true });
+        toast('Please update your default password in settings.');
+        navigate(role === 'admin' ? '/admin/security' : role ? `/${role}/settings` : '/', { replace: true });
+      } else if (role) {
+        navigate(`/${role}/dashboard`, { replace: true });
       } else {
         navigate('/', { replace: true });
       }
@@ -80,15 +83,12 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A7426]">
-          Portal sign in
-        </p>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-[-0.02em] text-[#0E1F3D]">
-          Sign in to KES LMS
+      <div className="space-y-1.5">
+        <h1 className="font-display text-[30px] font-semibold leading-[1.14] tracking-[-0.025em] text-foreground">
+          Sign in
         </h1>
-        <p className="text-sm text-[#5E6573]">
-          Enter your institute credentials or select a demo account for instant access.
+        <p className="text-[14px] text-muted-foreground">
+          Enter your institute credentials or launch a demo workspace below.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export default function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#9F1239]"
+            className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -104,29 +104,28 @@ export default function LoginPage() {
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="username" className="text-xs font-semibold uppercase tracking-[0.06em] text-[#374151]">
+          <Label htmlFor="username" className="text-[13px] font-medium text-foreground">
             Username
           </Label>
           <Input
             id="username"
             autoComplete="username"
-            placeholder="Enter your institute ID"
-            className="h-11 rounded-lg border-[#D8D5CE] bg-[#FAF9F6] text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:bg-white focus-visible:ring-[#1D4ED8]/20"
+            placeholder="Institute ID"
             {...register('username')}
           />
           {errors.username && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.username.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.username.message}</p>
           )}
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.06em] text-[#374151]">
+            <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
               Password
             </Label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
+              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>
@@ -136,44 +135,41 @@ export default function LoginPage() {
               id="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              placeholder="Enter your password"
-              className="h-11 rounded-lg border-[#D8D5CE] bg-[#FAF9F6] pr-11 text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:bg-white focus-visible:ring-[#1D4ED8]/20"
+              placeholder="Enter password"
+              className="pr-10"
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[#6B7280] transition-colors hover:text-[#0E1F3D]"
+              className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.password.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.password.message}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0E1F3D] px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#17305C] disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {isLoading && !activeDemoId && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{isLoading && !activeDemoId ? 'Signing in...' : 'Sign in'}</span>
         </button>
       </form>
 
-      {/* Direct Demo Access */}
-      <div className="border-t border-[#EAE8E2] pt-5">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6B7280]">
-            Direct demo access
-          </span>
-          <span className="text-[11px] font-medium text-[#9A7426]">One-click sign in</span>
+      <div className="border-t border-border pt-5">
+        <div className="mb-2.5 flex items-center justify-between text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">Quick demo access</span>
+          <span>Single click</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="divide-y divide-border rounded-md border border-border bg-background/50">
           {DEMO_ACCOUNTS.map((account) => {
             const Icon = ROLE_ICONS[account.role];
             const isBusy = isLoading && activeDemoId === account.id;
@@ -183,50 +179,36 @@ export default function LoginPage() {
                 type="button"
                 disabled={isLoading}
                 onClick={() => void handleDemoLogin(account)}
-                className="group flex items-center justify-between gap-2 rounded-xl border border-[#E4E2DC] bg-[#FAF9F6] px-3.5 py-2.5 text-left transition-all duration-150 hover:border-[#0E1F3D]/35 hover:bg-white hover:shadow-sm disabled:opacity-60"
+                className="group flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-secondary/70 disabled:opacity-60"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
-                      account.role === 'ADMIN'
-                        ? 'bg-[#0E1F3D]/10 text-[#0E1F3D] group-hover:bg-[#0E1F3D] group-hover:text-white'
-                        : account.role === 'TEACHER'
-                          ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] group-hover:bg-[#1D4ED8] group-hover:text-white'
-                          : 'bg-[#0D7A5F]/10 text-[#0D7A5F] group-hover:bg-[#0D7A5F] group-hover:text-white'
-                    )}
-                  >
-                    {isBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Icon className="h-4 w-4" />
-                    )}
-                  </span>
+                  {isBusy ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+                  ) : (
+                    <Icon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                  )}
                   <span className="min-w-0">
-                    <span className="block truncate text-xs font-semibold text-[#0E1F3D]">
-                      {account.shortName}
-                    </span>
-                    <span className="block truncate text-[10.5px] text-[#5E6573]">
-                      {account.subtitle}
-                    </span>
+                    <span className="text-[13px] font-medium text-foreground">{account.shortName}</span>
+                    <span className="mx-1.5 text-muted-foreground/60" aria-hidden="true">·</span>
+                    <span className="text-[12px] text-muted-foreground">{account.subtitle}</span>
                   </span>
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0E1F3D]" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="border-t border-[#EAE8E2] pt-5 text-center text-sm text-[#5E6573]">
-        New student or faculty member?{' '}
+      <p className="border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
+        Need an official account?{' '}
         <Link
           to="/signup"
-          className="font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
+          className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Request access
         </Link>
-      </div>
+      </p>
     </div>
   );
 }

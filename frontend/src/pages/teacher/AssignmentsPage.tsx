@@ -26,8 +26,8 @@ interface Submission {
 }
 
 const statusColors: Record<string, string> = {
-  DRAFT: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30', PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  CLOSED: 'bg-secondary text-muted-foreground border border-border', ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  DRAFT: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30', PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  CLOSED: 'bg-secondary text-muted-foreground border border-border', ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 export default function TeacherAssignmentsPage() {
@@ -274,10 +274,10 @@ export default function TeacherAssignmentsPage() {
                 ) : submissions.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell>{s.student?.firstName} {s.student?.lastName} ({s.student?.studentId})</TableCell>
-                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'bg-primary/15 text-brand-300 border border-primary/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.status}</Badge></TableCell>
+                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : s.status === 'SUBMITTED' || s.status === 'LATE_SUBMITTED' ? 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.status}</Badge></TableCell>
                     <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30">Late</Badge> : '-'}</TableCell>
-                    <TableCell>{s.fileName ? <a href={`${API_BASE}/assignments/teacher/submissions/${s.id}/download`} className="text-blue-600 underline text-xs" target="_blank">Download</a> : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge className="bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.fileName ? <a href={`${API_BASE}/assignments/teacher/submissions/${s.id}/download`} className="text-primary underline text-xs" target="_blank">Download</a> : '-'}</TableCell>
                     <TableCell>{s.marks !== null && s.marks !== undefined ? s.marks : '-'}</TableCell>
                     <TableCell className="max-w-[150px] truncate">{s.feedback || '-'}</TableCell>
                     <TableCell className="text-right">

@@ -1,13 +1,18 @@
+import http from 'http';
 import app from './app';
 import { env } from './config/env';
 import { connectDatabase, disconnectDatabase } from './config/database';
 import { closeRedis } from './config/redis';
 import { logger } from './utils/logger';
 import { closeAllQueues } from './queues';
+import { setupClassroomWebSocket } from './modules/classroom/ws';
 import './workers/registry';
 
 async function start(): Promise<void> {
-  app.listen(env.port, '0.0.0.0', () => {
+  const server = http.createServer(app);
+  setupClassroomWebSocket(server);
+
+  server.listen(env.port, '0.0.0.0', () => {
     logger.info(`KES LMS API server started on port ${env.port}`);
     logger.info(`Environment: ${env.nodeEnv}`);
     logger.info(`API Prefix: ${env.apiPrefix}`);

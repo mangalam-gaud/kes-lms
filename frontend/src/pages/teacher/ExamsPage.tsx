@@ -14,31 +14,31 @@ import toast from 'react-hot-toast';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 const typeColors: Record<string, string> = {
-  MCQ: 'bg-primary/15 text-brand-300 border border-primary/30',
-  TRUE_FALSE: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
-  SHORT_ANSWER: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  LONG_ANSWER: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  MCQ: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  TRUE_FALSE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  SHORT_ANSWER: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  LONG_ANSWER: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const difficultyColors: Record<string, string> = {
-  EASY: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  MEDIUM: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  HARD: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  EASY: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  MEDIUM: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  HARD: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const examStatusColors: Record<string, string> = {
   DRAFT: 'bg-secondary text-muted-foreground border border-border',
-  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  LIVE: 'bg-primary/15 text-brand-300 border border-primary/30',
-  COMPLETED: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
-  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  LIVE: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  COMPLETED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const attemptStatusColors: Record<string, string> = {
-  SUBMITTED: 'bg-primary/15 text-brand-300 border border-primary/30',
-  IN_PROGRESS: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  AUTO_SUBMITTED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  EVALUATED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  SUBMITTED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  IN_PROGRESS: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  AUTO_SUBMITTED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  EVALUATED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
 };
 
 function normalizeQuestions(arr: any[]) {
@@ -833,7 +833,7 @@ export default function ExamsPage() {
                         <TableCell>{a.percentage !== null && a.percentage !== undefined ? `${a.percentage}%` : '-'}</TableCell>
                         <TableCell>
                           {a.percentage !== null && a.percentage !== undefined ? (
-                            <Badge className={a.percentage >= 40 ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30'}>
+                            <Badge className={a.percentage >= 40 ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30'}>
                               {a.percentage >= 40 ? 'Pass' : 'Fail'}
                             </Badge>
                           ) : '-'}

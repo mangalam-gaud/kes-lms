@@ -418,28 +418,22 @@ export default function Sidebar() {
         title={isRail ? item.label : undefined}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 whitespace-nowrap',
+          'group relative flex items-center gap-2.5 rounded-md px-2.5 py-[6.5px] text-[13px] transition-colors duration-150 whitespace-nowrap',
           isActive
-            ? 'bg-primary-soft text-primary-soft-foreground'
-            : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground',
-          isRail && 'justify-center px-0 py-2.5'
+            ? 'bg-primary-soft font-medium text-primary-soft-foreground'
+            : 'font-normal text-muted-foreground hover:bg-secondary/70 hover:text-foreground',
+          isRail && 'justify-center px-0 py-2'
         )}
       >
-        {isActive && !isRail && (
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary"
-          />
-        )}
         <span
           className={cn(
             'shrink-0 transition-colors',
             isActive
               ? 'text-primary'
-              : 'text-muted-foreground group-hover:text-foreground'
+              : 'text-muted-foreground/80 group-hover:text-foreground'
           )}
         >
-          {iconMap[item.icon] || <span className="block h-[18px] w-[18px]" />}
+          {iconMap[item.icon] || <span className="block h-[17px] w-[17px]" />}
         </span>
         {!isRail && <span className="truncate">{item.label}</span>}
       </Link>
@@ -451,24 +445,24 @@ export default function Sidebar() {
       {/* Desktop persistent sidebar */}
       <aside
         className={cn(
-          'fixed top-0 left-0 z-40 hidden h-dvh border-r border-border bg-card transition-all duration-200 lg:flex lg:flex-col',
-          collapsed ? 'w-[72px]' : 'w-64'
+          'fixed top-0 left-0 z-40 hidden h-dvh border-r border-border bg-card transition-[width] duration-200 lg:flex lg:flex-col',
+          collapsed ? 'w-[68px]' : 'w-60'
         )}
       >
         <div
           className={cn(
-            'flex h-16 shrink-0 items-center border-b border-border px-4',
+            'flex h-14 shrink-0 items-center border-b border-border px-4',
             collapsed ? 'justify-center px-2' : 'justify-between'
           )}
         >
           {!collapsed && (
-            <Link to="/" className="min-w-0 truncate transition-opacity hover:opacity-90">
-              <BrandLogo size="sm" subtitle="K.E.S. Shroff College" />
+            <Link to="/" className="min-w-0 truncate transition-opacity hover:opacity-80">
+              <BrandLogo size="sm" />
             </Link>
           )}
           {collapsed && (
-            <Link to="/" className="transition-opacity hover:opacity-90" title="KES LMS">
-              <BrandLogoMark className="h-8 w-8" />
+            <Link to="/" className="transition-opacity hover:opacity-80" title="KES LMS">
+              <BrandLogoMark className="h-7 w-7" />
             </Link>
           )}
           {!collapsed && (
@@ -476,7 +470,7 @@ export default function Sidebar() {
               type="button"
               onClick={() => setCollapsed(true)}
               aria-label="Collapse sidebar"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -485,12 +479,12 @@ export default function Sidebar() {
 
         <nav
           aria-label="Workspace navigation"
-          className="flex-1 space-y-5 overflow-y-auto px-3 py-4 scrollbar-hide"
+          className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4 scrollbar-hide"
         >
           {groups.map((group) => (
-            <div key={group.label} className="space-y-1">
+            <div key={group.label} className="space-y-0.5">
               {!collapsed && (
-                <p className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground/75">
+                <p className="px-2.5 pb-1 text-[11.5px] font-medium text-muted-foreground/75">
                   {group.label}
                 </p>
               )}
@@ -501,16 +495,27 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        {collapsed && (
+        {collapsed ? (
           <div className="border-t border-border p-3 flex justify-center">
             <button
               type="button"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4 rotate-180" />
             </button>
+          </div>
+        ) : (
+          <div className="shrink-0 border-t border-border px-3.5 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-[12.5px] font-medium text-foreground">
+                {`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || user.username || user.role}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground capitalize">
+                {user.role.toLowerCase()} account
+              </p>
+            </div>
           </div>
         )}
       </aside>
@@ -524,25 +529,25 @@ export default function Sidebar() {
           aria-label="Portal navigation menu"
         >
           <div
-            className="fixed inset-0 bg-[#0F172A]/45 backdrop-blur-[2px] transition-opacity"
+            className="fixed inset-0 bg-[#0e1117]/60 backdrop-blur-[2px] transition-opacity"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 flex w-[288px] max-w-[85vw] flex-col border-r border-border bg-card shadow-2xl">
-            <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
+          <aside className="fixed inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-border bg-card shadow-2xl">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
               <Link
                 to="/"
                 onClick={() => setMobileOpen(false)}
                 className="min-w-0 truncate"
               >
-                <BrandLogo size="sm" subtitle="K.E.S. Shroff College" />
+                <BrandLogo size="sm" />
               </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -552,7 +557,7 @@ export default function Sidebar() {
             >
               {groups.map((group) => (
                 <div key={group.label} className="space-y-1">
-                  <p className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground/75">
+                  <p className="px-3 pb-1 text-[12px] font-medium text-muted-foreground/80">
                     {group.label}
                   </p>
                   <div className="space-y-0.5">
@@ -566,7 +571,7 @@ export default function Sidebar() {
 
             <div className="shrink-0 border-t border-border px-4 py-3 text-xs text-muted-foreground pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
               <p className="font-medium text-foreground truncate">
-                {user.profile.firstName} {user.profile.lastName}
+                {`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || user.username || user.role}
               </p>
               <p className="mt-0.5 truncate text-[11px] text-muted-foreground capitalize">
                 {user.role.toLowerCase()} account

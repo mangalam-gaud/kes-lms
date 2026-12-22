@@ -132,7 +132,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <span className="text-muted-foreground">Connection</span>
-            <span className={online ? 'text-xs font-medium text-[#00d6ae]' : 'text-xs font-medium text-[#fd8bad]'}>
+            <span className={online ? 'text-xs font-medium text-[#00d6ae]' : 'text-xs font-medium text-oxblood-600 dark:text-oxblood-300'}>
               {online ? 'Connected' : 'Offline mode'}
             </span>
           </div>

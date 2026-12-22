@@ -179,7 +179,7 @@ export default function ChatPage() {
                 </div>
                 <div className="flex shrink-0 gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
                   <button aria-label="Rename conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); setRenameId(s.id); setRenameTitle(s.title || ''); setShowRename(true); }}><Pencil className="h-3.5 w-3.5" /></button>
-                  <button aria-label="Delete conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); setShowDelete(s.id); }}><Trash2 className="h-3.5 w-3.5 text-red-500" /></button>
+                  <button aria-label="Delete conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); setShowDelete(s.id); }}><Trash2 className="h-3.5 w-3.5 text-oxblood-600 dark:text-oxblood-300" /></button>
                   <button aria-label="Export conversation" className="p-1.5 hover:bg-background rounded" onClick={e => { e.stopPropagation(); handleExport(s.id, 'json'); }}><Download className="h-3.5 w-3.5" /></button>
                 </div>
               </div>

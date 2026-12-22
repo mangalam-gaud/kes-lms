@@ -36,10 +36,10 @@ export const TARGET_AUDIENCES = [
 ] as const;
 
 export const NOTIFICATION_TYPES = [
-  { value: 'INFORMATION', label: 'Information', color: 'bg-[#1d4ed8]/10 text-[#1d4ed8] dark:bg-[#60a5fa]/15 dark:text-[#93c5fd] border border-[#1d4ed8]/25 dark:border-[#60a5fa]/30' },
-  { value: 'SUCCESS', label: 'Success', color: 'bg-[#15803d]/10 text-[#15803d] dark:bg-[#4ade80]/15 dark:text-[#4ade80] border border-[#15803d]/25 dark:border-[#4ade80]/30' },
-  { value: 'WARNING', label: 'Warning', color: 'bg-[#b45309]/10 text-[#b45309] dark:bg-[#fbbf24]/15 dark:text-[#fbbf24] border border-[#b45309]/25 dark:border-[#fbbf24]/30' },
-  { value: 'ERROR', label: 'Error', color: 'bg-[#b0183a]/10 text-[#9f1239] dark:bg-[#fb7185]/15 dark:text-[#fda4af] border border-[#b0183a]/25 dark:border-[#fb7185]/30' },
+  { value: 'INFORMATION', label: 'Information', color: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30' },
+  { value: 'SUCCESS', label: 'Success', color: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' },
+  { value: 'WARNING', label: 'Warning', color: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30' },
+  { value: 'ERROR', label: 'Error', color: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30' },
 ] as const;
 
 export const NAV_ITEMS = {

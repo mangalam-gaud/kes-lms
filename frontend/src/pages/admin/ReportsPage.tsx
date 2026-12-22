@@ -50,10 +50,10 @@ const REPORT_FORMATS = ['CSV', 'EXCEL', 'PDF'];
 const FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY'];
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  PROCESSING: 'bg-primary/15 text-brand-300 border border-primary/30',
-  COMPLETED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  FAILED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  PENDING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  PROCESSING: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  COMPLETED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  FAILED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 export default function ReportsPage() {
@@ -203,7 +203,7 @@ export default function ReportsPage() {
                           {r.status === 'COMPLETED' && (
                             <Button variant="outline" size="sm" title="Download"><Download className="h-3 w-3" /></Button>
                           )}
-                          <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete"><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
+                          <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)} title="Delete"><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -285,9 +285,9 @@ export default function ReportsPage() {
                       <TableCell><Badge>{s.frequency}</Badge></TableCell>
                       <TableCell className="text-xs">{formatDate(s.nextRunAt)}</TableCell>
                       <TableCell className="text-xs">{s.lastRunAt ? formatDate(s.lastRunAt) : '-'}</TableCell>
-                      <TableCell><Badge className={s.isActive ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></TableCell>
+                      <TableCell><Badge className={s.isActive ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-secondary text-muted-foreground border border-border'}>{s.isActive ? 'Active' : 'Inactive'}</Badge></TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => handleDeleteSchedule(s.id)}><Trash2 className="h-3 w-3 text-[#fd8bad]" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => handleDeleteSchedule(s.id)}><Trash2 className="h-3 w-3 text-oxblood-600 dark:text-oxblood-300" /></Button>
                       </TableCell>
                     </TableRow>
                   ))}

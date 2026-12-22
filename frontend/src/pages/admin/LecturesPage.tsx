@@ -327,14 +327,14 @@ export default function LecturesPage() {
                       {l.status === 'SCHEDULED' && (
                         <>
                           <Button variant="ghost" size="icon" onClick={() => openEdit(l)} title="Edit"><Pencil className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleStart(l.id)} title="Start Class"><Play className="h-4 w-4 text-mint-400" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleStart(l.id)} title="Start Class"><Play className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openReschedule(l)} title="Reschedule"><RotateCcw className="h-4 w-4 text-amber-600" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => openCancel(l)} title="Cancel"><XCircle className="h-4 w-4 text-[#fd8bad]" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => openCancel(l)} title="Cancel"><XCircle className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => openResources(l)} title="Resources"><FileUp className="h-4 w-4" /></Button>
                         </>
                       )}
                       {l.status === 'LIVE' && (
-                        <Button variant="ghost" size="icon" onClick={() => handleEnd(l.id)} title="End Class"><Square className="h-4 w-4 text-[#fd8bad]" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleEnd(l.id)} title="End Class"><Square className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>
                       )}
                       {(l.status === 'COMPLETED' || l.status === 'CANCELLED' || l.status === 'RESCHEDULED') && (
                         <Button variant="ghost" size="icon" onClick={() => handleDelete(l.id)} title="Delete"><Trash2 className="h-4 w-4" /></Button>

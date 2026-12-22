@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import { env } from '../config/env';
 
 function getConnectSources(): string[] {
-  const sources = ["'self'"];
+  const sources = ["'self'", 'ws:', 'wss:'];
   if (env.livekitUrl) {
     try {
       const parsed = new URL(env.livekitUrl);

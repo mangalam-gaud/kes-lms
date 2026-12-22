@@ -143,7 +143,7 @@ export default function StudentAssignmentsPage() {
                     <TableCell>{a.totalMarks}</TableCell>
                     <TableCell>
                       {a.submissions?.[0] ? (
-                        <Badge className={a.submissions[0].status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : a.submissions[0].status === 'SUBMITTED' || a.submissions[0].status === 'LATE_SUBMITTED' ? 'bg-primary/15 text-brand-300 border border-primary/30' : 'bg-secondary text-muted-foreground border border-border'}>{a.submissions[0].status}</Badge>
+                        <Badge className={a.submissions[0].status === 'GRADED' ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : a.submissions[0].status === 'SUBMITTED' || a.submissions[0].status === 'LATE_SUBMITTED' ? 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30' : 'bg-secondary text-muted-foreground border border-border'}>{a.submissions[0].status}</Badge>
                       ) : (
                         <Badge className="bg-secondary text-muted-foreground border border-border">Not Submitted</Badge>
                       )}
@@ -185,10 +185,10 @@ export default function StudentAssignmentsPage() {
                     <TableCell className="font-medium">{s.assignment?.title}</TableCell>
                     <TableCell>{s.assignment?.subject?.name}</TableCell>
                     <TableCell>{s.marks !== null && s.marks !== undefined ? `${s.marks}/${s.assignment?.totalMarks}` : '-'}</TableCell>
-                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-primary/15 text-brand-300 border border-primary/30'}>{s.status}</Badge></TableCell>
+                    <TableCell><Badge className={s.status === 'GRADED' ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30'}>{s.status}</Badge></TableCell>
                     <TableCell>{s.fileName ? <span className="text-xs text-muted-foreground">{s.fileName}</span> : '-'}</TableCell>
                     <TableCell>{s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '-'}</TableCell>
-                    <TableCell>{s.isLate ? <Badge className="bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30">Late</Badge> : '-'}</TableCell>
+                    <TableCell>{s.isLate ? <Badge className="bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30">Late</Badge> : '-'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

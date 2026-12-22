@@ -41,20 +41,20 @@ export default function ResetPasswordPage() {
   if (success) {
     return (
       <div className="space-y-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-primary/25 bg-primary-soft text-primary">
           <Check className="h-5 w-5" />
         </div>
         <div className="space-y-2">
-          <h1 className="font-serif text-2xl font-medium tracking-[-0.02em] text-[#0E1F3D]">
+          <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
             Password reset complete
           </h1>
-          <p className="text-sm leading-relaxed text-[#5E6573]">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Your password has been updated. Sign in with your new credentials to continue.
           </p>
         </div>
         <Link
           to="/login"
-          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B]"
+          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
           Sign in
         </Link>
@@ -63,24 +63,21 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
-          Password update
-        </p>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-[-0.02em] text-[#0E1F3D]">
-          Reset your password
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <h1 className="font-display text-[32px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground">
+          Reset password
         </h1>
-        <p className="text-sm text-[#5E6573]">
-          Choose a strong password for your KES LMS account.
+        <p className="text-sm text-muted-foreground">
+          Choose a strong password for your KES Shroff account.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#9F1239]"
+            className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -88,7 +85,7 @@ export default function ResetPasswordPage() {
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-sm font-medium text-[#111827]">
+          <Label htmlFor="password" className="text-[13px] font-medium text-foreground">
             New password
           </Label>
           <div className="relative">
@@ -96,40 +93,39 @@ export default function ResetPasswordPage() {
               id="password"
               type={showPassword ? 'text' : 'password'}
               placeholder="Enter new password"
-              className="h-11 rounded-md border-[#D4D8DF] bg-white pr-11 text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
+              className="pr-10"
               {...register('password')}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[#6B7280] transition-colors hover:text-[#0E1F3D]"
+              className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {errors.password && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.password.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.password.message}</p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="confirmPassword" className="text-sm font-medium text-[#111827]">
+          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-foreground">
             Confirm password
           </Label>
           <Input
             id="confirmPassword"
             type={showPassword ? 'text' : 'password'}
             placeholder="Confirm new password"
-            className="h-11 rounded-md border-[#D4D8DF] bg-white text-[#0E1F3D] placeholder:text-[#9CA3AF] focus-visible:border-[#1D4ED8] focus-visible:ring-[#1D4ED8]/20"
             {...register('confirmPassword')}
           />
           {errors.confirmPassword && (
-            <p className="text-xs font-medium text-[#B0183A]">{errors.confirmPassword.message}</p>
+            <p className="text-xs font-medium text-destructive">{errors.confirmPassword.message}</p>
           )}
         </div>
 
-        <p className="text-xs text-[#6B7280]">
+        <p className="text-xs text-muted-foreground">
           Use 8–128 characters with uppercase, lowercase, a number, and a special character.
         </p>
         <input type="hidden" {...register('token')} />
@@ -137,18 +133,15 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#0E1F3D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-60"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{isLoading ? 'Resetting...' : 'Reset password'}</span>
         </button>
       </form>
 
-      <div className="border-t border-[#E2E5EA] pt-5 text-center text-sm text-[#5E6573]">
-        <Link
-          to="/login"
-          className="font-medium text-[#1D4ED8] transition-opacity hover:opacity-75"
-        >
+      <div className="border-t border-border pt-5 text-center text-[13px] text-muted-foreground">
+        <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </div>

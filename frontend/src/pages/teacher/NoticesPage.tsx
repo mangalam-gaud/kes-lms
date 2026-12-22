@@ -34,29 +34,29 @@ const TARGET_AUDIENCES = [
 
 const STATUS_COLORS: Record<string, string> = {
   DRAFT: 'bg-secondary text-muted-foreground border border-border',
-  PUBLISHED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  SCHEDULED: 'bg-primary/15 text-brand-300 border border-primary/30',
-  EXPIRED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  ARCHIVED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  PUBLISHED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  SCHEDULED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  EXPIRED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  ARCHIVED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  LOW: 'bg-gray-100 text-gray-600',
-  NORMAL: 'bg-primary/15 text-brand-300 border border-primary/30',
-  HIGH: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-  URGENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  LOW: 'bg-secondary text-muted-foreground border border-border',
+  NORMAL: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  HIGH: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+  URGENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
   GENERAL: 'bg-secondary text-muted-foreground border border-border',
-  ACADEMIC: 'bg-primary/15 text-brand-300 border border-primary/30',
-  EXAMINATION: 'bg-brand-500/15 text-brand-300 border border-brand-500/30',
-  ASSIGNMENT: 'bg-primary/15 text-brand-300 border border-primary/30',
-  ATTENDANCE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-  EVENT: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
-  PLACEMENT: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
+  ACADEMIC: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  EXAMINATION: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  ASSIGNMENT: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+  ATTENDANCE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+  EVENT: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
+  PLACEMENT: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
   SYSTEM: 'bg-secondary text-muted-foreground border border-border',
-  EMERGENCY: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+  EMERGENCY: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
 };
 
 type Notice = {
@@ -186,7 +186,7 @@ export default function NoticesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl"><Megaphone className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" /> Class Notices</h1>
-          <p className="mt-1 text-sm text-gray-500">Post announcements and notices for students</p>
+          <p className="mt-1 text-sm text-muted-foreground">Post announcements and notices for students</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}><Filter className="h-4 w-4 mr-1" /> Filters</Button>
@@ -198,7 +198,7 @@ export default function NoticesPage() {
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Search notices..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <Select value={String(limit)} onValueChange={(v) => { setLimit(Number(v)); setPage(1); }}>
@@ -224,9 +224,9 @@ export default function NoticesPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-gray-400" /></div>
+            <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
           ) : notices.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <Megaphone className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p>No notices yet</p>
               <Button variant="outline" className="mt-3" onClick={openCreate}><Plus className="h-4 w-4 mr-1" /> Create First Notice</Button>
@@ -256,9 +256,9 @@ export default function NoticesPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="sm" onClick={() => { setViewNotice(n); setShowView(true); }}><Eye className="h-4 w-4" /></Button>
-                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-mint-400" /></Button></>}
+                        {n.status === 'DRAFT' && <><Button variant="ghost" size="sm" onClick={() => openEdit(n)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" onClick={() => handlePublish(n.id)}><Send className="h-4 w-4 text-pine-700 dark:text-pine-300" /></Button></>}
                         {n.status === 'PUBLISHED' && <Button variant="ghost" size="sm" onClick={() => handleArchive(n.id)}><Archive className="h-4 w-4" /></Button>}
-                        {(n.status === 'DRAFT' || n.status === 'ARCHIVED') && <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-red-500" /></Button>}
+                        {(n.status === 'DRAFT' || n.status === 'ARCHIVED') && <Button variant="ghost" size="sm" onClick={() => handleDelete(n.id)}><Trash2 className="h-4 w-4 text-oxblood-600 dark:text-oxblood-300" /></Button>}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -268,7 +268,7 @@ export default function NoticesPage() {
           )}
           {meta.totalPages > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Page {page} of {meta.totalPages} ({meta.total} total)</p>
+              <p className="text-sm text-muted-foreground">Page {page} of {meta.totalPages} ({meta.total} total)</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
                 <Button variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
@@ -354,7 +354,7 @@ export default function NoticesPage() {
                 <Badge className={STATUS_COLORS[viewNotice.status] || ''}>{viewNotice.status}</Badge>
               </div>
               <p className="text-sm whitespace-pre-wrap">{viewNotice.description}</p>
-              <div className="text-xs text-gray-500 space-y-1">
+              <div className="text-xs text-muted-foreground space-y-1">
                 <p className="break-words">Target: {viewNotice.targetAudience.replace(/_/g, ' ')}{viewNotice.targetIds ? ` - ${viewNotice.targetIds}` : ''}</p>
                 <p>Created: {new Date(viewNotice.createdAt).toLocaleString()}</p>
                 {viewNotice.publishAt && <p>Publish: {new Date(viewNotice.publishAt).toLocaleString()}</p>}

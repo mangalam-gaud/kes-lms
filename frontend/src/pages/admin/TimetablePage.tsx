@@ -230,8 +230,8 @@ export default function TimetablePage() {
                         <div className="truncate text-[10px] text-muted-foreground">{entry.batch.name}{entry.room ? ` · ${entry.room}` : ''}</div>
                         <div className="absolute top-0 right-0 hidden group-hover:flex gap-0.5 p-0.5 bg-background/90 rounded-bl-md">
                           <button onClick={(e) => { e.stopPropagation(); openEdit(entry); }} className="p-0.5 hover:text-primary"><Pencil className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-[#ffcd35]"><RotateCcw className="h-3 w-3" /></button>
-                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-[#fd8bad]"><XCircle className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openReschedule(entry); }} className="p-0.5 hover:text-brass-600 dark:text-brass-300"><RotateCcw className="h-3 w-3" /></button>
+                          <button onClick={(e) => { e.stopPropagation(); openCancel(entry); }} className="p-0.5 hover:text-oxblood-600 dark:text-oxblood-300"><XCircle className="h-3 w-3" /></button>
                           <button onClick={(e) => { e.stopPropagation(); handleDelete(entry.id); }} className="p-0.5 hover:text-destructive"><Trash2 className="h-3 w-3" /></button>
                         </div>
                       </div>

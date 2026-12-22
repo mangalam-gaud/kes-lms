@@ -95,7 +95,7 @@ export default function MonitoringPage() {
             {allOperational ? (
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#00b090]" />
             ) : (
-              <AlertTriangle className="h-5 w-5 shrink-0 text-[#ffcd35]" />
+              <AlertTriangle className="h-5 w-5 shrink-0 text-brass-600 dark:text-brass-300" />
             )}
             <div>
               <p className="text-base font-medium text-foreground">
@@ -126,7 +126,7 @@ export default function MonitoringPage() {
                 className={
                   service.ok
                     ? 'shrink-0 text-xs font-medium text-[#00d6ae]'
-                    : 'shrink-0 text-xs font-medium text-[#ffcd35]'
+                    : 'shrink-0 text-xs font-medium text-brass-600 dark:text-brass-300'
                 }
               >
                 {service.ok ? 'Operational' : 'Check pending'}

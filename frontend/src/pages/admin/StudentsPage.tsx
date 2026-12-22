@@ -690,7 +690,7 @@ export default function StudentsPage() {
                   <input
                     id="showDeleted"
                     type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-input accent-primary"
                     checked={filters.includeDeleted}
                     onChange={(e) => setFilters({ ...filters, includeDeleted: e.target.checked })}
                   />
@@ -1019,14 +1019,14 @@ export default function StudentsPage() {
           {importPreview && !importResult && (
             <div className="space-y-4">
               <p className="text-sm">
-                <span className="text-mint-400 font-medium">{importPreview.validCount} valid</span>
+                <span className="text-pine-700 dark:text-pine-300 font-medium">{importPreview.validCount} valid</span>
                 {' / '}
-                <span className="text-[#fd8bad] font-medium">{importPreview.invalidCount} invalid</span>
+                <span className="text-oxblood-600 dark:text-oxblood-300 font-medium">{importPreview.invalidCount} invalid</span>
                 {' rows found'}
               </p>
               {importPreview.invalid.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium text-[#fd8bad]">Invalid Rows</h4>
+                  <h4 className="mb-2 text-sm font-medium text-oxblood-600 dark:text-oxblood-300">Invalid Rows</h4>
                   <div className="max-h-40 overflow-y-auto rounded border">
                     <Table>
                       <TableHeader>
@@ -1045,7 +1045,7 @@ export default function StudentsPage() {
                             <TableCell>{row.studentId || '-'}</TableCell>
                             <TableCell>{row.firstName || ''} {row.lastName || ''}</TableCell>
                             <TableCell>{row.email || '-'}</TableCell>
-                            <TableCell className="text-red-500 text-xs">{row.errors.join('; ')}</TableCell>
+                            <TableCell className="text-oxblood-600 dark:text-oxblood-300 text-xs">{row.errors.join('; ')}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -1055,7 +1055,7 @@ export default function StudentsPage() {
               )}
               {importPreview.valid.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-sm font-medium text-mint-400">Valid Rows ({importPreview.validCount})</h4>
+                  <h4 className="mb-2 text-sm font-medium text-pine-700 dark:text-pine-300">Valid Rows ({importPreview.validCount})</h4>
                   <div className="max-h-40 overflow-y-auto rounded border">
                     <Table>
                       <TableHeader>
@@ -1092,7 +1092,7 @@ export default function StudentsPage() {
           {importResult && (
             <div className="space-y-4">
               <div className="rounded-lg border p-6 text-center">
-                <p className="text-lg font-medium text-mint-400">Import Complete</p>
+                <p className="text-lg font-medium text-pine-700 dark:text-pine-300">Import Complete</p>
                 <p className="text-sm text-muted-foreground mt-2">
                   {importResult.imported} imported, {importResult.failed} failed
                 </p>
@@ -1110,7 +1110,7 @@ export default function StudentsPage() {
                       {importResult.errors.map((e, i) => (
                         <TableRow key={i}>
                           <TableCell>{e.row}</TableCell>
-                          <TableCell className="text-red-500 text-xs">{e.error}</TableCell>
+                          <TableCell className="text-oxblood-600 dark:text-oxblood-300 text-xs">{e.error}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

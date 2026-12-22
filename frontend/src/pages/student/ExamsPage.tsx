@@ -135,11 +135,11 @@ export default function ExamsPage() {
 
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
-      PUBLISHED: 'bg-primary/15 text-brand-300 border border-primary/30',
-      LIVE: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-      UPCOMING: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
+      PUBLISHED: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+      LIVE: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+      UPCOMING: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
       COMPLETED: 'bg-secondary text-muted-foreground border border-border',
-      CANCELLED: 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+      CANCELLED: 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
     };
     return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{status}</Badge>;
   };
@@ -147,10 +147,10 @@ export default function ExamsPage() {
   const getAttemptStatusBadge = (status: string, passed?: boolean) => {
     const colors: Record<string, string> = {
       NOT_STARTED: 'bg-secondary text-muted-foreground border border-border',
-      IN_PROGRESS: 'bg-primary/15 text-brand-300 border border-primary/30',
-      SUBMITTED: 'bg-mint-500/15 text-mint-400 border border-mint-500/30',
-      AUTO_SUBMITTED: 'bg-[#ffcd35]/15 text-[#ffcd35] border border-[#ffcd35]/30',
-      EVALUATED: passed ? 'bg-mint-500/15 text-mint-400 border border-mint-500/30' : 'bg-coral-500/15 text-[#fd8bad] border border-coral-500/30',
+      IN_PROGRESS: 'bg-harbour-500/10 text-harbour-600 dark:bg-harbour-400/15 dark:text-harbour-300 border border-harbour-500/25 dark:border-harbour-400/30',
+      SUBMITTED: 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30',
+      AUTO_SUBMITTED: 'bg-brass-500/15 text-brass-600 dark:bg-brass-400/15 dark:text-brass-300 border border-brass-500/25 dark:border-brass-400/30',
+      EVALUATED: passed ? 'bg-pine-600/10 text-pine-700 dark:bg-pine-400/15 dark:text-pine-300 border border-pine-600/25 dark:border-pine-400/30' : 'bg-oxblood-500/10 text-oxblood-600 dark:bg-oxblood-400/15 dark:text-oxblood-300 border border-oxblood-500/25 dark:border-oxblood-400/30',
     };
     const label = status === 'EVALUATED' ? (passed ? 'PASS' : 'FAIL') : status;
     return <Badge className={colors[status] || 'bg-secondary text-muted-foreground border border-border'}>{label}</Badge>;

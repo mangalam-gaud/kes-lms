@@ -7,11 +7,11 @@ import Header from '../components/layout/Header';
 import DashboardWalkthrough from '../components/dashboard/DashboardWalkthrough';
 
 export default function AdminLayout() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, isInitialized } = useAuth();
   const location = useLocation();
   const sidebarCollapsed = useSidebarCollapsed();
 
-  if (isLoading) {
+  if (isLoading || !isInitialized) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -30,9 +30,9 @@ export default function AdminLayout() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-background">
       <Sidebar />
-      <div className={cn('min-w-0 transition-all duration-200', sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64')}>
+      <div className={cn('min-w-0 transition-[padding-left] duration-200', sidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-60')}>
         <Header />
-        <main className="min-w-0 px-3.5 sm:px-6 lg:px-8 pt-[4.5rem] sm:pt-20 lg:pt-24 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-10">
+        <main className="mx-auto min-w-0 max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-[4.5rem] sm:pt-20 lg:pt-[5.5rem] pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-12">
           {location.pathname === '/admin/dashboard' && <DashboardWalkthrough role="ADMIN" />}
           <Outlet />
         </main>
