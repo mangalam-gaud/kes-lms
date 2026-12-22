@@ -3,6 +3,7 @@ import { prisma } from '../../config/database';
 import { EntityType } from '@prisma/client';
 import { AppError } from '../../middleware/errorHandler';
 import { HTTP_STATUS } from '../../constants/statusCodes';
+import { livekitService } from '../livekit/service';
 
 const repo = new LectureRepository();
 
@@ -157,7 +158,7 @@ export class LectureService {
       throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Only scheduled lectures can be started');
     }
 
-    const meetingUrl = `${process.env.MEETING_BASE_URL || 'https://meet.kesshroffcollege.edu'}/lecture/${id}`;
+    const meetingUrl = `/classroom/${id}`;
 
     const updated = await repo.update(id, {
       status: 'LIVE',
@@ -195,6 +196,8 @@ export class LectureService {
       endedAt: now,
       duration,
     });
+
+    await livekitService.endRoom(id);
 
     await prisma.activityLog.create({
       data: {

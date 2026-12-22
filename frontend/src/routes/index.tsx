@@ -87,6 +87,7 @@ const StudentDownloads = lazy(() => import('../pages/student/DownloadsPage'));
 const StudentChat = lazy(() => import('../pages/student/ChatPage'));
 const StudentProfile = lazy(() => import('../pages/student/ProfilePage'));
 const StudentSettings = lazy(() => import('../pages/student/SettingsPage'));
+const ClassroomPage = lazy(() => import('../pages/shared/ClassroomPage'));
 
 export const router = createBrowserRouter([
   {
@@ -193,5 +194,32 @@ export const router = createBrowserRouter([
       { path: 'profile', element: LazyLoad(StudentProfile) },
       { path: 'settings', element: LazyLoad(StudentSettings) },
     ],
+  },
+  {
+    path: '/admin/live-classes/:id',
+    element: (
+      <Suspense fallback={<PageLoader />}>
+        <ClassroomPage role="ADMIN" />
+      </Suspense>
+    ),
+    errorElement: <ErrorLayout />,
+  },
+  {
+    path: '/teacher/live/:id',
+    element: (
+      <Suspense fallback={<PageLoader />}>
+        <ClassroomPage role="TEACHER" />
+      </Suspense>
+    ),
+    errorElement: <ErrorLayout />,
+  },
+  {
+    path: '/student/live/:id',
+    element: (
+      <Suspense fallback={<PageLoader />}>
+        <ClassroomPage role="STUDENT" />
+      </Suspense>
+    ),
+    errorElement: <ErrorLayout />,
   },
 ]);
