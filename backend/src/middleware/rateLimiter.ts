@@ -30,7 +30,7 @@ export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
   keyGenerator: getCampusRateLimitKey,
-  skip: (req) => req.path === '/health' || req.path.startsWith('/livekit/webhook'),
+  skip: (req) => req.path === '/health',
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many requests, please try again later' },

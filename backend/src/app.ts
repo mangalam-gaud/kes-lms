@@ -61,11 +61,6 @@ app.use(
 
 app.use(compression());
 app.use(cookieParser(env.cookieSecret));
-// Raw body parser MUST run before express.json() so LiveKit webhook HMAC signatures verify accurately
-app.use(
-  `${env.apiPrefix}/livekit/webhook`,
-  express.raw({ type: ['application/webhook+json', 'application/json'], limit: '1mb' })
-);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(deviceInfoParser);

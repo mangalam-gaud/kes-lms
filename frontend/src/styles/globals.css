@@ -4,126 +4,132 @@
 
 @layer base {
   /* =========================================================
-     LIGHT MODE — Oxford Library Linen Paper, Deep Pine & Brass
+     LIGHT MODE — Architectural Studio White, Obsidian & Teal
      ========================================================= */
   :root,
   [data-accent='pine'] {
-    --background: 40 38% 94%;       /* #F6F2EA warm linen paper */
-    --foreground: 40 7% 8%;         /* #171614 archival charcoal ink */
-    --card: 43 44% 97%;             /* #FBF9F4 elevated cotton sheet */
-    --card-foreground: 40 7% 8%;
-    --popover: 43 44% 97%;
-    --popover-foreground: 40 7% 8%;
-    --primary: 162 54% 11%;         /* #0D2B22 deep botanical pine */
-    --primary-foreground: 40 38% 95%;
-    --primary-hover: #081d17;
-    --primary-soft: 150 22% 90%;
-    --primary-soft-foreground: 162 54% 13%;
-    --secondary: 40 30% 89%;        /* #ECE6DA sunken parchment */
-    --secondary-foreground: 40 10% 15%;
-    --muted: 40 28% 89%;
-    --muted-foreground: 38 9% 34%;  /* #5E584E warm umber */
-    --accent: 40 24% 85%;
-    --accent-foreground: 40 7% 8%;
-    --brass: 37 54% 45%;            /* #B08035 antique brass rule */
-    --brass-foreground: 40 38% 97%;
-    --destructive: 7 59% 41%;       /* #A63A2B terracotta oxblood */
-    --destructive-foreground: 40 38% 96%;
-    --success: 157 53% 23%;         /* #1C5C43 botanical sage */
-    --warning: 37 73% 36%;          /* #9E6C19 burnished ochre */
-    --border: 39 27% 82%;           /* #DDD5C6 crisp linen rule */
-    --input: 38 22% 76%;
-    --ring: 37 54% 45%;             /* antique brass focus ring */
-    --radius: 0.25rem;              /* 4px sharp architectural corner */
+    --background: 0 0% 98%;            /* #FAFAFA studio off-white */
+    --foreground: 240 10% 4%;          /* #09090B pure obsidian ink */
+    --card: 0 0% 100%;                 /* #FFFFFF crisp elevated surface */
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 240 6% 10%;             /* #18181B architectural obsidian CTA */
+    --primary-foreground: 0 0% 98%;
+    --primary-hover: #09090b;
+    --primary-soft: 240 5% 94%;        /* #EFEFF1 crisp subtle active tint */
+    --primary-soft-foreground: 240 10% 8%;
+    --secondary: 240 5% 96%;           /* #F4F4F5 pure neutral zinc */
+    --secondary-foreground: 240 6% 12%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 39%;    /* #5F5F67 balanced accessible gray */
+    --accent: 240 5% 93%;
+    --accent-foreground: 240 10% 4%;
+    --brass: 175 77% 26%;              /* #0F766E restrained architectural teal */
+    --brass-foreground: 0 0% 100%;
+    --destructive: 347 77% 50%;        /* #E11D48 crisp rose */
+    --destructive-foreground: 0 0% 100%;
+    --success: 175 77% 26%;            /* #0F766E crisp teal-emerald */
+    --warning: 32 95% 44%;             /* #D97706 crisp amber */
+    --border: 240 6% 90%;              /* #E4E4E7 razor hairline */
+    --input: 240 6% 85%;
+    --ring: 240 6% 18%;
+    --radius: 0.625rem;                /* 10px calm architectural radius */
     color-scheme: light;
   }
 
   [data-accent='oxblood'] {
-    --primary: 350 59% 26%;         /* #6A1B29 Harvard Press oxblood */
-    --primary-foreground: 40 38% 96%;
-    --primary-hover: #52131f;
-    --primary-soft: 352 38% 92%;
-    --primary-soft-foreground: 350 59% 22%;
-    --ring: 350 59% 34%;
+    --primary: 347 77% 40%;            /* #BE123C refined crimson */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #9f1239;
+    --primary-soft: 356 100% 97%;
+    --primary-soft-foreground: 347 77% 32%;
+    --brass: 347 77% 40%;
+    --ring: 347 77% 40%;
   }
 
   [data-accent='brass'] {
-    --primary: 37 60% 34%;          /* #8B6022 deep burnished brass */
-    --primary-foreground: 40 38% 97%;
-    --primary-hover: #6e4b19;
-    --primary-soft: 39 48% 90%;
-    --primary-soft-foreground: 37 62% 24%;
-    --ring: 37 54% 45%;
+    --primary: 175 77% 26%;            /* #0F766E architectural teal */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #115e59;
+    --primary-soft: 166 76% 96%;
+    --primary-soft-foreground: 175 84% 22%;
+    --brass: 175 77% 26%;
+    --ring: 175 77% 26%;
   }
 
   [data-accent='ink'] {
-    --primary: 40 8% 11%;           /* #1E1C19 pure letterpress ink */
-    --primary-foreground: 40 38% 96%;
-    --primary-hover: #312d28;
-    --primary-soft: 40 16% 88%;
-    --primary-soft-foreground: 40 8% 12%;
-    --ring: 40 8% 28%;
+    --primary: 222 72% 45%;            /* #2052C5 deep ink cobalt */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #1a43a3;
+    --primary-soft: 218 100% 96%;
+    --primary-soft-foreground: 222 72% 36%;
+    --brass: 222 72% 45%;
+    --ring: 222 72% 45%;
   }
 
   /* =========================================================
-     DARK MODE — Late-Night Reading Room (Warm Peat Charcoal)
+     DARK MODE — Pure Carbon Obsidian & Luminous Zinc
      ========================================================= */
   .dark,
   .dark[data-accent='pine'] {
-    --background: 140 9% 7%;        /* #101311 warm peat charcoal */
-    --foreground: 43 32% 91%;       /* #F0ECE2 warm chalk ivory */
-    --card: 144 10% 10%;            /* #161B18 reading desk slate */
-    --card-foreground: 43 32% 91%;
-    --popover: 144 11% 12%;
-    --popover-foreground: 43 32% 91%;
-    --primary: 38 59% 59%;          /* #D4A85A luminous burnished brass */
-    --primary-foreground: 162 45% 8%;
-    --primary-hover: #e2be7a;
-    --primary-soft: 158 32% 16%;    /* #1B352C deep pine soft wash */
-    --primary-soft-foreground: 40 60% 78%;
-    --secondary: 146 10% 13%;       /* #1D2420 */
-    --secondary-foreground: 42 22% 86%;
-    --muted: 146 10% 13%;
-    --muted-foreground: 42 9% 57%;  /* #9A9486 */
-    --accent: 146 11% 16%;
-    --accent-foreground: 43 32% 93%;
-    --brass: 38 59% 59%;
-    --brass-foreground: 162 45% 8%;
-    --destructive: 9 65% 60%;       /* #DC6B57 */
-    --destructive-foreground: 10 40% 8%;
-    --success: 152 44% 52%;         /* #52B886 */
-    --warning: 38 78% 60%;
-    --border: 138 7% 18%;           /* #2A312C hairline */
-    --input: 138 7% 22%;
-    --ring: 38 59% 59%;
+    --background: 240 10% 4%;          /* #09090B pure carbon canvas */
+    --foreground: 0 0% 97%;            /* #F7F7F8 crisp studio white */
+    --card: 240 6% 8%;                 /* #121215 calm elevated charcoal */
+    --card-foreground: 0 0% 97%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 0 0% 97%;
+    --primary: 0 0% 98%;               /* #FAFAFA crisp white primary CTA */
+    --primary-foreground: 240 10% 4%;
+    --primary-hover: #e4e4e7;
+    --primary-soft: 240 5% 15%;        /* #242428 crisp neutral wash */
+    --primary-soft-foreground: 0 0% 96%;
+    --secondary: 240 5% 12%;           /* #1D1D20 */
+    --secondary-foreground: 240 5% 90%;
+    --muted: 240 5% 12%;
+    --muted-foreground: 240 5% 65%;    /* #A1A1AA clean accessible zinc */
+    --accent: 240 5% 16%;
+    --accent-foreground: 0 0% 97%;
+    --brass: 171 77% 50%;              /* #2DD4BF restrained luminous teal */
+    --brass-foreground: 240 10% 4%;
+    --destructive: 351 95% 71%;        /* #FB7185 */
+    --destructive-foreground: 240 10% 4%;
+    --success: 171 77% 50%;            /* #2DD4BF */
+    --warning: 43 96% 56%;             /* #FBBF24 */
+    --border: 240 5% 16%;              /* #27272A hairline */
+    --input: 240 5% 20%;
+    --ring: 0 0% 85%;
     color-scheme: dark;
   }
 
   .dark[data-accent='oxblood'] {
-    --primary: 6 68% 66%;
-    --primary-foreground: 350 45% 9%;
-    --primary-hover: #f29d91;
-    --primary-soft: 350 30% 17%;
-    --primary-soft-foreground: 6 78% 82%;
-    --ring: 6 68% 66%;
+    --primary: 351 95% 71%;
+    --primary-foreground: 240 10% 4%;
+    --primary-hover: #fda4af;
+    --primary-soft: 347 38% 16%;
+    --primary-soft-foreground: 352 100% 88%;
+    --brass: 351 95% 71%;
+    --ring: 351 95% 71%;
   }
 
   .dark[data-accent='brass'] {
-    --primary: 38 66% 62%;
-    --primary-foreground: 38 45% 8%;
-    --primary-hover: #ebd08c;
-    --primary-soft: 37 32% 17%;
-    --primary-soft-foreground: 38 74% 80%;
-    --ring: 38 66% 62%;
+    --primary: 171 77% 50%;
+    --primary-foreground: 240 10% 4%;
+    --primary-hover: #5eead4;
+    --primary-soft: 175 45% 14%;
+    --primary-soft-foreground: 168 84% 78%;
+    --brass: 171 77% 50%;
+    --ring: 171 77% 50%;
   }
 
   .dark[data-accent='ink'] {
-    --primary: 43 32% 91%;
-    --primary-foreground: 140 9% 7%;
-    --primary-hover: #ffffff;
-    --primary-soft: 146 10% 17%;
-    --primary-soft-foreground: 43 32% 90%;
-    --ring: 43 24% 76%;
+    --primary: 217 91% 65%;
+    --primary-foreground: 240 10% 4%;
+    --primary-hover: #93c5fd;
+    --primary-soft: 222 45% 16%;
+    --primary-soft-foreground: 214 95% 84%;
+    --brass: 217 91% 65%;
+    --ring: 217 91% 65%;
   }
 }
 
@@ -147,35 +153,17 @@
     position: relative;
   }
 
-  /* Tactile cotton-paper micro-grain (subtle physical texture, zero blur blobs) */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-    opacity: 0.024;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 200px 200px;
-  }
-
-  .dark body::before {
-    opacity: 0.032;
-  }
-
   h1,
   h2,
   h3 {
     @apply font-display;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
-    font-optical-sizing: auto;
   }
 
   h4 {
     @apply font-sans;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.015em;
   }
 
   button,
@@ -187,8 +175,8 @@
   }
 
   ::selection {
-    background-color: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
   }
 }
 
@@ -218,17 +206,16 @@
   }
 
   .rule-double {
-    border-top: 1px solid hsl(var(--foreground) / 0.16);
-    border-bottom: 1px solid hsl(var(--foreground) / 0.08);
-    height: 4px;
+    border-top: 1px solid hsl(var(--border));
+    height: 1px;
   }
 
   .editorial-kicker {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 11px;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-transform: none;
   }
 
   .scrollbar-hide {
@@ -252,15 +239,15 @@
   }
 
   .animate-fade-up {
-    animation: surfaceIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: surfaceIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .animate-fade-up-delay-1 {
-    animation: surfaceIn 360ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+    animation: surfaceIn 240ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
   }
 
   .animate-fade-up-delay-2 {
-    animation: surfaceIn 400ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    animation: surfaceIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
   }
 }
 

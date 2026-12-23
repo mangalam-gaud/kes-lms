@@ -84,9 +84,9 @@ interface NavGroup {
 
 const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }>> = {
   ADMIN: [
-    { label: 'Desk', paths: ['/admin/dashboard'] },
+    { label: 'Overview', paths: ['/admin/dashboard'] },
     {
-      label: 'Registry',
+      label: 'Directory',
       paths: [
         '/admin/institute',
         '/admin/academic',
@@ -106,7 +106,7 @@ const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }
       ],
     },
     {
-      label: 'Correspondence',
+      label: 'Communication',
       paths: [
         '/admin/notices',
         '/admin/notifications',
@@ -116,7 +116,7 @@ const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }
       ],
     },
     {
-      label: 'Operations',
+      label: 'System',
       paths: [
         '/admin/monitoring',
         '/admin/security',
@@ -127,7 +127,7 @@ const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }
     },
   ],
   TEACHER: [
-    { label: 'Desk', paths: ['/teacher/dashboard'] },
+    { label: 'Overview', paths: ['/teacher/dashboard'] },
     {
       label: 'Classes',
       paths: [
@@ -148,7 +148,7 @@ const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }
       ],
     },
     {
-      label: 'Library',
+      label: 'Resources',
       paths: [
         '/teacher/notices',
         '/teacher/resources',
@@ -159,7 +159,7 @@ const ROLE_GROUP_LAYOUT: Record<string, Array<{ label: string; paths: string[] }
     },
   ],
   STUDENT: [
-    { label: 'Desk', paths: ['/student/dashboard'] },
+    { label: 'Overview', paths: ['/student/dashboard'] },
     {
       label: 'Schedule',
       paths: [
@@ -238,7 +238,7 @@ export default function Sidebar() {
 
     const remaining = navItems.filter((item) => !assigned.has(item.path));
     if (remaining.length > 0) {
-      built.push({ label: 'Index', items: remaining });
+      built.push({ label: 'More', items: remaining });
     }
     return built;
   }, [user, navItems]);
@@ -295,26 +295,20 @@ export default function Sidebar() {
         title={isRail ? item.label : undefined}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'group relative flex items-center gap-2.5 rounded-sm px-2.5 py-[7px] text-[13px] transition-colors duration-150 whitespace-nowrap',
+          'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] transition-colors duration-150 whitespace-nowrap',
           isActive
-            ? 'bg-primary-soft/85 font-medium text-foreground'
-            : 'font-normal text-muted-foreground hover:bg-secondary/75 hover:text-foreground',
+            ? 'bg-primary-soft font-semibold text-primary-soft-foreground'
+            : 'font-medium text-muted-foreground hover:bg-secondary hover:text-foreground',
           isRail && 'justify-center px-0 py-2'
         )}
       >
-        {isActive && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-1 left-0 w-[2px] bg-brass"
-          />
-        )}
         <NavIcon
           name={item.icon}
           className={cn(
             'transition-colors',
             isActive
-              ? 'text-brass'
-              : 'text-muted-foreground/75 group-hover:text-foreground'
+              ? 'text-primary'
+              : 'text-muted-foreground/80 group-hover:text-foreground'
           )}
         />
         {!isRail && <span className="truncate">{item.label}</span>}
@@ -351,7 +345,7 @@ export default function Sidebar() {
               type="button"
               onClick={() => setCollapsed(true)}
               aria-label="Collapse sidebar"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -385,7 +379,7 @@ export default function Sidebar() {
               type="button"
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
-              className="flex h-8 w-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4 rotate-180" />
             </button>
@@ -395,13 +389,13 @@ export default function Sidebar() {
             to={profilePath}
             title="Manage profile"
             aria-label={`Manage profile for ${displayName}`}
-            className="block shrink-0 border-t border-border bg-secondary/35 px-4 py-3.5 transition-colors hover:bg-secondary/70"
+            className="block shrink-0 border-t border-border bg-secondary/40 px-4 py-3.5 transition-colors hover:bg-secondary/80"
           >
-            <p className="truncate font-display text-[14.5px] font-medium text-foreground">
+            <p className="truncate text-[13.5px] font-semibold text-foreground">
               {displayName}
             </p>
-            <p className="editorial-kicker mt-0.5 truncate text-brass">
-              {user.role.toLowerCase()} desk
+            <p className="mt-0.5 truncate text-[11.5px] font-medium capitalize text-muted-foreground">
+              {user.role.toLowerCase()} account
             </p>
           </Link>
         )}
@@ -416,10 +410,10 @@ export default function Sidebar() {
           aria-label="Portal navigation menu"
         >
           <div
-            className="fixed inset-0 bg-[#0d1210]/65 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 flex w-[284px] max-w-[85vw] flex-col border-r border-foreground/15 bg-card">
+          <aside className="fixed inset-y-0 left-0 flex w-[284px] max-w-[85vw] flex-col border-r border-border bg-card shadow-elevated">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
               <Link to="/" onClick={() => setMobileOpen(false)} className="min-w-0 truncate">
                 <BrandLogo size="sm" subtitle="Mumbai" />
@@ -428,7 +422,7 @@ export default function Sidebar() {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -460,13 +454,13 @@ export default function Sidebar() {
               onClick={() => setMobileOpen(false)}
               title="Manage profile"
               aria-label={`Manage profile for ${displayName}`}
-              className="block shrink-0 border-t border-border bg-secondary/35 px-4 py-3.5 pb-[calc(0.85rem+env(safe-area-inset-bottom))] transition-colors hover:bg-secondary/70"
+              className="block shrink-0 border-t border-border bg-secondary/40 px-4 py-3.5 pb-[calc(0.85rem+env(safe-area-inset-bottom))] transition-colors hover:bg-secondary/80"
             >
-              <p className="truncate font-display text-[14.5px] font-medium text-foreground">
+              <p className="truncate text-[13.5px] font-semibold text-foreground">
                 {displayName}
               </p>
-              <p className="editorial-kicker mt-0.5 truncate text-brass">
-                {user.role.toLowerCase()} desk
+              <p className="mt-0.5 truncate text-[11.5px] font-medium capitalize text-muted-foreground">
+                {user.role.toLowerCase()} account
               </p>
             </Link>
           </aside>
@@ -487,17 +481,17 @@ export default function Sidebar() {
                 to={item.path}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.04em] transition-colors',
-                  isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  'relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10.5px] font-medium transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 left-3 right-3 h-[2px] bg-brass"
+                    className="absolute top-0 left-3 right-3 h-[2px] rounded-full bg-primary"
                   />
                 )}
-                <NavIcon name={item.icon} className={isActive ? 'text-brass' : ''} />
+                <NavIcon name={item.icon} className={isActive ? 'text-primary' : ''} />
                 <span className="w-full truncate text-center">{item.label}</span>
               </Link>
             );
@@ -508,12 +502,12 @@ export default function Sidebar() {
             aria-label="Open full navigation menu"
             aria-expanded={mobileOpen}
             className={cn(
-              'flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.04em] transition-colors',
-              mobileOpen ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+              'flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10.5px] font-medium transition-colors',
+              mobileOpen ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             <Menu className="h-[16px] w-[16px] stroke-[1.65]" />
-            <span className="truncate">Index</span>
+            <span className="truncate">More</span>
           </button>
         </div>
       </nav>

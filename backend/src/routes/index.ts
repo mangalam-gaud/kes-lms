@@ -18,7 +18,7 @@ import batchRoutes from '../modules/batch/routes';
 import timetableRoutes from '../modules/timetable/routes';
 import holidayRoutes from '../modules/holiday/routes';
 import lectureRoutes from '../modules/lecture/routes';
-import livekitRoutes from '../modules/livekit/routes';
+import classroomRoutes from '../modules/classroom/routes';
 import recordingRoutes from '../modules/recording/routes';
 import resourceRoutes from '../modules/resource/routes';
 import downloadRoutes from '../modules/download/routes';
@@ -57,7 +57,7 @@ export function registerRoutes(app: Application): void {
   app.use(`${prefix}/timetables`, timetableRoutes);
   app.use(`${prefix}/holidays`, holidayRoutes);
   app.use(`${prefix}/lectures`, lectureRoutes);
-  app.use(`${prefix}/livekit`, livekitRoutes);
+  app.use(`${prefix}/classroom`, classroomRoutes);
   app.use(`${prefix}/recordings`, recordingRoutes);
   app.use(`${prefix}/resources`, resourceRoutes);
   app.use(`${prefix}/downloads`, downloadRoutes);

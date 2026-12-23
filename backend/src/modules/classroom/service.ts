@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { AccessToken, RoomServiceClient, WebhookReceiver } from 'livekit-server-sdk';
 import { prisma } from '../../config/database';
 import { env } from '../../config/env';
 import { AppError } from '../../middleware/errorHandler';
@@ -12,7 +11,7 @@ import {
   listWebRtcRooms,
   muteAllWebRtcStudents,
   updateWebRtcParticipantPermission,
-} from '../classroom/ws';
+} from './ws';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ROOM_PREFIX = 'kes-lecture-';
@@ -20,6 +19,7 @@ const DIAG_ROOM_PREFIX = 'kes-diag-';
 const DIAG_ROOM_REGEX = /^kes-diag-[0-9a-f]{8}-[0-9a-f]{8}$/i;
 const IDENTITY_PREFIX = 'user:';
 const LATE_THRESHOLD_MS = 10 * 60 * 1000;
+const RECOMMENDED_MAX_PER_ROOM = 15;
 
 interface AuthUser {
   id: string;
@@ -37,19 +37,9 @@ export interface ManagedParticipant {
   camOn: boolean;
 }
 
-export class LiveKitService {
-  isConfigured(): boolean {
-    return Boolean(env.livekitUrl && env.livekitApiKey && env.livekitApiSecret);
-  }
-
+export class ClassroomService {
   getRoomName(lectureId: string): string {
     return `${ROOM_PREFIX}${lectureId}`;
-  }
-
-  private parseLectureIdFromRoom(roomName?: string): string | null {
-    if (!roomName || !roomName.startsWith(ROOM_PREFIX)) return null;
-    const id = roomName.slice(ROOM_PREFIX.length);
-    return UUID_REGEX.test(id) ? id : null;
   }
 
   private parseUserIdFromIdentity(identity?: string): string | null {
@@ -58,46 +48,13 @@ export class LiveKitService {
     return UUID_REGEX.test(id) ? id : null;
   }
 
-  private getHttpUrl(): string {
-    if (env.livekitUrl.startsWith('wss://')) {
-      return `https://${env.livekitUrl.slice(6)}`;
-    }
-    if (env.livekitUrl.startsWith('ws://')) {
-      return `http://${env.livekitUrl.slice(5)}`;
-    }
-    return env.livekitUrl;
-  }
-
-  private getRoomService(): RoomServiceClient {
-    return new RoomServiceClient(this.getHttpUrl(), env.livekitApiKey, env.livekitApiSecret);
-  }
-
   getStatus() {
-    let host: string | undefined;
-    if (env.livekitUrl) {
-      try {
-        host = new URL(env.livekitUrl).host;
-      } catch {
-        host = undefined;
-      }
-    }
-    const configured = this.isConfigured();
     return {
-      configured,
-      mode: configured ? ('livekit' as const) : ('webrtc' as const),
+      mode: 'webrtc' as const,
       webrtcAvailable: true,
-      host: configured ? host : undefined,
-      recommendedMaxPerRoom: configured ? 300 : 15,
+      wsPath: `${env.apiPrefix}/classroom/ws`,
+      recommendedMaxPerRoom: RECOMMENDED_MAX_PER_ROOM,
     };
-  }
-
-  private assertConfigured(): void {
-    if (!this.isConfigured()) {
-      throw new AppError(
-        HTTP_STATUS.SERVICE_UNAVAILABLE,
-        'LiveKit SFU is not configured yet. Set LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET in backend/.env.'
-      );
-    }
   }
 
   private assertUuid(value: string, label: string): void {
@@ -205,83 +162,45 @@ export class LiveKitService {
     const roomName = this.getRoomName(lecture.id);
     const identity = `${IDENTITY_PREFIX}${user.id}`;
     const displayName = await this.getDisplayName(user);
-    const lecturePayload = {
-      id: lecture.id,
-      title: lecture.title,
-      status: lecture.status,
-      joinCode: lecture.joinCode,
-      startedAt: lecture.startedAt,
-      subject: lecture.subject,
-      batch: { name: lecture.batch.name },
-      teacher: {
-        firstName: lecture.teacher.firstName,
-        lastName: lecture.teacher.lastName,
-      },
-    };
-
-    if (!this.isConfigured()) {
-      const token = jwt.sign(
-        {
-          type: 'classroom-webrtc',
-          roomName,
-          lectureId: lecture.id,
-          userId: user.id,
-          identity,
-          displayName,
-          role: user.role,
-          canPublish: isHost,
-          isHost,
-        },
-        env.jwtAccessSecret,
-        { expiresIn: '2h' }
-      );
-
-      return {
-        mode: 'webrtc' as const,
-        token,
-        wsPath: `${env.apiPrefix}/classroom/ws`,
+    const token = jwt.sign(
+      {
+        type: 'classroom-webrtc',
         roomName,
+        lectureId: lecture.id,
+        userId: user.id,
         identity,
         displayName,
         role: user.role,
         canPublish: isHost,
         isHost,
-        lecture: lecturePayload,
-      };
-    }
-
-    const tokenBuilder = new AccessToken(env.livekitApiKey, env.livekitApiSecret, {
-      identity,
-      name: displayName,
-      ttl: '2h',
-      metadata: JSON.stringify({
-        role: user.role,
-        userId: user.id,
-      }),
-    });
-
-    tokenBuilder.addGrant({
-      roomJoin: true,
-      room: roomName,
-      canSubscribe: true,
-      canPublishData: true,
-      canPublish: isHost,
-      roomAdmin: isHost,
-    });
-
-    const token = await tokenBuilder.toJwt();
+      },
+      env.jwtAccessSecret,
+      { expiresIn: '2h' }
+    );
 
     return {
-      mode: 'livekit' as const,
+      mode: 'webrtc' as const,
       token,
-      serverUrl: env.livekitUrl,
+      wsPath: `${env.apiPrefix}/classroom/ws`,
       roomName,
       identity,
       displayName,
       role: user.role,
       canPublish: isHost,
       isHost,
-      lecture: lecturePayload,
+      lecture: {
+        id: lecture.id,
+        title: lecture.title,
+        status: lecture.status,
+        joinCode: lecture.joinCode,
+        startedAt: lecture.startedAt,
+        subject: lecture.subject,
+        batch: { name: lecture.batch.name },
+        teacher: {
+          firstName: lecture.teacher.firstName,
+          lastName: lecture.teacher.lastName,
+        },
+      },
     };
   }
 
@@ -303,100 +222,44 @@ export class LiveKitService {
       orderBy: { startedAt: 'desc' },
     });
 
-    if (!this.isConfigured()) {
-      const wsRooms = new Map(listWebRtcRooms().map((r) => [r.roomName, r]));
-      return liveLectures.map((lecture) => {
-        const roomName = this.getRoomName(lecture.id);
-        const wsRoom = wsRooms.get(roomName);
-        return {
-          lectureId: lecture.id,
-          roomName,
-          mode: 'webrtc' as const,
-          participantCount: wsRoom?.participantCount ?? 0,
-          participants: (wsRoom?.peers ?? []).map((p) => ({
-            identity: p.identity,
-            name: p.name,
-            role: p.role,
-            canPublish: p.canPublish,
-            isHost: p.isHost,
-            handRaised: p.handRaised,
-            micOn: p.micOn,
-            camOn: p.camOn,
-          })),
-          lecture,
-        };
-      });
-    }
-
-    const roomService = this.getRoomService();
-    const sfRooms = await roomService.listRooms(liveLectures.map((l) => this.getRoomName(l.id))).catch(() => []);
-    const sfByName = new Map(sfRooms.map((r) => [r.name, r]));
-
-    return Promise.all(
-      liveLectures.map(async (lecture) => {
-        const roomName = this.getRoomName(lecture.id);
-        const participants = await this.listLiveKitParticipantsSafe(roomService, roomName);
-        const sfRoom = sfByName.get(roomName);
-        return {
-          lectureId: lecture.id,
-          roomName,
-          mode: 'livekit' as const,
-          participantCount: sfRoom?.numParticipants ?? participants.length,
-          participants,
-          lecture,
-        };
-      })
-    );
-  }
-
-  private async listLiveKitParticipantsSafe(
-    roomService: RoomServiceClient,
-    roomName: string
-  ): Promise<ManagedParticipant[]> {
-    try {
-      const list = await roomService.listParticipants(roomName);
-      return list.map((p) => {
-        let role = 'STUDENT';
-        try {
-          const parsed = p.metadata ? (JSON.parse(p.metadata) as { role?: string }) : {};
-          if (typeof parsed.role === 'string') role = parsed.role;
-        } catch {
-          role = 'STUDENT';
-        }
-        return {
+    const wsRooms = new Map(listWebRtcRooms().map((r) => [r.roomName, r]));
+    return liveLectures.map((lecture) => {
+      const roomName = this.getRoomName(lecture.id);
+      const wsRoom = wsRooms.get(roomName);
+      return {
+        lectureId: lecture.id,
+        roomName,
+        mode: 'webrtc' as const,
+        participantCount: wsRoom?.participantCount ?? 0,
+        participants: (wsRoom?.peers ?? []).map((p) => ({
           identity: p.identity,
-          name: p.name || p.identity,
-          role,
-          canPublish: Boolean(p.permission?.canPublish),
-          isHost: role === 'ADMIN' || role === 'TEACHER',
-          handRaised: false,
-          micOn: p.tracks?.some((t) => String(t.type) === 'AUDIO' && !t.muted) ?? false,
-          camOn: p.tracks?.some((t) => String(t.type) === 'VIDEO' && !t.muted) ?? false,
-        };
-      });
-    } catch {
-      return [];
-    }
+          name: p.name,
+          role: p.role,
+          canPublish: p.canPublish,
+          isHost: p.isHost,
+          handRaised: p.handRaised,
+          micOn: p.micOn,
+          camOn: p.camOn,
+        })),
+        lecture,
+      };
+    });
   }
 
   async listRoomParticipants(lectureId: string, requester: AuthUser): Promise<ManagedParticipant[]> {
     await this.assertHostOrAdmin(lectureId, requester);
     const roomName = this.getRoomName(lectureId);
 
-    if (!this.isConfigured()) {
-      return listWebRtcRoomPeers(roomName).map((p) => ({
-        identity: p.identity,
-        name: p.name,
-        role: p.role,
-        canPublish: p.canPublish,
-        isHost: p.isHost,
-        handRaised: p.handRaised,
-        micOn: p.micOn,
-        camOn: p.camOn,
-      }));
-    }
-
-    return this.listLiveKitParticipantsSafe(this.getRoomService(), roomName);
+    return listWebRtcRoomPeers(roomName).map((p) => ({
+      identity: p.identity,
+      name: p.name,
+      role: p.role,
+      canPublish: p.canPublish,
+      isHost: p.isHost,
+      handRaised: p.handRaised,
+      micOn: p.micOn,
+      camOn: p.camOn,
+    }));
   }
 
   async setParticipantPublishPermission(
@@ -413,24 +276,7 @@ export class LiveKitService {
     }
 
     const roomName = this.getRoomName(lectureId);
-
-    if (!this.isConfigured()) {
-      updateWebRtcParticipantPermission(roomName, targetIdentity, allowPublish);
-      return {
-        lectureId,
-        identity: targetIdentity,
-        canPublish: allowPublish,
-      };
-    }
-
-    const roomService = this.getRoomService();
-    await roomService.updateParticipant(roomName, targetIdentity, {
-      permission: {
-        canSubscribe: true,
-        canPublishData: true,
-        canPublish: allowPublish,
-      },
-    });
+    updateWebRtcParticipantPermission(roomName, targetIdentity, allowPublish);
 
     return {
       lectureId,
@@ -442,29 +288,7 @@ export class LiveKitService {
   async muteAllStudents(lectureId: string, requester: AuthUser) {
     await this.assertHostOrAdmin(lectureId, requester);
     const roomName = this.getRoomName(lectureId);
-
-    if (!this.isConfigured()) {
-      const mutedCount = muteAllWebRtcStudents(roomName);
-      return { lectureId, mutedCount };
-    }
-
-    const roomService = this.getRoomService();
-    const participants = await this.listLiveKitParticipantsSafe(roomService, roomName);
-    let mutedCount = 0;
-    for (const p of participants) {
-      if (!p.isHost && p.role === 'STUDENT' && p.canPublish) {
-        await roomService
-          .updateParticipant(roomName, p.identity, {
-            permission: {
-              canSubscribe: true,
-              canPublishData: true,
-              canPublish: false,
-            },
-          })
-          .catch(() => {});
-        mutedCount += 1;
-      }
-    }
+    const mutedCount = muteAllWebRtcStudents(roomName);
     return { lectureId, mutedCount };
   }
 
@@ -480,32 +304,18 @@ export class LiveKitService {
     }
 
     const roomName = this.getRoomName(lectureId);
-
-    if (!this.isConfigured()) {
-      kickWebRtcParticipant(roomName, targetIdentity);
-      return { lectureId, identity: targetIdentity, removed: true };
-    }
-
-    const roomService = this.getRoomService();
-    await roomService.removeParticipant(roomName, targetIdentity);
+    kickWebRtcParticipant(roomName, targetIdentity);
     return { lectureId, identity: targetIdentity, removed: true };
   }
 
-  async endRoom(lectureId: string): Promise<void> {
+  endRoom(lectureId: string): void {
     const roomName = this.getRoomName(lectureId);
     closeWebRtcRoom(roomName);
-    if (!this.isConfigured()) return;
-    try {
-      const roomService = this.getRoomService();
-      await roomService.deleteRoom(roomName);
-    } catch {
-      // Room may already be closed or never created; ending lecture should still succeed
-    }
   }
 
   async createDiagnosticToken(user: AuthUser) {
     if (user.role !== 'ADMIN') {
-      throw new AppError(HTTP_STATUS.FORBIDDEN, 'Only administrators can run LiveKit diagnostics');
+      throw new AppError(HTTP_STATUS.FORBIDDEN, 'Only administrators can run classroom diagnostics');
     }
 
     const start = Date.now();
@@ -515,58 +325,27 @@ export class LiveKitService {
     const identity = `diag:${user.id}`;
     const displayName = await this.getDisplayName(user);
 
-    if (!this.isConfigured()) {
-      const token = jwt.sign(
-        {
-          type: 'classroom-diag',
-          roomName,
-          userId: user.id,
-          identity,
-          displayName: `${displayName} (Diagnostic)`,
-          role: 'ADMIN',
-          canPublish: true,
-          isHost: true,
-          diagnostic: true,
-        },
-        env.jwtAccessSecret,
-        { expiresIn: '10m' }
-      );
-      const tokenMintMs = Date.now() - start;
-
-      return {
-        mode: 'webrtc' as const,
-        token,
-        wsPath: `${env.apiPrefix}/classroom/ws`,
+    const token = jwt.sign(
+      {
+        type: 'classroom-diag',
         roomName,
+        userId: user.id,
         identity,
-        expiresInSeconds: 600,
-        tokenMintMs,
-      };
-    }
-
-    const tokenBuilder = new AccessToken(env.livekitApiKey, env.livekitApiSecret, {
-      identity,
-      name: `${displayName} (Diagnostic)`,
-      ttl: '10m',
-      metadata: JSON.stringify({ role: 'ADMIN', diagnostic: true }),
-    });
-
-    tokenBuilder.addGrant({
-      roomJoin: true,
-      room: roomName,
-      canSubscribe: true,
-      canPublishData: true,
-      canPublish: true,
-      roomAdmin: true,
-    });
-
-    const token = await tokenBuilder.toJwt();
+        displayName: `${displayName} (Diagnostic)`,
+        role: 'ADMIN',
+        canPublish: true,
+        isHost: true,
+        diagnostic: true,
+      },
+      env.jwtAccessSecret,
+      { expiresIn: '10m' }
+    );
     const tokenMintMs = Date.now() - start;
 
     return {
-      mode: 'livekit' as const,
+      mode: 'webrtc' as const,
       token,
-      serverUrl: env.livekitUrl,
+      wsPath: `${env.apiPrefix}/classroom/ws`,
       roomName,
       identity,
       expiresInSeconds: 600,
@@ -583,16 +362,7 @@ export class LiveKitService {
       throw new AppError(HTTP_STATUS.BAD_REQUEST, 'Invalid diagnostic room name');
     }
     closeWebRtcRoom(roomName);
-    if (!this.isConfigured()) {
-      return { cleaned: true };
-    }
-    try {
-      const roomService = this.getRoomService();
-      await roomService.deleteRoom(roomName);
-      return { cleaned: true };
-    } catch {
-      return { cleaned: false };
-    }
+    return { cleaned: true };
   }
 
   async recordParticipantAttendance(
@@ -604,25 +374,19 @@ export class LiveKitService {
       where: { userId },
       select: { id: true },
     });
-    if (!student) {
-      return false;
-    }
+    if (!student) return false;
 
     const lecture = await prisma.lecture.findUnique({
       where: { id: lectureId },
       select: { id: true, batchId: true, startedAt: true },
     });
-    if (!lecture) {
-      return false;
-    }
+    if (!lecture) return false;
 
     const enrolled = await prisma.batchStudent.findFirst({
       where: { batchId: lecture.batchId, studentId: student.id, status: 'ACTIVE' },
       select: { id: true },
     });
-    if (!enrolled) {
-      return false;
-    }
+    if (!enrolled) return false;
 
     const now = new Date();
     const existing = await prisma.attendanceRecord.findUnique({
@@ -677,41 +441,6 @@ export class LiveKitService {
 
     return true;
   }
-
-  async handleWebhook(rawBody: string, authHeader?: string): Promise<{ handled: boolean; event?: string }> {
-    this.assertConfigured();
-
-    if (!authHeader) {
-      throw new AppError(HTTP_STATUS.UNAUTHORIZED, 'Missing LiveKit webhook authorization header');
-    }
-
-    let event: Awaited<ReturnType<WebhookReceiver['receive']>>;
-    try {
-      const receiver = new WebhookReceiver(env.livekitApiKey, env.livekitApiSecret);
-      event = await receiver.receive(rawBody, authHeader);
-    } catch {
-      throw new AppError(HTTP_STATUS.UNAUTHORIZED, 'Invalid LiveKit webhook signature');
-    }
-
-    const eventName = event.event;
-    if (eventName !== 'participant_joined' && eventName !== 'participant_left') {
-      return { handled: false, event: eventName };
-    }
-
-    const lectureId = this.parseLectureIdFromRoom(event.room?.name);
-    const userId = this.parseUserIdFromIdentity(event.participant?.identity);
-
-    if (!lectureId || !userId) {
-      return { handled: false, event: eventName };
-    }
-
-    const handled = await this.recordParticipantAttendance(
-      lectureId,
-      userId,
-      eventName === 'participant_joined' ? 'join' : 'leave'
-    );
-    return { handled, event: eventName };
-  }
 }
 
-export const livekitService = new LiveKitService();
+export const classroomService = new ClassroomService();

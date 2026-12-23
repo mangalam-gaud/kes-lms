@@ -182,7 +182,7 @@ export default function TeacherDashboard() {
   return (
     <div className="space-y-6">
       <DashboardHero
-        eyebrow="Faculty desk"
+        eyebrow="Faculty overview"
         title="Teaching overview"
         description="Today's lecture ledger, attendance tracking, pending submission reviews, and batch performance."
         action={

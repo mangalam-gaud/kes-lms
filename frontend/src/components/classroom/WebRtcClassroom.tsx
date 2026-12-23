@@ -685,7 +685,7 @@ export default function WebRtcClassroom({
     setUpdatingId(identity);
     try {
       const res = await fetch(
-        `${API_BASE}/livekit/lectures/${encodeURIComponent(session.lecture.id)}/participants/${encodeURIComponent(identity)}/permission`,
+        `${API_BASE}/classroom/lectures/${encodeURIComponent(session.lecture.id)}/participants/${encodeURIComponent(identity)}/permission`,
         {
           method: 'POST',
           credentials: 'include',
@@ -707,7 +707,7 @@ export default function WebRtcClassroom({
     setUpdatingId('__all__');
     try {
       const res = await fetch(
-        `${API_BASE}/livekit/lectures/${encodeURIComponent(session.lecture.id)}/mute-all`,
+        `${API_BASE}/classroom/lectures/${encodeURIComponent(session.lecture.id)}/mute-all`,
         {
           method: 'POST',
           credentials: 'include',
@@ -728,7 +728,7 @@ export default function WebRtcClassroom({
     setUpdatingId(identity);
     try {
       const res = await fetch(
-        `${API_BASE}/livekit/lectures/${encodeURIComponent(session.lecture.id)}/participants/${encodeURIComponent(identity)}/kick`,
+        `${API_BASE}/classroom/lectures/${encodeURIComponent(session.lecture.id)}/participants/${encodeURIComponent(identity)}/kick`,
         {
           method: 'POST',
           credentials: 'include',
@@ -829,9 +829,6 @@ export default function WebRtcClassroom({
               <Badge variant="destructive" className="shrink-0">
                 Live
               </Badge>
-              <span className="hidden font-mono text-[11px] text-surface-400 sm:inline">
-                WebRTC
-              </span>
             </div>
             <p className="truncate text-xs text-surface-400">
               {session.lecture.subject.name} ({session.lecture.subject.code}) · {session.lecture.batch.name}

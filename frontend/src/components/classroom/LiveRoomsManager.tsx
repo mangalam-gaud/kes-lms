@@ -7,7 +7,6 @@ import {
   Loader2,
   Mic,
   MicOff,
-  Radio,
   RefreshCw,
   Square,
   UserCheck,
@@ -43,7 +42,7 @@ export interface ManagedParticipant {
 export interface ActiveClassroomRoom {
   lectureId: string;
   roomName: string;
-  mode: 'livekit' | 'webrtc';
+  mode: 'webrtc';
   participantCount: number;
   participants: ManagedParticipant[];
   lecture: {
@@ -58,11 +57,10 @@ export interface ActiveClassroomRoom {
   };
 }
 
-interface LiveKitStatusInfo {
-  configured: boolean;
-  mode: 'livekit' | 'webrtc';
+interface ClassroomStatusInfo {
+  mode: 'webrtc';
   webrtcAvailable: boolean;
-  host?: string;
+  wsPath?: string;
   recommendedMaxPerRoom?: number;
 }
 
@@ -72,12 +70,11 @@ interface LiveRoomsManagerProps {
 
 export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
   const [rooms, setRooms] = useState<ActiveClassroomRoom[]>([]);
-  const [status, setStatus] = useState<LiveKitStatusInfo | null>(null);
+  const [status, setStatus] = useState<ClassroomStatusInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [expandedRooms, setExpandedRooms] = useState<Record<string, boolean>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [showSetupNote, setShowSetupNote] = useState(false);
 
   const loadData = useCallback(async (isBackground = false) => {
     if (!isBackground) {
@@ -85,14 +82,14 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
     }
     try {
       const [statusRes, roomsRes] = await Promise.all([
-        fetch(`${API_BASE}/livekit/status`, { credentials: 'include' }),
-        fetch(`${API_BASE}/livekit/rooms`, { credentials: 'include' }),
+        fetch(`${API_BASE}/classroom/status`, { credentials: 'include' }),
+        fetch(`${API_BASE}/classroom/rooms`, { credentials: 'include' }),
       ]);
 
       if (statusRes.ok) {
         const statusJson = await statusRes.json();
         if (statusJson?.data) {
-          setStatus(statusJson.data as LiveKitStatusInfo);
+          setStatus(statusJson.data as ClassroomStatusInfo);
         }
       }
 
@@ -130,7 +127,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
     const key = `mute-all:${lectureId}`;
     setBusyKey(key);
     try {
-      const res = await fetch(`${API_BASE}/livekit/lectures/${lectureId}/mute-all`, {
+      const res = await fetch(`${API_BASE}/classroom/lectures/${lectureId}/mute-all`, {
         method: 'POST',
         credentials: 'include',
         headers: getCsrfHeaders(),
@@ -153,7 +150,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
     setBusyKey(key);
     try {
       const res = await fetch(
-        `${API_BASE}/livekit/lectures/${lectureId}/participants/${encodeURIComponent(participant.identity)}/permission`,
+        `${API_BASE}/classroom/lectures/${lectureId}/participants/${encodeURIComponent(participant.identity)}/permission`,
         {
           method: 'POST',
           credentials: 'include',
@@ -180,7 +177,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
     setBusyKey(key);
     try {
       const res = await fetch(
-        `${API_BASE}/livekit/lectures/${lectureId}/participants/${encodeURIComponent(participant.identity)}/kick`,
+        `${API_BASE}/classroom/lectures/${lectureId}/participants/${encodeURIComponent(participant.identity)}/kick`,
         {
           method: 'POST',
           credentials: 'include',
@@ -230,15 +227,11 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
             Live Classes
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Monitor active classrooms, moderate student microphones, and track room load in real time.
+            Monitor active classrooms and moderate student participation.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {status && (
-            <Badge variant={status.configured ? 'success' : 'secondary'}>
-              {status.configured ? 'LiveKit SFU Active' : 'Built-in WebRTC Active'}
-            </Badge>
-          )}
+          <Badge variant="success">Active</Badge>
           <Button
             variant="outline"
             size="sm"
@@ -255,14 +248,11 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
       <div className="grid grid-cols-2 border border-border bg-card sm:grid-cols-4">
         <div className="border-b border-r border-border px-4 py-3 sm:border-b-0">
           <p className="editorial-kicker text-muted-foreground">
-            Media Engine
+            Status
           </p>
           <p className="mt-1 font-display text-base font-semibold text-foreground">
-            {status?.configured ? 'LiveKit SFU' : 'Built-in WebRTC'}
+            {status?.webrtcAvailable === false ? 'Offline' : 'Online'}
           </p>
-          {status?.host && (
-            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">{status.host}</p>
-          )}
         </div>
         <div className="border-b border-border px-4 py-3 sm:border-b-0 sm:border-r">
           <p className="editorial-kicker text-muted-foreground">
@@ -289,36 +279,6 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
           </p>
         </div>
       </div>
-
-      {status && !status.configured && (
-        <div className="rounded-sm border border-border bg-secondary/40 px-4 py-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 text-foreground">
-              <Radio className="h-4 w-4 shrink-0 text-primary" />
-              <span>
-                Running on <span className="font-medium">built-in WebRTC</span> (recommended up to{' '}
-                <span className="font-mono tabular-nums">{maxPerRoom}</span> participants per room).
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowSetupNote((v) => !v)}
-              className="text-xs font-medium text-primary underline decoration-brass/60 underline-offset-4 hover:decoration-brass"
-            >
-              {showSetupNote ? 'Hide SFU scaling instructions' : 'Scale to 300+ with LiveKit SFU'}
-            </button>
-          </div>
-          {showSetupNote && (
-            <p className="mt-2 border-t border-border/70 pt-2 text-xs leading-relaxed text-muted-foreground">
-              To upgrade classroom rooms from ~15 peers to 300+ concurrent learners with simulcast SFU routing, set{' '}
-              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_URL</code>,{' '}
-              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_KEY</code>, and{' '}
-              <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-foreground">LIVEKIT_API_SECRET</code>{' '}
-              in <code className="font-mono text-foreground">backend/.env</code> and restart the server.
-            </p>
-          )}
-        </div>
-      )}
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -446,7 +406,7 @@ export function LiveRoomsManager({ portalRole }: LiveRoomsManagerProps) {
                     <div className="rounded-sm border border-border bg-secondary/25">
                       {room.participants.length === 0 ? (
                         <div className="px-3 py-4 text-center text-xs text-muted-foreground">
-                          No participants connected to the media room yet.
+                          No participants connected yet.
                         </div>
                       ) : (
                         <div className="divide-y divide-border">

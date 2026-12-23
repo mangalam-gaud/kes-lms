@@ -190,7 +190,7 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-8 animate-fade-up">
       <DashboardHero
-        eyebrow="Student study desk"
+        eyebrow="Student overview"
         title="Semester overview"
         description="Your daily lecture schedule, attendance standing, coursework ledger, and upcoming examinations."
         action={

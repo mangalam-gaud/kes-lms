@@ -8,13 +8,13 @@
 
 ### Digital Campus Portal · Kandivali West, Mumbai
 
-*An editorial, installable Learning Management System uniting LiveKit & WebRTC classrooms, daily attendance registers, examinations, and a resilient multi-provider AI hub.*
+*An editorial, installable Learning Management System uniting built-in WebRTC classrooms, daily attendance registers, examinations, and a resilient multi-provider AI hub.*
 
 <br />
 
 <p>
   <a href="#-campus-portals"><img src="https://img.shields.io/badge/PORTALS-ADMIN%20%C2%B7%20FACULTY%20%C2%B7%20STUDENT-0D2B22?style=for-the-badge" alt="Role-Based Portals" /></a>
-  <a href="#-live-classrooms"><img src="https://img.shields.io/badge/LIVE-LIVEKIT%20%2B%20WEBRTC-1C5C43?style=for-the-badge" alt="Live Classrooms" /></a>
+  <a href="#-live-classrooms"><img src="https://img.shields.io/badge/LIVE-WEBRTC-1C5C43?style=for-the-badge" alt="Live Classrooms" /></a>
   <a href="#-ai-round-robin-hub"><img src="https://img.shields.io/badge/AI%20HUB-20%2B%20PROVIDERS-6A1B29?style=for-the-badge" alt="AI Round-Robin Hub" /></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/LICENSE-MIT-B08035?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -62,7 +62,7 @@
     <td width="25%" align="center">
       <br />
       <h3>📹 Live Classrooms</h3>
-      <p>Real-time video &amp; audio rooms powered by <b>LiveKit</b> with built-in <b>WebRTC</b> fallback.</p>
+      <p>Real-time video &amp; audio rooms powered by built-in <b>WebRTC</b>.</p>
       <br />
     </td>
     <td width="25%" align="center">
@@ -113,7 +113,7 @@
 
 | Area | Features |
 | :--- | :--- |
-| **Schedule & Live Rooms** | Weekly timetable, LiveKit/WebRTC classrooms, and lecture recordings |
+| **Schedule & Live Rooms** | Weekly timetable, WebRTC classrooms, and lecture recordings |
 | **Attendance** | Subject-wise tracking tied to the 75% eligibility norm |
 | **Coursework** | Assignment briefs, file submissions, deadlines, and graded feedback |
 | **Assessments** | Timed online examinations and published result transcripts |
@@ -143,7 +143,7 @@
 | :--- | :--- |
 | **Academic Registry** | Years, semesters, departments, programmes, batches, and subjects |
 | **People & Access** | Onboarding, RBAC permissions, timetables, and holiday calendars |
-| **LiveKit Diagnostics** | Real-time classroom node status, active room oversight, and monitoring |
+| **Classroom Diagnostics** | Real-time WebRTC signaling status, active room oversight, and monitoring |
 | **AI Provider Hub** | Multi-key round-robin pool (1–20 slots), quarantine queue, and one-click recovery |
 | **System Operations** | Health checks, storage, backups, mailer, and security logs |
 
@@ -153,9 +153,8 @@
 
 ## 📹 Live Classrooms
 
-- **LiveKit Integration:** Token-gated rooms (`POST /api/v1/livekit/lectures/:id/token`), role-based publishing permissions (`ADMIN` / `TEACHER` / `STUDENT`), and HMAC-verified raw-body webhooks (`POST /api/v1/livekit/webhook`).
-- **Built-in WebRTC Fallback:** Peer classroom room signaling over WebSocket (`backend/src/modules/classroom/ws.ts` + `WebRtcClassroom.tsx`) when LiveKit credentials are not configured.
-- **Admin Oversight:** Dedicated `LiveRoomsManager.tsx` and `LiveKitDiagnosticsWidget.tsx` across Admin, Faculty, and Student live class screens.
+- **Built-in WebRTC Rooms:** Token-gated peer classrooms over WebSocket signaling (`backend/src/modules/classroom/ws.ts` + `WebRtcClassroom.tsx`) with role-based publishing permissions (`ADMIN` / `TEACHER` / `STUDENT`).
+- **Admin Oversight:** Dedicated `LiveRoomsManager.tsx` and `ClassroomDiagnosticsWidget.tsx` across Admin, Faculty, and Student live class screens.
 
 ---
 
@@ -212,7 +211,7 @@ flowchart LR
 
     subgraph Core ["API & Real-Time Layer"]
         GW["Express API · JWT · CSRF · RBAC"]
-        LK["LiveKit / WebRTC WS"]
+        LK["WebRTC WS"]
     end
 
     subgraph Data ["Data & Cloud Services"]

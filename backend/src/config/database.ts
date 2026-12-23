@@ -7,9 +7,9 @@ function normalizeDatabaseUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.hostname.includes('-pooler')) {
-      if (!parsed.searchParams.has('pgbouncer')) {
-        parsed.searchParams.set('pgbouncer', 'true');
-      }
+      // Avoid forcing Prisma legacy pgbouncer=true on Neon poolers: Neon PgBouncer supports
+      // protocol-level prepared statements, whereas pgbouncer=true multiplies every query into
+      // extra cross-region BEGIN/DEALLOCATE round-trips (~5x slower).
       if (!parsed.searchParams.has('connect_timeout')) {
         parsed.searchParams.set('connect_timeout', '15');
       }

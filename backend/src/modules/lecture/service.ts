@@ -3,7 +3,7 @@ import { prisma } from '../../config/database';
 import { EntityType } from '@prisma/client';
 import { AppError } from '../../middleware/errorHandler';
 import { HTTP_STATUS } from '../../constants/statusCodes';
-import { livekitService } from '../livekit/service';
+import { classroomService } from '../classroom/service';
 
 const repo = new LectureRepository();
 
@@ -197,7 +197,7 @@ export class LectureService {
       duration,
     });
 
-    await livekitService.endRoom(id);
+    classroomService.endRoom(id);
 
     await prisma.activityLog.create({
       data: {

@@ -27,7 +27,7 @@ export default function OfflineIndicator() {
         </div>
       )}
       {online && showOnline && (
-        <div className="pointer-events-auto flex items-center justify-center gap-1.5 bg-pine-700 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F6F2EA] animate-in slide-in-from-top">
+        <div className="pointer-events-auto flex items-center justify-center gap-1.5 bg-emerald-700 px-4 py-1.5 text-[12px] font-medium text-white animate-in slide-in-from-top">
           <Wifi className="h-3 w-3" />
           <span>Back online</span>
         </div>

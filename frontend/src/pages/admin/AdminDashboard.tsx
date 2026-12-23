@@ -29,7 +29,7 @@ import {
 import toast from 'react-hot-toast';
 import { Badge } from '@/components/ui/badge';
 import PageLoader from '@/components/common/PageLoader';
-import LiveKitDiagnosticsWidget from '@/components/dashboard/LiveKitDiagnosticsWidget';
+import ClassroomDiagnosticsWidget from '@/components/dashboard/ClassroomDiagnosticsWidget';
 import {
   CHART_AXIS_TICK,
   CHART_CURSOR_FILL,
@@ -192,14 +192,14 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => void loadDashboard(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-sm border border-foreground/20 bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-secondary/70"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Refresh</span>
             </button>
             <Link
               to="/admin/notices"
-              className="inline-flex h-9 items-center gap-2 rounded-sm border border-primary bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               <Megaphone className="h-3.5 w-3.5" />
               <span>Post notice</span>
@@ -309,8 +309,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="present" fill={CHART_PALETTE.cobalt} name="Present" radius={[1, 1, 0, 0]} />
-                <Bar dataKey="absent" fill={CHART_PALETTE.vermilion} name="Absent" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="present" fill={CHART_PALETTE.cobalt} name="Present" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="absent" fill={CHART_PALETTE.vermilion} name="Absent" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -346,7 +346,7 @@ export default function AdminDashboard() {
             className="flex-1"
           >
             {widgets.lowAttendanceAlerts.length === 0 ? (
-              <div className="flex h-[110px] items-center justify-center rounded-sm border border-dashed border-border bg-secondary/40 px-4 text-center font-mono text-[11.5px] text-muted-foreground">
+              <div className="flex h-[110px] items-center justify-center rounded-lg border border-dashed border-border bg-secondary/40 px-4 text-center text-[13px] text-muted-foreground">
                 All students are currently above 75%.
               </div>
             ) : (
@@ -381,8 +381,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="pass" fill={CHART_PALETTE.emerald} name="Pass" radius={[1, 1, 0, 0]} />
-                <Bar dataKey="fail" fill={CHART_PALETTE.vermilion} name="Fail" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="pass" fill={CHART_PALETTE.emerald} name="Pass" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="fail" fill={CHART_PALETTE.vermilion} name="Fail" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -408,8 +408,8 @@ export default function AdminDashboard() {
                   labelStyle={CHART_TOOLTIP_LABEL_STYLE}
                   cursor={CHART_CURSOR_FILL}
                 />
-                <Bar dataKey="submitted" fill={CHART_PALETTE.cobalt} name="Submitted" radius={[1, 1, 0, 0]} />
-                <Bar dataKey="pending" fill={CHART_PALETTE.amber} name="Pending" radius={[1, 1, 0, 0]} />
+                <Bar dataKey="submitted" fill={CHART_PALETTE.cobalt} name="Submitted" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="pending" fill={CHART_PALETTE.amber} name="Pending" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -450,7 +450,7 @@ export default function AdminDashboard() {
                   <div key={s.name} className="flex min-w-0 items-center justify-between gap-2 py-2 text-[12.5px]">
                     <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-[1px]"
+                        className="h-2.5 w-2.5 shrink-0 rounded-sm"
                         style={{ backgroundColor: CHART_SERIES[idx % CHART_SERIES.length] }}
                       />
                       <span className="truncate">{s.name}</span>
@@ -548,7 +548,7 @@ export default function AdminDashboard() {
         )}
       </PanelCard>
 
-      <LiveKitDiagnosticsWidget />
+      <ClassroomDiagnosticsWidget />
     </div>
   );
 }

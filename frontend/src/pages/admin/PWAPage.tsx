@@ -54,7 +54,7 @@ export default function PWAPage() {
       try {
         const json = await fetchApi('/analytics');
         if (json.success) setAnalytics(json.data);
-      } catch { toast.error('Failed to load PWA analytics'); } finally { setLoading(false); }
+      } catch { toast.error('Failed to load app analytics'); } finally { setLoading(false); }
     })();
   }, []);
 
@@ -69,9 +69,9 @@ export default function PWAPage() {
   return (
     <div className="space-y-6">
       <DashboardHero
-        eyebrow="Distribution · Progressive web app"
-        title="PWA settings & analytics"
-        description="Install adoption, push subscriptions, offline support, and client event activity."
+        eyebrow="App access"
+        title="App settings & usage"
+        description="Install activity, notifications, and downloads."
       />
 
       <MetricLedgerStrip
@@ -109,7 +109,7 @@ export default function PWAPage() {
         </Card>
 
         <Card>
-          <CardHeader className="border-b border-border py-4"><CardTitle>Recent PWA Events</CardTitle></CardHeader>
+          <CardHeader className="border-b border-border py-4"><CardTitle>Recent App Activity</CardTitle></CardHeader>
           <CardContent className="max-h-[300px] overflow-y-auto pt-3 scrollbar-hide">
             {!analytics?.recentEvents?.length ? (
               <ChartEmpty text="No events recorded yet." />
@@ -131,27 +131,23 @@ export default function PWAPage() {
       </div>
 
       <Card>
-        <CardHeader className="border-b border-border py-4"><CardTitle>PWA Configuration</CardTitle></CardHeader>
+        <CardHeader className="border-b border-border py-4"><CardTitle>App Configuration</CardTitle></CardHeader>
         <CardContent className="pt-5">
           <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1 border-b border-border pb-3">
               <p className="editorial-kicker text-muted-foreground">Application name</p>
-              <p className="text-[13.5px] font-medium text-foreground">KES LMS</p>
+              <p className="text-[13.5px] font-medium text-foreground">KES Shroff</p>
             </div>
             <div className="space-y-1 border-b border-border pb-3">
               <p className="editorial-kicker text-muted-foreground">Display mode</p>
               <p className="text-[13.5px] font-medium text-foreground">Standalone</p>
             </div>
             <div className="space-y-1 border-b border-border pb-3">
-              <p className="editorial-kicker text-muted-foreground">Theme color</p>
+              <p className="editorial-kicker text-muted-foreground">Theme</p>
               <p className="flex items-center gap-2 text-[13.5px] font-medium text-foreground">
                 <span className="inline-block h-3 w-3 rounded-[1px] border border-border bg-primary" aria-hidden="true" />
-                <span>Oxford Pine</span>
+                <span>Obsidian</span>
               </p>
-            </div>
-            <div className="space-y-1 border-b border-border pb-3 sm:border-b-0 sm:pb-0">
-              <p className="editorial-kicker text-muted-foreground">Caching strategy</p>
-              <p className="text-[13px] text-muted-foreground">Network First (API) / Cache First (Static)</p>
             </div>
             <div className="space-y-1 border-b border-border pb-3 sm:border-b-0 sm:pb-0">
               <p className="editorial-kicker text-muted-foreground">Offline support</p>

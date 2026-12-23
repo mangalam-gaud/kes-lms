@@ -40,7 +40,7 @@ export const NAV_ITEMS = {
     { label: 'Security', path: '/admin/security', icon: 'Shield' },
     { label: 'Logs', path: '/admin/logs', icon: 'FileSpreadsheet' },
     { label: 'Backups', path: '/admin/backups', icon: 'HardDrive' },
-    { label: 'PWA', path: '/admin/pwa', icon: 'Smartphone' },
+    { label: 'App Setup', path: '/admin/pwa', icon: 'Smartphone' },
   ],
   TEACHER: [
     { label: 'Dashboard', path: '/teacher/dashboard', icon: 'LayoutDashboard' },

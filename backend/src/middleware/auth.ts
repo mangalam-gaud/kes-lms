@@ -20,6 +20,85 @@ function extractToken(req: Request): string | undefined {
   return req.cookies?.accessToken;
 }
 
+const AUTH_CACHE_TTL_MS = 30_000;
+const AUTH_CACHE_MAX_ENTRIES = 500;
+
+interface CachedAuthUser {
+  id: string;
+  role: string;
+  email: string | null;
+  status: string;
+  lockedUntil: Date | null;
+  deletedAt: Date | null;
+  expiresAt: number;
+}
+
+const authUserCache = new Map<string, CachedAuthUser>();
+
+export function invalidateAuthCache(userId?: string): void {
+  if (userId) {
+    authUserCache.delete(userId);
+    return;
+  }
+  authUserCache.clear();
+}
+
+function shouldUseAuthCache(): boolean {
+  return process.env.NODE_ENV !== 'test';
+}
+
+async function loadLiveUserForAuth(userId: string) {
+  if (shouldUseAuthCache()) {
+    const cached = authUserCache.get(userId);
+    if (cached && cached.expiresAt > Date.now()) {
+      return {
+        id: cached.id,
+        email: cached.email,
+        status: cached.status,
+        lockedUntil: cached.lockedUntil,
+        deletedAt: cached.deletedAt,
+        role: { name: cached.role },
+      };
+    }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      status: true,
+      lockedUntil: true,
+      deletedAt: true,
+      role: { select: { name: true } },
+    },
+  });
+
+  if (shouldUseAuthCache() && user && user.role?.name) {
+    if (authUserCache.size >= AUTH_CACHE_MAX_ENTRIES) {
+      const now = Date.now();
+      for (const [k, v] of authUserCache.entries()) {
+        if (v.expiresAt <= now) authUserCache.delete(k);
+      }
+      if (authUserCache.size >= AUTH_CACHE_MAX_ENTRIES) {
+        const oldestKey = authUserCache.keys().next().value;
+        if (oldestKey) authUserCache.delete(oldestKey);
+      }
+    }
+    authUserCache.set(userId, {
+      id: user.id,
+      email: user.email,
+      status: user.status,
+      lockedUntil: user.lockedUntil,
+      deletedAt: user.deletedAt,
+      role: user.role.name,
+      expiresAt: Date.now() + AUTH_CACHE_TTL_MS,
+    });
+  }
+
+  return user;
+}
+
 export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = extractToken(req);
 
@@ -54,17 +133,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        email: true,
-        status: true,
-        lockedUntil: true,
-        deletedAt: true,
-        role: { select: { name: true } },
-      },
-    });
+    const user = await loadLiveUserForAuth(decoded.id);
 
     if (!user || user.deletedAt) {
       res.status(HTTP_STATUS.UNAUTHORIZED).json(
@@ -95,7 +164,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       return;
     }
 
-    // Never trust a stale role claim from JWT; always derive role & permissions from live DB state.
+    // Never trust a stale role claim from JWT; always derive role & permissions from live DB state (cached briefly).
     req.user = {
       id: user.id,
       role: liveRole,
@@ -122,17 +191,7 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
       return;
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        email: true,
-        status: true,
-        lockedUntil: true,
-        deletedAt: true,
-        role: { select: { name: true } },
-      },
-    });
+    const user = await loadLiveUserForAuth(decoded.id);
 
     if (
       user &&

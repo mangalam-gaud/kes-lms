@@ -9,16 +9,14 @@ interface BrandLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { icon: 'h-7 w-7', title: 'text-[16px]', sub: 'text-[10px]' },
-  md: { icon: 'h-8 w-8', title: 'text-[18px]', sub: 'text-[10px]' },
-  lg: { icon: 'h-9 w-9', title: 'text-[21px]', sub: 'text-[10.5px]' },
-  xl: { icon: 'h-12 w-12', title: 'text-[26px]', sub: 'text-[11px]' },
+  sm: { icon: 'h-7 w-7', title: 'text-[15px]', sub: 'text-[10px]' },
+  md: { icon: 'h-8 w-8', title: 'text-[16px]', sub: 'text-[10px]' },
+  lg: { icon: 'h-9 w-9', title: 'text-[18px]', sub: 'text-[10.5px]' },
+  xl: { icon: 'h-11 w-11', title: 'text-[22px]', sub: 'text-[11px]' },
 } as const;
 
 /**
- * K.E.S. Shroff College — Architectural Arch & "K" Monogram Crest.
- * Heritage library portal arch in Deep Botanical Pine with an Antique Brass hairline,
- * keystone diamond, and sharp square-terminal "K" monogram.
+ * K.E.S. Shroff College — Architectural Obsidian "K" Monogram.
  */
 export function BrandLogoMark({
   className,
@@ -28,9 +26,9 @@ export function BrandLogoMark({
   variant?: 'dark' | 'light';
 }) {
   const isLight = variant === 'light';
-  const archFill = isLight ? '#F6F2EA' : '#0D2B22';
-  const frameStroke = isLight ? '#B08035' : '#C69749';
-  const monogramStroke = isLight ? '#0D2B22' : '#F6F2EA';
+  const tileFill = isLight ? '#FAFAFA' : '#09090B';
+  const monogramStroke = isLight ? '#09090B' : '#FAFAFA';
+  const accentDot = isLight ? '#0F766E' : '#2DD4BF';
 
   return (
     <svg
@@ -39,24 +37,15 @@ export function BrandLogoMark({
       aria-hidden="true"
       className={cn('shrink-0', className)}
     >
+      <rect x="4" y="4" width="56" height="56" rx="15" fill={tileFill} />
       <path
-        d="M12 58V28C12 15.85 20.95 6 32 6C43.05 6 52 15.85 52 28V58H12Z"
-        fill={archFill}
-      />
-      <path
-        d="M16 54V28.5C16 18.28 23.16 10 32 10C40.84 10 48 18.28 48 28.5V54H16Z"
-        stroke={frameStroke}
-        strokeWidth="1.5"
-      />
-      <path d="M32 14L33.8 18L32 22L30.2 18L32 14Z" fill={frameStroke} />
-      <path
-        d="M25 27V47M25 37.5L39.5 27M31.2 33L40 47"
+        d="M22 19V45M22 33.5L40 19M29.2 27.5L41.5 45"
         stroke={monogramStroke}
-        strokeWidth="3.2"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <line x1="20" y1="49.5" x2="44" y2="49.5" stroke={frameStroke} strokeWidth="1.4" />
+      <circle cx="44.5" cy="19.5" r="3" fill={accentDot} />
     </svg>
   );
 }
@@ -74,23 +63,26 @@ export default function BrandLogo({
 
   return (
     <span className={cn('inline-flex items-center gap-2.5 select-none whitespace-nowrap', className)}>
-      <BrandLogoMark variant={isLight ? 'light' : 'dark'} className={s.icon} />
+      <BrandLogoMark
+        variant={isLight ? 'light' : 'dark'}
+        className={cn(s.icon, !isLight && !isDark && 'dark:invert')}
+      />
       {showWordmark && (
         <span className="flex flex-col leading-none">
           <span
             className={cn(
-              'font-display font-medium tracking-[-0.025em]',
-              isLight ? 'text-[#F6F2EA]' : isDark ? 'text-[#171614]' : 'text-foreground',
+              'font-display font-semibold tracking-[-0.03em]',
+              isLight ? 'text-white' : isDark ? 'text-zinc-950' : 'text-foreground',
               s.title
             )}
           >
-            KES <em className="italic font-normal">Shroff</em>
+            KES Shroff
           </span>
           {subtitle && (
             <span
               className={cn(
-                'mt-0.5 font-mono uppercase tracking-[0.14em]',
-                isLight ? 'text-[#F6F2EA]/65' : isDark ? 'text-[#5E584E]' : 'text-muted-foreground',
+                'mt-0.5 font-sans font-normal tracking-[0.005em]',
+                isLight ? 'text-white/70' : isDark ? 'text-zinc-500' : 'text-muted-foreground',
                 s.sub
               )}
             >

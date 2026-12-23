@@ -57,8 +57,8 @@ async function fetchApi(path: string, options?: RequestInit) {
 
 const ERROR_CATEGORY_META: Record<string, { label: string; className: string }> = {
   EXPIRED_KEY: { label: 'Expired / Invalid Key', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
-  AUTH_FAILED: { label: 'Auth Rejected (403)', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
-  RATE_LIMITED: { label: 'Rate Limited (429)', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
+  AUTH_FAILED: { label: 'Auth Rejected', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
+  RATE_LIMITED: { label: 'Rate Limited', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
   TIMEOUT: { label: 'Timeout', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
   NETWORK_ERROR: { label: 'Network Error', className: 'bg-brass-500/15 text-brass-700 dark:text-brass-300 border border-brass-500/35' },
   SERVER_ERROR: { label: 'Provider Error', className: 'bg-oxblood-500/10 text-oxblood-600 dark:text-oxblood-300 border border-oxblood-500/30' },
@@ -285,7 +285,7 @@ export default function AIPage() {
       const json = await fetchApi('/queue');
       setSnapshot(json.data);
     } catch {
-      toast.error('Failed to load AI round-robin queue');
+      toast.error('Failed to load AI providers');
     } finally {
       setLoading(false);
     }
@@ -499,7 +499,7 @@ export default function AIPage() {
         toast.success(payload.apiKey ? 'Key replaced & updated' : 'Provider updated');
       } else {
         await fetchApi('/providers', { method: 'POST', body: JSON.stringify(payload) });
-        toast.success(payload.joinQueue ? 'Added to round-robin queue' : 'Saved to standby');
+        toast.success(payload.joinQueue ? 'Added to active keys' : 'Saved to standby');
       }
       setShowForm(false);
       setEditId(null);
@@ -547,7 +547,7 @@ export default function AIPage() {
       });
       const d = json.data;
       toast.success(
-        `Added ${d.count} key(s) (${d.addedToQueue} active in round-robin${
+        `Added ${d.count} key(s) (${d.addedToQueue} active${
           d.standbyOverflow?.length ? `, ${d.standbyOverflow.length} placed in standby` : ''
         })`
       );
@@ -585,7 +585,7 @@ export default function AIPage() {
   const handleJoinQueue = (id: string) =>
     runAction(id, async () => {
       await fetchApi(`/providers/${id}/queue/join`, { method: 'POST' });
-      toast.success('Added to active round-robin queue');
+      toast.success('Added to active keys');
     });
 
   const handleRemoveFromQueue = (id: string) =>
@@ -676,13 +676,13 @@ export default function AIPage() {
         <div className="space-y-1.5">
           <p className="editorial-kicker text-brass flex items-center gap-2">
             <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
-            <span>Intelligence · Key rotation ledger</span>
+            <span>AI settings</span>
           </p>
           <h1 className="font-display text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px]">
-            AI management &amp; pool
+            AI providers &amp; knowledge
           </h1>
           <p className="max-w-2xl text-[13.5px] text-muted-foreground">
-            Run 1 to 20 active keys simultaneously in round-robin rotation (up to 10 keys per provider), with automatic quarantine on errors or expired keys.
+            Manage connected AI providers, review keys that need attention, and monitor usage.
           </p>
         </div>
         {tab === 'providers' && (
@@ -717,7 +717,7 @@ export default function AIPage() {
           <div className="grid grid-cols-2 divide-x divide-y divide-border border-b border-foreground/15 lg:grid-cols-4 lg:divide-y-0">
             <div className="flex flex-col justify-between gap-3 px-4 py-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="editorial-kicker text-muted-foreground">Active round-robin</span>
+                <span className="editorial-kicker text-muted-foreground">Active keys</span>
                 <ArrowRightLeft className="h-3.5 w-3.5 text-brass/80" />
               </div>
               <div>
@@ -727,14 +727,14 @@ export default function AIPage() {
                 <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
                   {stats?.activeCount
                     ? `Next: ${stats.nextProviderName || '—'}`
-                    : 'Min 1 key needed to rotate'}
+                    : 'No active keys configured'}
                 </p>
               </div>
             </div>
 
             <div className={cn('flex flex-col justify-between gap-3 px-4 py-4', stats && stats.errorCount > 0 && 'bg-oxblood-500/5')}>
               <div className="flex items-center justify-between gap-2">
-                <span className="editorial-kicker text-muted-foreground">Error / expired</span>
+                <span className="editorial-kicker text-muted-foreground">Needs attention</span>
                 <AlertTriangle className={cn('h-3.5 w-3.5', stats && stats.errorCount > 0 ? 'text-oxblood-600 dark:text-oxblood-300' : 'text-brass/80')} />
               </div>
               <div>
@@ -742,7 +742,7 @@ export default function AIPage() {
                   {stats?.errorCount ?? '—'}
                 </p>
                 <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
-                  {stats ? `${stats.expiredCount} expired · ${stats.rateLimitedCount} rate-limited` : 'Auto-quarantined keys'}
+                  {stats ? `${stats.expiredCount} expired · ${stats.rateLimitedCount} rate-limited` : 'Keys paused on error'}
                 </p>
               </div>
             </div>
@@ -755,20 +755,20 @@ export default function AIPage() {
               <div>
                 <p className="font-display text-[32px] font-medium leading-none tabular-nums text-foreground">{stats?.standbyCount ?? '—'}</p>
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                  Max {stats?.maxKeysPerProvider ?? 10} keys / provider
+                  Ready for backup
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col justify-between gap-3 px-4 py-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="editorial-kicker text-muted-foreground">Round-robin calls</span>
+                <span className="editorial-kicker text-muted-foreground">Completed calls</span>
                 <ShieldCheck className="h-3.5 w-3.5 text-pine-600 dark:text-pine-300" />
               </div>
               <div>
                 <p className="font-display text-[32px] font-medium leading-none tabular-nums text-pine-600 dark:text-pine-300">{stats?.totalRotations ?? 0}</p>
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                  Guardrail: {stats?.requestsPerKeyPerMinuteLimit ?? 60} req/min/key
+                  Automatic failover enabled
                 </p>
               </div>
             </div>
@@ -855,13 +855,13 @@ export default function AIPage() {
               {queueTab === 'active' && (
                 <p className="text-xs text-muted-foreground">
                   {snapshot?.activeQueue.length
-                    ? `Rotating dynamically across your ${snapshot.activeQueue.length} active key(s) — works cleanly with 1, 2, 3, or up to 20 keys. Any failing, rate-limited, or expired key is automatically removed from rotation and sent to the Error / Expired Queue.`
-                    : 'No keys are active in the round-robin queue yet. Add 1 to 20 keys (e.g., Gemini 1, Gemini 2, OpenAI 1) to start simultaneous rotation.'}
+                    ? `Balancing requests across ${snapshot.activeQueue.length} active key(s). Keys that fail are paused automatically.`
+                    : 'No active keys yet. Add one or more provider keys to begin.'}
                 </p>
               )}
               {queueTab === 'errors' && (
                 <p className="text-xs text-muted-foreground">
-                  Keys shown here were automatically removed from the live round-robin queue due to expiration (401), auth denial (403), rate limit (429), timeout, or server errors. Replace the key or click Retry to test and restore it into rotation.
+                  Keys listed here were paused after an authentication, rate limit, or connection issue. Replace the key or retry to restore it.
                 </p>
               )}
             </CardHeader>
@@ -884,7 +884,7 @@ export default function AIPage() {
                     {loading ? (
                       <TableRow><TableCell colSpan={7} className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></TableCell></TableRow>
                     ) : !snapshot?.activeQueue.length ? (
-                      <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Active round-robin queue is empty. Add a key or move one from Standby.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No active keys configured. Add a key or move one from Standby.</TableCell></TableRow>
                     ) : snapshot.activeQueue.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell>
@@ -911,7 +911,7 @@ export default function AIPage() {
                         <TableCell className="text-xs">{item.lastUsedAt ? formatDate(item.lastUsedAt) : '—'}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
-                            <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleTest(item.id)} title="Test live (auto-quarantines on error)">
+                            <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleTest(item.id)} title="Test key">
                               <TestTube className="h-3 w-3" />
                             </Button>
                             <Button variant="outline" size="sm" onClick={() => openEditDialog(item)} title="Edit / Replace Key">
@@ -943,7 +943,7 @@ export default function AIPage() {
                       <TableHead>Reason</TableHead>
                       <TableHead>API Key</TableHead>
                       <TableHead>Failures</TableHead>
-                      <TableHead>Quarantined</TableHead>
+                      <TableHead>Paused</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -971,7 +971,7 @@ export default function AIPage() {
                           <TableCell className="text-xs">{item.quarantinedAt ? formatDate(item.quarantinedAt) : '-'}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-1">
-                              <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleRetryOne(item.id)} title="Retry & Restore to Round-Robin">
+                              <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleRetryOne(item.id)} title="Retry & Restore">
                                 {busyId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3 text-pine-600 dark:text-pine-300" />}
                               </Button>
                               <Button variant="outline" size="sm" onClick={() => openEditDialog(item)} title="Replace / Rotate API Key">
@@ -1021,7 +1021,7 @@ export default function AIPage() {
                         <TableCell className="text-xs">{item.lastHealthCheck ? formatDate(item.lastHealthCheck) : '-'}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-1">
-                            <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleJoinQueue(item.id)} title="Add to Round-Robin Queue">
+                            <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleJoinQueue(item.id)} title="Activate key">
                               <Play className="h-3 w-3 text-pine-600 dark:text-pine-300" />
                             </Button>
                             <Button variant="outline" size="sm" disabled={busyId === item.id} onClick={() => handleTest(item.id)} title="Test">
@@ -1049,9 +1049,9 @@ export default function AIPage() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-pine-600 dark:text-pine-300" />
                 <div>
-                  <p className="text-[13.5px] font-medium text-foreground">AI Guardrails Active</p>
+                  <p className="text-[13.5px] font-medium text-foreground">Security Active</p>
                   <p className="text-[12px] text-muted-foreground">
-                    HTTPS &amp; SSRF URL validation · AES-256-GCM key encryption · 1–20 dynamic rotation · max 10 keys/provider · 60 req/min/key limit · auto-quarantine on 401/403/429/timeout · prompt-injection &amp; secret-leak redaction.
+                    Credentials are encrypted and validated automatically.
                   </p>
                 </div>
               </div>
@@ -1071,7 +1071,7 @@ export default function AIPage() {
                     <span>Supported AI Providers ({AI_PROVIDERS_CATALOG.length} + Custom)</span>
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    Click <strong>Single</strong> to add one key or <strong>Multi (1–10)</strong> to queue multiple labeled keys (e.g., Gemini 1, Gemini 2) for round-robin rotation.
+                    Click <strong>Single</strong> to add one key or <strong>Multi (1–10)</strong> to add multiple labeled keys.
                   </p>
                 </div>
 
@@ -1182,7 +1182,7 @@ export default function AIPage() {
                     <div>
                       <p className="font-medium text-sm text-foreground">Other / Custom AI Provider</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Connect any private or OpenAI-compatible HTTPS API endpoint.
+                        Connect a custom provider URL.
                       </p>
                     </div>
                   </div>
@@ -1361,7 +1361,7 @@ export default function AIPage() {
                       onChange={(e) => setForm((f) => ({ ...f, joinQueue: e.target.checked }))}
                       className="h-4 w-4 accent-primary"
                     />
-                    <span>Immediately add to active Round-Robin Queue (max 20 active)</span>
+                    <span>Activate immediately</span>
                   </label>
                 )}
               </div>
@@ -1382,7 +1382,7 @@ export default function AIPage() {
               <DialogHeader>
                 <DialogTitle>Add Multiple API Keys (1 to 10)</DialogTitle>
                 <DialogDescription>
-                  Queue up to 10 keys for the same provider at once with automatic labels like <strong>Gemini 1</strong>, <strong>Gemini 2</strong>, etc. Active rotation automatically scales to however many keys you provide (min 1, max 20 total).
+                  Add up to 10 keys for the same provider at once with automatic labels like <strong>Gemini 1</strong>, <strong>Gemini 2</strong>, etc.
                 </DialogDescription>
               </DialogHeader>
 
@@ -1517,7 +1517,7 @@ export default function AIPage() {
                     onChange={(e) => setBatchJoinQueue(e.target.checked)}
                     className="h-4 w-4 accent-primary"
                   />
-                  <span>Auto-add keys directly into the Active Round-Robin Queue (overflow goes to Standby)</span>
+                  <span>Activate keys immediately (overflow moves to Standby)</span>
                 </label>
               </div>
 

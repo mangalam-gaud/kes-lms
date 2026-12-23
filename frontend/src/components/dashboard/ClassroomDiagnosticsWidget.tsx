@@ -1,12 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  Room,
-  RoomEvent,
-  ConnectionQuality,
-  createLocalTracks,
-  type LocalTrack,
-} from 'livekit-client';
-import {
   Activity,
   CheckCircle2,
   XCircle,
@@ -29,29 +22,28 @@ import { PanelCard } from '@/components/dashboard/DashboardPrimitives';
 type StepStatus = 'idle' | 'running' | 'pass' | 'warn' | 'fail' | 'skipped';
 
 interface DiagnosticStep {
-  id: 'config' | 'token' | 'signaling' | 'media';
+  id: 'engine' | 'token' | 'signaling' | 'media';
   label: string;
   status: StepStatus;
   detail: string;
   latencyMs?: number;
 }
 
-interface LiveKitStatusResponse {
+interface ClassroomStatusResponse {
   success: boolean;
   data?: {
-    configured: boolean;
-    mode?: 'livekit' | 'webrtc';
-    webrtcAvailable?: boolean;
-    host?: string;
+    mode: 'webrtc';
+    webrtcAvailable: boolean;
+    wsPath?: string;
+    recommendedMaxPerRoom?: number;
   };
 }
 
 interface DiagnosticTokenResponse {
   success: boolean;
   data?: {
-    mode?: 'livekit' | 'webrtc';
+    mode: 'webrtc';
     token: string;
-    serverUrl?: string;
     wsPath?: string;
     roomName: string;
     identity: string;
@@ -72,56 +64,46 @@ interface TestMetrics {
 
 const INITIAL_STEPS: DiagnosticStep[] = [
   {
-    id: 'config',
-    label: 'Streaming engine',
+    id: 'engine',
+    label: 'Classroom service',
     status: 'idle',
-    detail: 'Check active classroom transport (LiveKit SFU or built-in WebRTC).',
+    detail: 'Confirm live classes are available.',
   },
   {
     id: 'token',
-    label: 'Token generation',
+    label: 'Access check',
     status: 'idle',
-    detail: 'Mint a short-lived admin JWT for an isolated diagnostic room.',
+    detail: 'Verify session access for a test room.',
   },
   {
     id: 'signaling',
-    label: 'Room signaling & stability',
+    label: 'Connection test',
     status: 'idle',
-    detail: 'Verify WebSocket/WebRTC handshake, data channel echo, and signal health.',
+    detail: 'Confirm live room connectivity and response time.',
   },
   {
     id: 'media',
-    label: 'Audio / video devices',
+    label: 'Audio & video devices',
     status: 'idle',
-    detail: 'Optional local microphone and camera capture verification.',
+    detail: 'Optional microphone and camera check.',
   },
 ];
 
-const QUALITY_LABELS: Record<ConnectionQuality, string> = {
-  [ConnectionQuality.Excellent]: 'Excellent',
-  [ConnectionQuality.Good]: 'Good',
-  [ConnectionQuality.Poor]: 'Poor',
-  [ConnectionQuality.Lost]: 'Lost',
-  [ConnectionQuality.Unknown]: 'Good (idle)',
-};
-
 const STEP_ICONS = {
-  config: Server,
+  engine: Server,
   token: KeyRound,
   signaling: Wifi,
   media: Video,
 } as const;
-
-const encoder = new TextEncoder();
 
 function StatusIcon({ status }: { status: StepStatus }) {
   switch (status) {
     case 'running':
       return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />;
     case 'pass':
-      return <CheckCircle2 className="h-4 w-4 shrink-0 text-pine-600 dark:text-pine-300" />;
+      return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />;
     case 'warn':
-      return <AlertTriangle className="h-4 w-4 shrink-0 text-brass-600 dark:text-brass-300" />;
+      return <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />;
     case 'fail':
       return <XCircle className="h-4 w-4 shrink-0 text-destructive" />;
     case 'skipped':
@@ -131,10 +113,8 @@ function StatusIcon({ status }: { status: StepStatus }) {
   }
 }
 
-export default function LiveKitDiagnosticsWidget() {
-  const [configured, setConfigured] = useState<boolean | null>(null);
-  const [mode, setMode] = useState<'livekit' | 'webrtc' | null>(null);
-  const [host, setHost] = useState<string | null>(null);
+export default function ClassroomDiagnosticsWidget() {
+  const [ready, setReady] = useState<boolean | null>(null);
   const [includeMedia, setIncludeMedia] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<DiagnosticStep[]>(INITIAL_STEPS);
@@ -148,9 +128,8 @@ export default function LiveKitDiagnosticsWidget() {
     testedAt: null,
   });
 
-  const activeRoomRef = useRef<Room | null>(null);
   const activeWsRef = useRef<WebSocket | null>(null);
-  const activeTracksRef = useRef<LocalTrack[]>([]);
+  const activeStreamRef = useRef<MediaStream | null>(null);
   const activeRoomNameRef = useRef<string | null>(null);
   const abortRef = useRef(false);
 
@@ -162,14 +141,16 @@ export default function LiveKitDiagnosticsWidget() {
   );
 
   const stopTracks = useCallback(() => {
-    for (const track of activeTracksRef.current) {
-      try {
-        track.stop();
-      } catch {
-        // Ignore stop errors on already-stopped tracks
+    if (activeStreamRef.current) {
+      for (const track of activeStreamRef.current.getTracks()) {
+        try {
+          track.stop();
+        } catch {
+          // Ignore stop errors on already-stopped tracks
+        }
       }
+      activeStreamRef.current = null;
     }
-    activeTracksRef.current = [];
   }, []);
 
   const cleanupRoom = useCallback(
@@ -183,17 +164,9 @@ export default function LiveKitDiagnosticsWidget() {
         }
         activeWsRef.current = null;
       }
-      if (activeRoomRef.current) {
-        try {
-          await activeRoomRef.current.disconnect();
-        } catch {
-          // Ignore disconnect errors
-        }
-        activeRoomRef.current = null;
-      }
       if (roomName) {
         try {
-          await api.post('/livekit/diagnostics/cleanup', { roomName });
+          await api.post('/classroom/diagnostics/cleanup', { roomName });
         } catch {
           // Cleanup is best-effort
         }
@@ -207,18 +180,13 @@ export default function LiveKitDiagnosticsWidget() {
 
   const checkServerStatus = useCallback(async () => {
     try {
-      const { data } = await api.get<LiveKitStatusResponse>('/livekit/status');
-      const isLiveKitReady = Boolean(data?.data?.configured);
-      const activeMode = data?.data?.mode || (isLiveKitReady ? 'livekit' : 'webrtc');
-      setConfigured(isLiveKitReady);
-      setMode(activeMode);
-      setHost(data?.data?.host || null);
-      return { isLiveKitReady, mode: activeMode, host: data?.data?.host || null };
+      const { data } = await api.get<ClassroomStatusResponse>('/classroom/status');
+      const available = Boolean(data?.data?.webrtcAvailable);
+      setReady(available);
+      return available;
     } catch {
-      setConfigured(false);
-      setMode('webrtc');
-      setHost(null);
-      return { isLiveKitReady: false, mode: 'webrtc' as const, host: null };
+      setReady(false);
+      return false;
     }
   }, []);
 
@@ -230,90 +198,52 @@ export default function LiveKitDiagnosticsWidget() {
     };
   }, [checkServerStatus, cleanupRoom]);
 
-  const probeLocalMedia = useCallback(
-    async (room: Room | null): Promise<{ status: StepStatus; detail: string; summary: string }> => {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        return {
-          status: 'warn',
-          detail: 'Browser media capture API is unavailable in this context.',
-          summary: 'Unavailable',
-        };
-      }
-
-      let tracks: LocalTrack[] = [];
-      let audioOk = false;
-      let videoOk = false;
-      let note = '';
-
-      try {
-        tracks = await createLocalTracks({ audio: true, video: true });
-        activeTracksRef.current = tracks;
-        audioOk = tracks.some((t) => t.kind === 'audio');
-        videoOk = tracks.some((t) => t.kind === 'video');
-      } catch {
-        try {
-          const audioTracks = await createLocalTracks({ audio: true, video: false });
-          tracks = audioTracks;
-          activeTracksRef.current = tracks;
-          audioOk = audioTracks.length > 0;
-          note = ' (camera unavailable or blocked)';
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : 'Permission denied or no device found';
-          return {
-            status: 'fail',
-            detail: `Could not access mic or camera: ${msg}`,
-            summary: 'Blocked / None',
-          };
-        }
-      }
-
-      if (room && room.state === 'connected') {
-        try {
-          for (const track of tracks) {
-            await room.localParticipant.publishTrack(track);
-          }
-          await new Promise((resolve) => setTimeout(resolve, 600));
-          for (const track of tracks) {
-            try {
-              await room.localParticipant.unpublishTrack(track);
-            } catch {
-              // Best-effort unpublish
-            }
-          }
-        } catch (err) {
-          stopTracks();
-          const msg = err instanceof Error ? err.message : 'Publish failed';
-          return {
-            status: 'warn',
-            detail: `Devices captured locally, but room publish failed: ${msg}`,
-            summary: 'Local only',
-          };
-        }
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 400));
-      }
-
-      stopTracks();
-
-      if (audioOk && videoOk) {
-        return {
-          status: 'pass',
-          detail: room
-            ? 'Microphone and camera captured and published cleanly.'
-            : 'Microphone and camera captured locally.',
-          summary: 'Mic + Cam OK',
-        };
-      }
+  const probeLocalMedia = useCallback(async (): Promise<{
+    status: StepStatus;
+    detail: string;
+    summary: string;
+  }> => {
+    if (!navigator.mediaDevices?.getUserMedia) {
       return {
         status: 'warn',
-        detail: `Audio captured${note}.`,
-        summary: 'Mic only',
+        detail: 'Camera and microphone access is unavailable in this browser.',
+        summary: 'Unavailable',
       };
-    },
-    [stopTracks]
-  );
+    }
 
-  const runWebRtcSignalingCheck = useCallback(
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      activeStreamRef.current = stream;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      stopTracks();
+      return {
+        status: 'pass',
+        detail: 'Microphone and camera are ready.',
+        summary: 'Mic + Cam OK',
+      };
+    } catch {
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        activeStreamRef.current = audioStream;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        stopTracks();
+        return {
+          status: 'warn',
+          detail: 'Audio captured (camera unavailable or blocked).',
+          summary: 'Mic only',
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Permission denied or no device found';
+        return {
+          status: 'fail',
+          detail: `Could not access mic or camera: ${msg}`,
+          summary: 'Blocked / None',
+        };
+      }
+    }
+  }, [stopTracks]);
+
+  const runSignalingCheck = useCallback(
     async (wsPath: string, token: string): Promise<{ connectMs: number; qualityLabel: string }> => {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const url = `${protocol}//${window.location.host}${wsPath}?token=${encodeURIComponent(token)}`;
@@ -325,12 +255,12 @@ export default function LiveKitDiagnosticsWidget() {
 
         const timeout = window.setTimeout(() => {
           ws.close();
-          reject(new Error('WebSocket signaling handshake timed out.'));
+          reject(new Error('Connection check timed out.'));
         }, 7000);
 
         ws.onerror = () => {
           window.clearTimeout(timeout);
-          reject(new Error('Could not open built-in classroom WebSocket signaling channel.'));
+          reject(new Error('Could not connect to the classroom service.'));
         };
 
         ws.onmessage = async (event) => {
@@ -339,7 +269,6 @@ export default function LiveKitDiagnosticsWidget() {
             if (msg.type === 'room:state') {
               ws.send(JSON.stringify({ type: 'diag:echo', payload: { ts: Date.now() } }));
             } else if (msg.type === 'diag:echo') {
-              // Also verify local RTCPeerConnection SDP offer generation works cleanly
               const pc = new RTCPeerConnection();
               pc.addTransceiver('video', { direction: 'sendrecv' });
               const offer = await pc.createOffer();
@@ -355,7 +284,7 @@ export default function LiveKitDiagnosticsWidget() {
             }
           } catch (err) {
             window.clearTimeout(timeout);
-            reject(err instanceof Error ? err : new Error('Signaling verification failed'));
+            reject(err instanceof Error ? err : new Error('Connection check failed.'));
           }
         };
       });
@@ -385,38 +314,32 @@ export default function LiveKitDiagnosticsWidget() {
     });
 
     let createdRoomName: string | null = null;
-    let room: Room | null = null;
 
     try {
-      const configStart = performance.now();
-      updateStep('config', { status: 'running', detail: 'Checking active classroom engine...' });
-      const status = await checkServerStatus();
-      const configMs = Math.round(performance.now() - configStart);
+      const engineStart = performance.now();
+      updateStep('engine', { status: 'running', detail: 'Checking live class availability...' });
+      const available = await checkServerStatus();
+      const engineMs = Math.round(performance.now() - engineStart);
 
-      if (status.isLiveKitReady) {
-        updateStep('config', {
-          status: 'pass',
-          detail: `LiveKit SFU configured targeting ${status.host || 'LiveKit host'}.`,
-          latencyMs: configMs,
-        });
-      } else {
-        updateStep('config', {
-          status: 'pass',
-          detail: 'Built-in WebRTC classroom active (optional LiveKit SFU keys unset in backend/.env).',
-          latencyMs: configMs,
-        });
+      if (!available) {
+        throw new Error('Live classroom service is currently unavailable.');
       }
+      updateStep('engine', {
+        status: 'pass',
+        detail: 'Live classroom service is online.',
+        latencyMs: engineMs,
+      });
 
       if (abortRef.current) return;
 
       const tokenStart = performance.now();
-      updateStep('token', { status: 'running', detail: 'Minting short-lived diagnostic session token...' });
-      const tokenRes = await api.post<DiagnosticTokenResponse>('/livekit/diagnostics/token');
+      updateStep('token', { status: 'running', detail: 'Checking room access...' });
+      const tokenRes = await api.post<DiagnosticTokenResponse>('/classroom/diagnostics/token');
       const tokenRoundTripMs = Math.round(performance.now() - tokenStart);
       const session = tokenRes.data?.data;
 
       if (!session?.token || !session?.roomName) {
-        throw new Error('Diagnostic token response was incomplete.');
+        throw new Error('Could not verify room access.');
       }
 
       createdRoomName = session.roomName;
@@ -424,7 +347,7 @@ export default function LiveKitDiagnosticsWidget() {
 
       updateStep('token', {
         status: 'pass',
-        detail: `Session JWT signed in ${session.tokenMintMs} ms for room ${session.roomName}.`,
+        detail: 'Room access verified.',
         latencyMs: tokenRoundTripMs,
       });
       setMetrics((prev) => ({
@@ -436,76 +359,31 @@ export default function LiveKitDiagnosticsWidget() {
 
       if (abortRef.current) return;
 
-      if (session.mode === 'webrtc' || !session.serverUrl) {
-        updateStep('signaling', {
-          status: 'running',
-          detail: 'Testing built-in WebSocket signaling and WebRTC SDP handshake...',
-        });
-        const sig = await runWebRtcSignalingCheck(
-          session.wsPath || '/api/v1/classroom/ws',
-          session.token
-        );
-        updateStep('signaling', {
-          status: 'pass',
-          detail: `WebSocket signaling & RTCPeerConnection offer verified · Latency: ${sig.connectMs} ms.`,
-          latencyMs: sig.connectMs,
-        });
-        setMetrics((prev) => ({
-          ...prev,
-          connectMs: sig.connectMs,
-          quality: sig.qualityLabel,
-        }));
-      } else {
-        const connectStart = performance.now();
-        updateStep('signaling', { status: 'running', detail: 'Opening LiveKit WebRTC signaling connection...' });
-
-        room = new Room({
-          adaptiveStream: true,
-          dynacast: true,
-        });
-        activeRoomRef.current = room;
-
-        const qualityState: { value: ConnectionQuality } = { value: ConnectionQuality.Unknown };
-        room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
-          if (participant.isLocal) {
-            qualityState.value = quality;
-          }
-        });
-
-        await room.connect(session.serverUrl, session.token);
-        const connectMs = Math.round(performance.now() - connectStart);
-
-        await room.localParticipant.publishData(
-          encoder.encode(JSON.stringify({ type: 'kes-diag-ping', ts: Date.now() })),
-          { reliable: true }
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, 900));
-
-        const qualityLabel = QUALITY_LABELS[qualityState.value] || 'Good';
-        const sigStatus: StepStatus =
-          qualityState.value === ConnectionQuality.Poor || qualityState.value === ConnectionQuality.Lost
-            ? 'warn'
-            : 'pass';
-
-        updateStep('signaling', {
-          status: sigStatus,
-          detail: `LiveKit WebRTC connected and data channel verified · Quality: ${qualityLabel}.`,
-          latencyMs: connectMs,
-        });
-        setMetrics((prev) => ({
-          ...prev,
-          connectMs,
-          quality: qualityLabel,
-        }));
-      }
+      updateStep('signaling', {
+        status: 'running',
+        detail: 'Testing live room connection...',
+      });
+      const sig = await runSignalingCheck(
+        session.wsPath || '/api/v1/classroom/ws',
+        session.token
+      );
+      updateStep('signaling', {
+        status: 'pass',
+        detail: `Connected cleanly · Response: ${sig.connectMs} ms.`,
+        latencyMs: sig.connectMs,
+      });
+      setMetrics((prev) => ({
+        ...prev,
+        connectMs: sig.connectMs,
+        quality: sig.qualityLabel,
+      }));
 
       if (abortRef.current) return;
 
       if (includeMedia) {
         updateStep('media', { status: 'running', detail: 'Capturing test audio/video devices...' });
         const mStart = performance.now();
-        const mRes = await probeLocalMedia(room);
+        const mRes = await probeLocalMedia();
         updateStep('media', {
           status: mRes.status,
           detail: mRes.detail,
@@ -544,20 +422,15 @@ export default function LiveKitDiagnosticsWidget() {
       await cleanupRoom(createdRoomName);
       setRunning(false);
     }
-  }, [running, checkServerStatus, includeMedia, probeLocalMedia, runWebRtcSignalingCheck, updateStep, cleanupRoom]);
+  }, [running, checkServerStatus, includeMedia, probeLocalMedia, runSignalingCheck, updateStep, cleanupRoom]);
 
-  const badgeVariant = configured === true ? 'success' : mode === 'webrtc' ? 'secondary' : 'secondary';
-  const badgeText =
-    configured === true ? 'LiveKit SFU Ready' : mode === 'webrtc' ? 'Built-in WebRTC Active' : 'Checking...';
+  const badgeVariant = ready ? 'success' : 'secondary';
+  const badgeText = ready === null ? 'Checking...' : ready ? 'Ready' : 'Unavailable';
 
   return (
     <PanelCard
-      title="Classroom Streaming Test"
-      subtitle={
-        host
-          ? `Verify token signing, WebRTC signaling, and devices against ${host}`
-          : 'Verify session token minting, WebRTC signaling stability, and audio/video devices'
-      }
+      title="Connection Check"
+      subtitle="Check session access and audio/video devices"
       actionLabel="Live Classes"
       actionTo="/admin/live-classes"
     >
@@ -595,7 +468,7 @@ export default function LiveKitDiagnosticsWidget() {
           </div>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-2">
+        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
           {steps.map((step) => {
             const StepIcon = STEP_ICONS[step.id];
             return (
@@ -624,20 +497,20 @@ export default function LiveKitDiagnosticsWidget() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3 text-xs">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Activity className="h-3.5 w-3.5" />
-              <span>Token mint:</span>
+              <span>Access:</span>
               <span className="font-mono font-medium text-foreground tabular-nums">
-                {metrics.tokenMintMs !== null ? `${metrics.tokenMintMs} ms` : '—'}
+                {metrics.tokenRoundTripMs !== null ? `${metrics.tokenRoundTripMs} ms` : '—'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Wifi className="h-3.5 w-3.5" />
-              <span>Signaling handshake:</span>
+              <span>Response:</span>
               <span className="font-mono font-medium text-foreground tabular-nums">
                 {metrics.connectMs !== null ? `${metrics.connectMs} ms` : '—'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <span>Signal:</span>
+              <span>Quality:</span>
               <span className="font-medium text-foreground">{metrics.quality || '—'}</span>
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground">

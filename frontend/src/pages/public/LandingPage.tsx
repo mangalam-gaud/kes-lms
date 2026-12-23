@@ -1,257 +1,144 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Download, Loader2, Menu, Minus, Plus, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Download, Menu, Minus, Plus, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import BrandLogo from '@/components/common/BrandLogo';
 import AppearanceMenu from '@/components/common/AppearanceMenu';
 import SignInModal from '@/components/auth/SignInModal';
-import { DEMO_ACCOUNTS, type DemoAccount } from '@/components/auth/demoAccounts';
 import { openPWAInstallModal } from '@/components/PWAInstallPrompt';
 import { cn } from '@/lib/utils';
 import campusCourtyard from '@/assets/images/campus-courtyard.jpg';
-import libraryDesk from '@/assets/images/library-desk.jpg';
 import readingRoom from '@/assets/images/reading-room.jpg';
+import libraryDesk from '@/assets/images/library-desk.jpg';
 
-type PreviewRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
+type RoleTab = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
-const DESK_VIEWS: Record<
-  PreviewRole,
+const ROLE_OVERVIEW: Record<
+  RoleTab,
   {
-    index: string;
     label: string;
     heading: string;
     summary: string;
-    metrics: Array<{ label: string; value: string; note: string }>;
-    scheduleLabel: string;
-    schedule: Array<{ code: string; title: string; meta: string; status: string; live?: boolean }>;
-    standingLabel: string;
-    standing: Array<{ name: string; sub: string; pct: number }>;
-    demoId: string;
-    cta: string;
+    items: Array<{ title: string; detail: string }>;
   }
 > = {
   STUDENT: {
-    index: '01',
-    label: 'Student Desk',
-    heading: 'Daily schedule, registers, and semester deadlines.',
-    summary: 'Everything an enrolled scholar checks before entering a lecture hall or sitting an internal test.',
-    metrics: [
-      { label: 'Attendance', value: '88.4%', note: 'Above 75% threshold' },
-      { label: 'Open Work', value: '02', note: 'Due this week' },
-      { label: 'Term Mean', value: '81.2%', note: 'Semester V internal' },
-      { label: 'Exams Ahead', value: '03', note: 'Next in 6 days' },
+    label: 'Student',
+    heading: 'Everything for your semester, in one place',
+    summary:
+      'Sign in with your college ID to access your schedule, live classes, coursework, and academic records.',
+    items: [
+      { title: 'Daily timetable', detail: 'View scheduled classes and join live sessions from one page.' },
+      { title: 'Attendance record', detail: 'Track your subject-wise standing against college requirements.' },
+      { title: 'Assignments & exams', detail: 'Submit coursework on time and complete scheduled assessments.' },
+      { title: 'Results & notices', detail: 'Read published grades, circulars, and study materials anytime.' },
     ],
-    scheduleLabel: "Today's timetable",
-    schedule: [
-      { code: 'BCA-501', title: 'Database Management Systems', meta: 'Prof. Mehta · Room B-204', status: 'Live now', live: true },
-      { code: 'BCA-503', title: 'Software Engineering', meta: 'Prof. Kulkarni · Live room', status: '11:30' },
-      { code: 'BCA-505', title: 'Web Technologies Lab', meta: 'Prof. Desai · Lab 02', status: '14:00' },
-    ],
-    standingLabel: 'Subject attendance standing',
-    standing: [
-      { name: 'Database Management Systems', sub: '23 of 25 attended', pct: 92 },
-      { name: 'Software Engineering', sub: '19 of 22 attended', pct: 86 },
-      { name: 'Web Technologies', sub: '17 of 18 attended', pct: 94 },
-      { name: 'Applied Statistics', sub: '14 of 18 attended', pct: 78 },
-    ],
-    demoId: 'student-aarav',
-    cta: 'Open student demo',
   },
   TEACHER: {
-    index: '02',
-    label: 'Faculty Desk',
-    heading: 'Assigned cohorts, roll-call registers, and grading queues.',
-    summary: 'Host browser-native live classrooms, record daily attendance, and publish evaluations per batch.',
-    metrics: [
-      { label: 'Cohorts', value: '04', note: 'BCA & B.Sc. IT' },
-      { label: 'Lectures', value: '03', note: 'One active now' },
-      { label: 'To Review', value: '18', note: 'Two open briefs' },
-      { label: 'Mean Attend.', value: '84.6%', note: '14-day rolling' },
+    label: 'Faculty',
+    heading: 'Focused tools for teaching and evaluation',
+    summary:
+      'Manage your assigned classes, record daily attendance, share study materials, and review submissions.',
+    items: [
+      { title: 'Live sessions', detail: 'Start and manage scheduled classes directly from your timetable.' },
+      { title: 'Attendance marking', detail: 'Complete roll call quickly for each batch and subject.' },
+      { title: 'Coursework review', detail: 'Publish assignments and grade student submissions in one place.' },
+      { title: 'Class announcements', detail: 'Share notices, notes, and updates with your students.' },
     ],
-    scheduleLabel: 'Teaching schedule',
-    schedule: [
-      { code: 'TY-BCA', title: 'Database Management Systems', meta: '58 enrolled · Live room', status: 'Live now', live: true },
-      { code: 'SY-IT', title: 'Computer Networks', meta: '62 enrolled · Lab 01', status: '12:00' },
-      { code: 'TY-BCA', title: 'SQL Practical Evaluation', meta: '29 scripts waiting', status: '15:15' },
-    ],
-    standingLabel: 'Submission completion by batch',
-    standing: [
-      { name: 'TY-BCA Assignment 3', sub: '41 of 58 submitted', pct: 71 },
-      { name: 'SY-IT Subnetting Quiz', sub: '56 of 62 graded', pct: 90 },
-      { name: 'TY-B Normalization Sheet', sub: '49 of 55 submitted', pct: 89 },
-      { name: 'FY-A Lab Record 2', sub: '51 of 60 submitted', pct: 85 },
-    ],
-    demoId: 'faculty',
-    cta: 'Open faculty demo',
   },
   ADMIN: {
-    index: '03',
-    label: 'Administration',
-    heading: 'Institute registry, compliance alerts, and room oversight.',
-    summary: 'Single vantage point across undergraduate departments, faculty allocations, and live media health.',
-    metrics: [
-      { label: 'Students', value: '1,284', note: 'Four programmes' },
-      { label: 'Attendance', value: '83.9%', note: '12 below 75%' },
-      { label: 'Submissions', value: '91.4%', note: 'Current term' },
-      { label: 'Pass Rate', value: '88.7%', note: 'Last exam cycle' },
+    label: 'Admin',
+    heading: 'Organized oversight for college administration',
+    summary:
+      'Coordinate departments, academic calendars, student and faculty records, and official notices privately.',
+    items: [
+      { title: 'Academic structure', detail: 'Manage programmes, subjects, batches, and term schedules.' },
+      { title: 'People & access', detail: 'Administer authorized student and faculty accounts.' },
+      { title: 'Notices & communication', detail: 'Publish college announcements and exam schedules.' },
+      { title: 'Reports & records', detail: 'Review attendance and academic records when authorized.' },
     ],
-    scheduleLabel: 'Department services',
-    schedule: [
-      { code: 'RTC', title: 'Live Classroom Media Nodes', meta: '3 active rooms · 142 seats', status: 'Nominal', live: true },
-      { code: 'EXAM', title: 'Semester V Internal Schedule', meta: 'Published to all batches', status: 'Active' },
-      { code: 'MAIL', title: 'Circular & Notice Dispatch', meta: 'Campus announcements', status: 'Ready' },
-    ],
-    standingLabel: 'Compliance by department',
-    standing: [
-      { name: 'Bachelor of Computer Applications', sub: '342 enrolled', pct: 88 },
-      { name: 'B.Sc. Information Technology', sub: '318 enrolled', pct: 85 },
-      { name: 'B.Sc. Data Science & Analytics', sub: '214 enrolled', pct: 91 },
-      { name: 'B.Com. Honours', sub: '410 enrolled', pct: 80 },
-    ],
-    demoId: 'admin',
-    cta: 'Open admin demo',
   },
 };
 
-const ALMANAC_ITEMS = [
-  {
-    num: 'I.',
-    title: 'Browser-native live classrooms & session archives',
-    body: 'Launch scheduled lectures straight from the timetable over WebRTC or LiveKit. Recordings and attendance logs file cleanly under each subject.',
-  },
-  {
-    num: 'II.',
-    title: 'Daily registers tied to the 75% eligibility norm',
-    body: 'Roll-call marks recalculate subject percentages immediately and surface early warnings before university examination forms close.',
-  },
-  {
-    num: 'III.',
-    title: 'Timed assessments & structured evaluation ledgers',
-    body: 'Distraction-free exam attempts with question palettes and autosaved answers, paired with fast faculty grading and transcript publishing.',
-  },
-  {
-    num: 'IV.',
-    title: 'Circulars, syllabi, and installable offline access',
-    body: 'Department notices, holidays, reading packs, and downloaded PDFs remain organized across phones and laptops as an installable web application.',
-  },
-] as const;
-
 const PROGRAMMES = [
-  { code: 'BCA', title: 'Bachelor of Computer Applications', dept: 'Computer Science', years: '03 Years', sems: '06' },
-  { code: 'BSC-IT', title: 'B.Sc. Information Technology', dept: 'Information Systems', years: '03 Years', sems: '06' },
-  { code: 'BSC-DS', title: 'B.Sc. Data Science & Analytics', dept: 'Quantitative Studies', years: '03 Years', sems: '06' },
-  { code: 'BCOM-H', title: 'B.Com. Honours (Finance & Accounting)', dept: 'Commerce', years: '03 Years', sems: '06' },
+  { code: 'BCA', title: 'Bachelor of Computer Applications', dept: 'Computer Science', duration: '3 years' },
+  { code: 'BSC-IT', title: 'B.Sc. Information Technology', dept: 'Information Systems', duration: '3 years' },
+  { code: 'BSC-DS', title: 'B.Sc. Data Science & Analytics', dept: 'Quantitative Studies', duration: '3 years' },
+  { code: 'BCOM-H', title: 'B.Com. Honours (Finance & Accounting)', dept: 'Commerce', duration: '3 years' },
 ] as const;
 
 const FAQS = [
   {
-    q: 'Can I explore the portal before receiving college credentials?',
-    a: 'Yes. Use any of the three desk previews above or open Sign in to launch a Student, Faculty, or Administration demo workspace immediately.',
+    q: 'How do I get an account?',
+    a: 'Accounts are issued by the college administration office. If you are a student or faculty member without login details, submit a request from the sign-in screen.',
   },
   {
-    q: 'How are official student and faculty accounts provisioned?',
-    a: 'The college office issues usernames tied to each enrolled cohort or faculty department. Access requests can also be submitted via the registration screen.',
+    q: 'Is my academic information kept private?',
+    a: 'Yes. Personal schedules, attendance, grades, and college records are only visible after signing in with an authorized account.',
   },
   {
-    q: 'Does it work cleanly on mobile phones as well as laptops?',
-    a: 'Yes. Every timetable, register, classroom, and exam view is responsive and installs directly to your phone or desktop home screen via PWA support.',
+    q: 'Do I need to install extra software to join classes?',
+    a: 'No. Everything works directly inside a modern web browser on laptops, tablets, and mobile phones.',
   },
   {
-    q: 'How do I recover a forgotten password?',
-    a: 'Select Sign in, choose Forgot password, and a time-limited reset link will be dispatched to your registered college email address.',
+    q: 'How do I reset a forgotten password?',
+    a: 'Select Sign in, choose Forgot password, and follow the instructions sent to your registered college email address.',
   },
 ] as const;
 
 export default function LandingPage() {
-  const navigate = useNavigate();
-  const { isAuthenticated, user, login, isLoading } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [signInOpen, setSignInOpen] = useState(false);
-  const [modalRole, setModalRole] = useState<PreviewRole | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeRole, setActiveRole] = useState<PreviewRole>('STUDENT');
+  const [activeRole, setActiveRole] = useState<RoleTab>('STUDENT');
   const [openFaq, setOpenFaq] = useState<number>(0);
-  const [busyDemoId, setBusyDemoId] = useState<string | null>(null);
 
   const portalPath =
     isAuthenticated && user?.role ? `/${user.role.toLowerCase()}/dashboard` : null;
 
-  const openSignIn = (role: PreviewRole | null = null) => {
-    setModalRole(role);
-    setSignInOpen(true);
-  };
-
-  const handleDirectDemo = async (account: DemoAccount) => {
-    setBusyDemoId(account.id);
-    try {
-      const result = await login(account.username, account.password);
-      const payload = result.payload as { user?: { role?: string } } | string;
-      if (
-        result.meta.requestStatus === 'fulfilled' &&
-        typeof payload === 'object' &&
-        payload?.user?.role
-      ) {
-        navigate(`/${payload.user.role.toLowerCase()}/dashboard`, { replace: true });
-      } else {
-        openSignIn(account.role);
-      }
-    } catch {
-      openSignIn(account.role);
-    } finally {
-      setBusyDemoId(null);
-    }
-  };
-
-  const launchDemoById = (id: string, fallbackRole: PreviewRole) => {
-    const demo = DEMO_ACCOUNTS.find((a) => a.id === id);
-    if (demo) void handleDirectDemo(demo);
-    else openSignIn(fallbackRole);
-  };
-
-  const currentDesk = DESK_VIEWS[activeRole];
+  const currentRole = ROLE_OVERVIEW[activeRole];
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
-      {/* Editorial Top Masthead Bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
+      {/* Strict 3-Zone Top Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-6 sm:px-8">
           <Link to="/" className="shrink-0 whitespace-nowrap transition-opacity hover:opacity-80">
-            <BrandLogo size="md" subtitle="College Portal" />
+            <BrandLogo size="sm" />
           </Link>
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-8 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground md:flex"
+            className="hidden items-center gap-7 text-[14px] font-medium text-muted-foreground md:flex"
           >
-            <a href="#desk" className="hover:text-foreground transition-colors">
-              The Desk
+            <a href="#overview" className="whitespace-nowrap transition-colors hover:text-foreground">
+              Overview
             </a>
-            <a href="#almanac" className="hover:text-foreground transition-colors">
-              Almanac
+            <a href="#features" className="whitespace-nowrap transition-colors hover:text-foreground">
+              Features
             </a>
-            <a href="#faculties" className="hover:text-foreground transition-colors">
+            <a href="#programmes" className="whitespace-nowrap transition-colors hover:text-foreground">
               Programmes
             </a>
-            <a href="#notes" className="hover:text-foreground transition-colors">
-              Questions
+            <a href="#faq" className="whitespace-nowrap transition-colors hover:text-foreground">
+              FAQ
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            <AppearanceMenu align="right" compact />
-
+          <div className="flex shrink-0 items-center gap-2">
             {portalPath ? (
               <Link
                 to={portalPath}
-                className="inline-flex h-9 items-center gap-2 rounded-sm bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
               >
-                <span>Open portal</span>
+                <span>Open dashboard</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
               <button
                 type="button"
-                onClick={() => openSignIn(null)}
-                className="inline-flex h-9 items-center rounded-sm bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                onClick={() => setSignInOpen(true)}
+                className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
               >
                 Sign in
               </button>
@@ -261,7 +148,7 @@ export default function LandingPage() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border bg-card text-foreground md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground md:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -269,19 +156,19 @@ export default function LandingPage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-border bg-card px-5 py-4 md:hidden">
-            <nav className="flex flex-col space-y-1 font-mono text-[11.5px] uppercase tracking-[0.12em]">
+          <div className="border-t border-border bg-card px-6 py-4 md:hidden">
+            <nav className="flex flex-col text-[14px] font-medium">
               {[
-                { label: 'The Desk', href: '#desk' },
-                { label: 'Almanac', href: '#almanac' },
-                { label: 'Programmes', href: '#faculties' },
-                { label: 'Questions', href: '#notes' },
+                { label: 'Overview', href: '#overview' },
+                { label: 'Features', href: '#features' },
+                { label: 'Programmes', href: '#programmes' },
+                { label: 'FAQ', href: '#faq' },
               ].map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="border-b border-border/50 py-2.5 text-muted-foreground hover:text-foreground"
+                  className="border-b border-border/60 py-3 text-muted-foreground hover:text-foreground"
                 >
                   {link.label}
                 </a>
@@ -292,10 +179,10 @@ export default function LandingPage() {
                   setMobileMenuOpen(false);
                   openPWAInstallModal();
                 }}
-                className="flex items-center gap-2 py-2.5 text-left text-foreground"
+                className="flex items-center gap-2 py-3 text-left text-foreground"
               >
-                <Download className="h-3.5 w-3.5 text-brass" />
-                <span>Install web app</span>
+                <Download className="h-4 w-4" />
+                <span>Install app</span>
               </button>
             </nav>
           </div>
@@ -303,159 +190,81 @@ export default function LandingPage() {
       </header>
 
       <main>
-        {/* Broadsheet Hero — Asymmetric Editorial Grid, Zero Generic Card Soup */}
-        <section className="mx-auto max-w-[1320px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-24">
-          {/* Running dateline */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-foreground/20 pb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
-            <span>K.E.S. Shroff College of Arts &amp; Commerce · Kandivali West, Mumbai</span>
-            <span className="text-brass">Edition 2025 — 2026</span>
-          </div>
+        {/* Flagship Centered Hero — Zero Internal Data or Tech Disclosure */}
+        <section className="mx-auto max-w-[1200px] px-6 pt-16 pb-20 sm:px-8 sm:pt-24 sm:pb-28">
+          <div className="mx-auto max-w-[760px] text-center">
+            <p className="animate-fade-up text-[13px] font-medium text-muted-foreground">
+              K.E.S. Shroff College of Arts &amp; Commerce · Mumbai
+            </p>
 
-          {/* Monumental Display Headline */}
-          <div className="pt-8 pb-8 sm:pt-12 sm:pb-10">
-            <h1 className="animate-fade-up max-w-[1080px] font-display text-[clamp(2.65rem,6vw,5.4rem)] font-normal leading-[1.02] tracking-[-0.03em] text-foreground">
-              Where lectures, <em className="italic text-primary">registers</em>, and examinations keep one quiet order.
+            <h1 className="animate-fade-up mt-4 font-display text-[clamp(2.55rem,5.4vw,4.35rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-foreground">
+              The modern workspace for college academics.
             </h1>
+
+            <p className="animate-fade-up-delay-1 mx-auto mt-6 max-w-[52ch] text-[17px] leading-[1.6] text-muted-foreground">
+              One private portal for live classes, attendance, coursework, timetables, and exams. Sign in with your authorized college account to continue.
+            </p>
+
+            <div className="animate-fade-up-delay-1 mt-9 flex flex-wrap items-center justify-center gap-3">
+              {portalPath ? (
+                <Link
+                  to={portalPath}
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-6 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                >
+                  <span>Go to dashboard</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSignInOpen(true)}
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-6 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                  >
+                    <span>Sign in</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
+                  <Link
+                    to="/signup"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-secondary whitespace-nowrap"
+                  >
+                    <span>Request access</span>
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="rule-double mb-10" aria-hidden="true" />
-
-          {/* Asymmetric 4/8 Split: Thesis + Actions left, 35mm Campus Photograph right */}
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-between lg:col-span-4">
-              <div className="animate-fade-up-delay-1 space-y-6">
-                <p className="text-[16px] leading-[1.68] text-muted-foreground">
-                  An institutional learning portal shaped like a modern reading room—uniting daily timetables, live classrooms, attendance eligibility, coursework, and evaluated records for every student and faculty member.
-                </p>
-
-                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                  {portalPath ? (
-                    <Link
-                      to={portalPath}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
-                    >
-                      <span>Enter portal</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => openSignIn(null)}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
-                      >
-                        <span>Sign in</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => launchDemoById('student-aarav', 'STUDENT')}
-                        disabled={isLoading}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-foreground/25 bg-transparent px-5 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/55 hover:bg-secondary/60 disabled:opacity-60 whitespace-nowrap"
-                      >
-                        {busyDemoId === 'student-aarav' && (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        <span>Preview Student Desk</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {!portalPath && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-                    <span>Try:</span>
-                    <button
-                      type="button"
-                      onClick={() => launchDemoById('faculty', 'TEACHER')}
-                      disabled={isLoading}
-                      className="text-foreground underline decoration-brass/70 underline-offset-4 hover:decoration-brass"
-                    >
-                      Faculty
-                    </button>
-                    <span aria-hidden="true">/</span>
-                    <button
-                      type="button"
-                      onClick={() => launchDemoById('admin', 'ADMIN')}
-                      disabled={isLoading}
-                      className="text-foreground underline decoration-brass/70 underline-offset-4 hover:decoration-brass"
-                    >
-                      Admin
-                    </button>
-                    <span aria-hidden="true">/</span>
-                    <button
-                      type="button"
-                      onClick={openPWAInstallModal}
-                      className="inline-flex items-center gap-1 text-foreground underline decoration-brass/70 underline-offset-4 hover:decoration-brass"
-                    >
-                      <Download className="h-3 w-3" />
-                      <span>Install</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Quiet Editorial Footnotes */}
-              <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-border pt-6 lg:mt-0">
-                <div>
-                  <dt className="editorial-kicker text-muted-foreground">Degrees</dt>
-                  <dd className="mt-1.5 font-display text-[30px] font-medium leading-none tabular-nums text-foreground">
-                    04
-                  </dd>
-                </div>
-                <div>
-                  <dt className="editorial-kicker text-muted-foreground">Eligibility</dt>
-                  <dd className="mt-1.5 font-display text-[30px] font-medium leading-none tabular-nums text-foreground">
-                    75%
-                  </dd>
-                </div>
-                <div>
-                  <dt className="editorial-kicker text-muted-foreground">Terms</dt>
-                  <dd className="mt-1.5 font-display text-[30px] font-medium leading-none tabular-nums text-foreground">
-                    06
-                  </dd>
-                </div>
-              </dl>
+          {/* Full-Width Architectural Campus Photograph */}
+          <div className="animate-fade-up-delay-2 mt-14 overflow-hidden rounded-2xl bg-secondary shadow-elevated sm:mt-16">
+            <div className="aspect-[16/9] w-full overflow-hidden">
+              <img
+                src={campusCourtyard}
+                alt="Campus courtyard at K.E.S. Shroff College"
+                className="h-full w-full object-cover"
+              />
             </div>
-
-            <figure className="animate-fade-up-delay-2 lg:col-span-8">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-foreground/10 bg-secondary">
-                <img
-                  src={campusCourtyard}
-                  alt="Sunlit heritage limestone colonnade at K.E.S. Shroff College campus"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                <span>
-                  <strong className="font-medium text-foreground">Fig. 01</strong> — Limestone colonnade &amp; reading courtyard, morning light
-                </span>
-                <span>35mm Archive</span>
-              </figcaption>
-            </figure>
           </div>
         </section>
 
-        {/* Interactive Desk Explorer — Hairline Ledger, Zero Card Clutter */}
-        <section id="desk" className="border-t border-foreground/15 bg-card">
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
-            <div className="flex flex-col gap-6 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
-              <div className="space-y-2">
-                <p className="editorial-kicker text-brass">Inside the portal</p>
-                <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.025em] text-foreground">
-                  Three desks, <em className="italic">one</em> shared record.
+        {/* Role Overview — Clean Hairlines Only, Zero Sample Data */}
+        <section id="overview" className="border-t border-border bg-secondary/50">
+          <div className="mx-auto max-w-[1200px] px-6 py-20 sm:px-8 sm:py-28">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-xl space-y-2">
+                <p className="text-[13px] font-medium text-brass">Built for campus life</p>
+                <h2 className="font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-foreground">
+                  One portal, tailored to your role.
                 </h2>
               </div>
 
-              {/* Clean Underline Role Switcher */}
               <div
                 role="tablist"
-                aria-label="Preview workspace role"
-                className="flex flex-wrap items-center gap-6"
+                aria-label="Workspace roles"
+                className="inline-flex rounded-lg border border-border bg-background p-1"
               >
                 {(['STUDENT', 'TEACHER', 'ADMIN'] as const).map((role) => {
-                  const view = DESK_VIEWS[role];
                   const active = activeRole === role;
                   return (
                     <button
@@ -465,260 +274,150 @@ export default function LandingPage() {
                       aria-selected={active}
                       onClick={() => setActiveRole(role)}
                       className={cn(
-                        'relative pb-2.5 text-[13.5px] font-medium transition-colors whitespace-nowrap',
+                        'rounded-md px-4 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap',
                         active
-                          ? 'text-foreground'
+                          ? 'bg-primary text-primary-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
-                      <span className="mr-1.5 font-mono text-[10.5px] text-brass">
-                        {view.index}
-                      </span>
-                      <span>{view.label}</span>
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2px] bg-brass"
-                        />
-                      )}
+                      {ROLE_OVERVIEW[role].label}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="grid gap-12 pt-10 lg:grid-cols-12">
-              <div className="flex flex-col justify-between gap-8 lg:col-span-4">
-                <div className="space-y-4">
-                  <p className="font-display text-[26px] font-normal leading-[1.2] tracking-[-0.02em] text-foreground">
-                    {currentDesk.heading}
-                  </p>
+            <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card shadow-elevated">
+              <div className="flex flex-col gap-5 border-b border-border px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                <div className="max-w-xl space-y-1.5">
+                  <h3 className="font-display text-[21px] font-semibold tracking-[-0.025em] text-foreground">
+                    {currentRole.heading}
+                  </h3>
                   <p className="text-[14.5px] leading-relaxed text-muted-foreground">
-                    {currentDesk.summary}
+                    {currentRole.summary}
                   </p>
                 </div>
 
-                <div>
+                <button
+                  type="button"
+                  onClick={() => setSignInOpen(true)}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[13.5px] font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                >
+                  <span>Sign in</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0">
+                {currentRole.items.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={cn(
+                      'px-6 py-6 sm:px-8',
+                      idx % 2 === 1 && 'sm:border-l sm:border-border',
+                      idx >= 2 && 'sm:border-t sm:border-border'
+                    )}
+                  >
+                    <p className="text-[15px] font-semibold text-foreground">{item.title}</p>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Spacious Editorial Feature Splits */}
+        <section id="features" className="border-t border-border bg-background">
+          <div className="mx-auto max-w-[1200px] space-y-24 px-6 py-24 sm:space-y-32 sm:px-8 sm:py-32">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+              <div className="overflow-hidden rounded-2xl bg-secondary lg:col-span-7">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={readingRoom}
+                    alt="Students studying together inside a bright contemporary library"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+              <div className="space-y-5 lg:col-span-5">
+                <p className="text-[13px] font-medium text-brass">Classes &amp; coursework</p>
+                <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-foreground">
+                  Join classes and stay on top of every term.
+                </h2>
+                <p className="text-[15.5px] leading-[1.68] text-muted-foreground">
+                  Attend scheduled live sessions, review study materials, submit assignments, and check notices directly in your browser without switching between apps.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+              <div className="order-2 space-y-5 lg:order-1 lg:col-span-5">
+                <p className="text-[13px] font-medium text-brass">Privacy &amp; access</p>
+                <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-foreground">
+                  Your records stay private to your account.
+                </h2>
+                <p className="text-[15.5px] leading-[1.68] text-muted-foreground">
+                  Attendance, coursework, grades, and campus announcements are kept strictly behind sign-in and shown only to the people who need access. Install the app on your phone or laptop for quick access.
+                </p>
+                <div className="pt-1">
                   <button
                     type="button"
-                    onClick={() => launchDemoById(currentDesk.demoId, activeRole)}
-                    disabled={isLoading}
-                    className="inline-flex h-10 items-center gap-2 rounded-sm bg-primary px-5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                    onClick={openPWAInstallModal}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-[13.5px] font-medium text-foreground transition-colors hover:bg-secondary"
                   >
-                    {busyDemoId === currentDesk.demoId && (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    )}
-                    <span>{currentDesk.cta}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
+                    <span>Install app</span>
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-8 lg:border-l lg:border-border lg:pl-12">
-                {/* Ledger Metrics Row */}
-                <div className="grid grid-cols-2 divide-border border-b border-border pb-7 sm:grid-cols-4 sm:divide-x">
-                  {currentDesk.metrics.map((m, i) => (
-                    <div key={m.label} className={cn('py-2 sm:py-0', i > 0 ? 'sm:pl-6' : '', i < 3 ? 'sm:pr-4' : '')}>
-                      <p className="editorial-kicker text-muted-foreground">{m.label}</p>
-                      <p className="mt-2 font-display text-[32px] font-medium leading-none tabular-nums text-foreground">
-                        {m.value}
-                      </p>
-                      <p className="mt-1.5 font-mono text-[10.5px] text-muted-foreground">{m.note}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="grid gap-10 pt-8 md:grid-cols-2">
-                  {/* Schedule Index */}
-                  <div>
-                    <p className="editorial-kicker mb-4 text-brass">{currentDesk.scheduleLabel}</p>
-                    <div className="divide-y divide-border border-t border-border">
-                      {currentDesk.schedule.map((row) => (
-                        <div key={row.code + row.title} className="flex items-start justify-between gap-4 py-3.5">
-                          <div className="min-w-0">
-                            <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
-                              {row.code}
-                            </p>
-                            <p className="mt-0.5 text-[14px] font-medium text-foreground">
-                              {row.title}
-                            </p>
-                            <p className="mt-0.5 text-[12px] text-muted-foreground">{row.meta}</p>
-                          </div>
-                          <span
-                            className={cn(
-                              'shrink-0 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.06em]',
-                              row.live ? 'text-pine-600 dark:text-pine-300 font-medium' : 'text-muted-foreground'
-                            )}
-                          >
-                            {row.live && (
-                              <span
-                                aria-hidden="true"
-                                className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-current align-middle"
-                              />
-                            )}
-                            {row.status}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Standing Progress Bars */}
-                  <div>
-                    <p className="editorial-kicker mb-4 text-brass">{currentDesk.standingLabel}</p>
-                    <div className="space-y-4 border-t border-border pt-4">
-                      {currentDesk.standing.map((item) => (
-                        <div key={item.name} className="space-y-1.5">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <span className="truncate text-[13.5px] font-medium text-foreground">
-                              {item.name}
-                            </span>
-                            <span className="shrink-0 font-mono text-[11.5px] font-medium tabular-nums text-foreground">
-                              {item.pct}%
-                            </span>
-                          </div>
-                          <div className="h-[3px] w-full bg-border">
-                            <div
-                              className={cn(
-                                'h-full transition-[width] duration-500',
-                                item.pct >= 85 ? 'bg-primary' : 'bg-brass'
-                              )}
-                              style={{ width: `${item.pct}%` }}
-                            />
-                          </div>
-                          <p className="font-mono text-[10.5px] text-muted-foreground">{item.sub}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+              <div className="order-1 overflow-hidden rounded-2xl bg-secondary lg:order-2 lg:col-span-7">
+                <div className="aspect-[4/3] w-full overflow-hidden">
+                  <img
+                    src={libraryDesk}
+                    alt="Clean study desk with laptop and notebook in morning light"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Almanac & Photo Essay — Pure Print Magazine Spread */}
-        <section id="almanac" className="border-t border-foreground/15 bg-background">
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
-            <div className="grid gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-5 space-y-6">
-                <p className="editorial-kicker text-brass">The Academic Almanac</p>
-                <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.025em] text-foreground">
-                  Built like a college ledger, <em className="italic">not</em> another SaaS dashboard.
-                </h2>
-                <p className="text-[15px] leading-[1.7] text-muted-foreground">
-                  Every surface removes noise so students find their next class in one glance and faculty complete registers before leaving the podium.
-                </p>
-
-                <figure className="pt-4">
-                  <div className="aspect-[4/3] overflow-hidden rounded-[2px] border border-foreground/10 bg-secondary">
-                    <img
-                      src={libraryDesk}
-                      alt="Open linen-bound academic journal, brass desk lamp, and fountain pen on a walnut table"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <figcaption className="mt-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <strong className="font-medium text-foreground">Fig. 02</strong> — Reading desk study, quiet morning session
-                  </figcaption>
-                </figure>
-              </div>
-
-              <div className="lg:col-span-7 lg:pl-8">
-                <div className="divide-y divide-border border-y border-foreground/20">
-                  {ALMANAC_ITEMS.map((item) => (
-                    <article
-                      key={item.num}
-                      className="grid gap-3 py-7 sm:grid-cols-12 sm:gap-6"
-                    >
-                      <span className="font-display text-[24px] italic text-brass sm:col-span-2">
-                        {item.num}
-                      </span>
-                      <div className="space-y-2 sm:col-span-10">
-                        <h3 className="font-display text-[22px] font-medium leading-snug tracking-[-0.015em] text-foreground">
-                          {item.title}
-                        </h3>
-                        <p className="max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
-                          {item.body}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-
-                <figure className="mt-10">
-                  <div className="aspect-[16/10] overflow-hidden rounded-[2px] border border-foreground/10 bg-secondary">
-                    <img
-                      src={readingRoom}
-                      alt="Two university students studying open textbooks at a dark oak library table"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <figcaption className="mt-2.5 flex flex-wrap justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <span>
-                      <strong className="font-medium text-foreground">Fig. 03</strong> — Collaborative study room, afternoon light
-                    </span>
-                    <span>Undergraduate Reading Hall</span>
-                  </figcaption>
-                </figure>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Programmes Ledger Table */}
-        <section id="faculties" className="border-t border-foreground/15 bg-card">
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
-            <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between">
-              <div className="space-y-2">
-                <p className="editorial-kicker text-brass">Degree Index</p>
-                <h2 className="font-display text-[clamp(2rem,3.4vw,2.8rem)] font-normal leading-[1.08] tracking-[-0.025em] text-foreground">
-                  Undergraduate programmes
-                </h2>
-              </div>
-              <p className="max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
-                Structured across six semesters per cohort with unified attendance tracking and internal assessment logs.
-              </p>
+        {/* Public Programmes Index */}
+        <section id="programmes" className="border-t border-border bg-secondary/50">
+          <div className="mx-auto max-w-[1200px] px-6 py-20 sm:px-8 sm:py-28">
+            <div className="max-w-xl space-y-2 pb-10">
+              <p className="text-[13px] font-medium text-brass">Programmes</p>
+              <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground">
+                Undergraduate degrees
+              </h2>
             </div>
 
-            <div className="overflow-x-auto border-t border-foreground/25">
-              <table className="w-full min-w-[640px] border-collapse text-left">
+            <div className="overflow-x-auto border-y border-border">
+              <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-border font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <th className="py-3.5 pr-4 font-medium">Code</th>
-                    <th className="py-3.5 pr-4 font-medium">Programme</th>
-                    <th className="py-3.5 pr-4 font-medium">Department</th>
-                    <th className="py-3.5 pr-4 font-medium">Duration</th>
-                    <th className="py-3.5 pr-4 font-medium text-right">Semesters</th>
-                    <th className="py-3.5 text-right font-medium">Access</th>
+                  <tr className="border-b border-border text-[12.5px] font-medium text-muted-foreground">
+                    <th className="py-4 pr-6 font-medium">Code</th>
+                    <th className="py-4 pr-6 font-medium">Programme</th>
+                    <th className="py-4 pr-6 font-medium">Department</th>
+                    <th className="py-4 text-right font-medium">Duration</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {PROGRAMMES.map((p) => (
-                    <tr key={p.code} className="group transition-colors hover:bg-secondary/50">
-                      <td className="py-5 pr-4 font-mono text-[12px] font-medium text-brass">
+                    <tr key={p.code} className="transition-colors hover:bg-card/70">
+                      <td className="py-5 pr-6 font-mono text-[12.5px] font-medium text-brass">
                         {p.code}
                       </td>
-                      <td className="py-5 pr-4 font-display text-[20px] font-normal text-foreground">
+                      <td className="py-5 pr-6 text-[15px] font-medium text-foreground">
                         {p.title}
                       </td>
-                      <td className="py-5 pr-4 text-[13.5px] text-muted-foreground">{p.dept}</td>
-                      <td className="py-5 pr-4 font-mono text-[12px] text-muted-foreground">
-                        {p.years}
-                      </td>
-                      <td className="py-5 pr-4 text-right font-mono text-[12px] tabular-nums text-foreground">
-                        {p.sems}
-                      </td>
-                      <td className="py-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openSignIn('STUDENT')}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.08em] text-primary underline decoration-brass/60 underline-offset-4 group-hover:decoration-brass"
-                        >
-                          <span>Enter</span>
-                          <ArrowUpRight className="h-3 w-3" />
-                        </button>
-                      </td>
+                      <td className="py-5 pr-6 text-[14px] text-muted-foreground">{p.dept}</td>
+                      <td className="py-5 text-right text-[14px] text-muted-foreground">{p.duration}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -727,53 +426,46 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Deep Botanical Pine Signature Closing Band */}
-        <section className="border-t border-foreground/15 bg-[#0D2B22] text-[#F6F2EA]">
-          <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:flex-row lg:items-center">
-            <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
-              <img
-                src="/brand-crest.jpg"
-                alt="K.E.S. Shroff College Crest"
-                className="h-20 w-20 shrink-0 rounded-[2px] border border-[#C69749]/45 object-cover sm:h-24 sm:w-24"
-              />
-              <div className="max-w-xl space-y-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4A85A]">
-                  K.E.S. Shroff College · Mumbai
-                </p>
-                <h2 className="font-display text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.08] tracking-[-0.025em] text-[#F6F2EA]">
-                  Step into the term with <em className="italic text-[#D4A85A]">clarity</em>.
-                </h2>
-              </div>
+        {/* Closing Call to Action */}
+        <section className="bg-[#09090B] text-white">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 px-6 py-20 sm:px-8 sm:py-24 lg:flex-row lg:items-center">
+            <div className="max-w-xl space-y-3">
+              <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-white">
+                Access your college portal.
+              </h2>
+              <p className="text-[16px] leading-relaxed text-zinc-400">
+                Sign in with your issued account credentials to view your schedule and coursework.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => openSignIn(null)}
-                className="inline-flex h-11 items-center gap-2 rounded-sm bg-[#D4A85A] px-6 text-[13.5px] font-medium text-[#081A14] transition-opacity hover:opacity-90 whitespace-nowrap"
+                onClick={() => setSignInOpen(true)}
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-6 text-[14px] font-medium text-zinc-950 transition-opacity hover:opacity-90 whitespace-nowrap"
               >
-                <span>Sign in to portal</span>
+                <span>Sign in</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={openPWAInstallModal}
-                className="inline-flex h-11 items-center gap-2 rounded-sm border border-[#F6F2EA]/30 px-5 text-[13.5px] font-medium text-[#F6F2EA] transition-colors hover:border-[#D4A85A] hover:text-[#D4A85A] whitespace-nowrap"
+              <Link
+                to="/signup"
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 px-5 text-[14px] font-medium text-white transition-colors hover:bg-white/10 whitespace-nowrap"
               >
-                <Download className="h-4 w-4" />
-                <span>Install app</span>
-              </button>
+                <span>Request access</span>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Questions & Editorial Colophon */}
-        <footer id="notes" className="border-t border-border bg-background">
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8">
+        {/* FAQ & Minimal Footer */}
+        <footer id="faq" className="border-t border-border bg-background">
+          <div className="mx-auto max-w-[1200px] px-6 py-20 sm:px-8 sm:py-24">
             <div className="grid gap-14 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <p className="editorial-kicker mb-6 text-brass">Frequently asked</p>
-                <div className="divide-y divide-border border-y border-foreground/20">
+                <h2 className="mb-6 font-display text-[22px] font-semibold tracking-[-0.025em] text-foreground">
+                  Frequently asked questions
+                </h2>
+                <div className="divide-y divide-border border-y border-border">
                   {FAQS.map((faq, idx) => {
                     const isOpen = openFaq === idx;
                     return (
@@ -784,15 +476,15 @@ export default function LandingPage() {
                           aria-expanded={isOpen}
                           className="flex w-full items-center justify-between gap-4 py-5 text-left"
                         >
-                          <span className="font-display text-[19px] font-normal text-foreground">
+                          <span className="text-[15px] font-medium text-foreground">
                             {faq.q}
                           </span>
-                          <span className="shrink-0 text-brass">
+                          <span className="shrink-0 text-muted-foreground">
                             {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                           </span>
                         </button>
                         {isOpen && (
-                          <p className="max-w-xl pb-5 text-[14px] leading-relaxed text-muted-foreground">
+                          <p className="max-w-xl pb-5 text-[14.5px] leading-relaxed text-muted-foreground">
                             {faq.a}
                           </p>
                         )}
@@ -804,23 +496,26 @@ export default function LandingPage() {
 
               <div className="flex flex-col justify-between gap-10 lg:col-span-5 lg:border-l lg:border-border lg:pl-12">
                 <div className="space-y-4">
-                  <BrandLogo size="lg" subtitle="Academic Portal" />
-                  <p className="max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
+                  <BrandLogo size="md" />
+                  <p className="max-w-sm text-[14px] leading-relaxed text-muted-foreground">
                     K.E.S. Shroff College of Arts &amp; Commerce, Bhulabhai Desai Road, Kandivali West, Mumbai — 400067.
                   </p>
+                  <div className="pt-2">
+                    <AppearanceMenu align="left" direction="up" />
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-6 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <span>© {new Date().getFullYear()} KES Shroff</span>
-                  <Link to="/login" className="hover:text-foreground">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-6 text-[13px] text-muted-foreground">
+                  <span>© {new Date().getFullYear()} K.E.S. Shroff College</span>
+                  <Link to="/login" className="transition-colors hover:text-foreground">
                     Sign in
                   </Link>
                   <button
                     type="button"
                     onClick={openPWAInstallModal}
-                    className="hover:text-foreground"
+                    className="transition-colors hover:text-foreground"
                   >
-                    Install PWA
+                    Install app
                   </button>
                 </div>
               </div>
@@ -829,11 +524,7 @@ export default function LandingPage() {
         </footer>
       </main>
 
-      <SignInModal
-        open={signInOpen}
-        onClose={() => setSignInOpen(false)}
-        defaultRole={modalRole}
-      />
+      <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} />
     </div>
   );
 }

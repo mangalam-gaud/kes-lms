@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { env } from '../../config/env';
 import { logger } from '../../utils/logger';
-import { livekitService } from '../livekit/service';
+import { classroomService } from './service';
 
 interface ClassroomWsTokenPayload {
   type: 'classroom-webrtc' | 'classroom-diag';
@@ -302,7 +302,7 @@ export function setupClassroomWebSocket(server: http.Server): void {
 
     // Record student attendance join if not diagnostic
     if (!peer.diagnostic && peer.lectureId && peer.role === 'STUDENT') {
-      livekitService.recordParticipantAttendance(peer.lectureId, peer.userId, 'join').catch((err) => {
+      classroomService.recordParticipantAttendance(peer.lectureId, peer.userId, 'join').catch((err) => {
         logger.warn('Failed to record WebRTC student join attendance', { err });
       });
     }
@@ -405,7 +405,7 @@ export function setupClassroomWebSocket(server: http.Server): void {
       }
 
       if (!peer.diagnostic && peer.lectureId && peer.role === 'STUDENT') {
-        livekitService.recordParticipantAttendance(peer.lectureId, peer.userId, 'leave').catch((err) => {
+        classroomService.recordParticipantAttendance(peer.lectureId, peer.userId, 'leave').catch((err) => {
           logger.warn('Failed to record WebRTC student leave attendance', { err });
         });
       }

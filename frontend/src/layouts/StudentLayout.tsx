@@ -15,7 +15,7 @@ export default function StudentLayout() {
   if (isLoading || !isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <PageLoader message="Loading student desk…" />
+        <PageLoader message="Loading student dashboard…" />
       </div>
     );
   }

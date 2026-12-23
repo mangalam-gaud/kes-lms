@@ -15,7 +15,7 @@ export default function AdminLayout() {
   if (isLoading || !isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <PageLoader message="Loading administration desk…" />
+        <PageLoader message="Loading admin dashboard…" />
       </div>
     );
   }

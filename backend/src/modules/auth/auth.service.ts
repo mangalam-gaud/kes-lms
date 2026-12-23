@@ -7,6 +7,7 @@ import { LoginResponse, AuthTokens, UserSessionResponse, UserDeviceResponse, Sec
 import { logger } from '../../utils/logger';
 import { getRedis } from '../../config/redis';
 import { getPermissionsForRole } from '../../config/rbac';
+import { invalidateAuthCache } from '../../middleware/auth';
 import { DashboardService } from '../dashboard/service';
 import crypto from 'crypto';
 
@@ -27,6 +28,7 @@ function setMeCache(userId: string, value: Record<string, unknown>) {
 
 export function invalidateMeCache(userId: string) {
   meCache.delete(userId);
+  invalidateAuthCache(userId);
 }
 
 function warmDashboardCache(userId: string, role: string) {

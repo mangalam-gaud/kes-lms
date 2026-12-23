@@ -61,8 +61,4 @@ export const env = {
   vapidPublicKey: process.env.VAPID_PUBLIC_KEY || '',
   vapidPrivateKey: requireEnv('VAPID_PRIVATE_KEY', ''),
   vapidSubject: process.env.VAPID_SUBJECT || 'mailto:admin@kesshroffcollege.edu',
-
-  livekitUrl: process.env.LIVEKIT_URL || '',
-  livekitApiKey: process.env.LIVEKIT_API_KEY || '',
-  livekitApiSecret: process.env.LIVEKIT_API_SECRET || '',
 } as const;

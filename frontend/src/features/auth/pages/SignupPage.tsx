@@ -183,7 +183,7 @@ export default function SignupPage() {
             </Label>
             <Input
               id="identifier"
-              placeholder={role === 'STUDENT' ? 'CS20260001' : 'TCHCS001'}
+              placeholder={role === 'STUDENT' ? 'Enter student ID' : 'Enter faculty ID'}
               className="font-mono"
               {...register('identifier')}
             />

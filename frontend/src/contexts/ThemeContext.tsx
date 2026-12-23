@@ -10,10 +10,10 @@ export const ACCENT_THEMES: ReadonlyArray<{
   swatchLight: string;
   swatchDark: string;
 }> = [
-  { id: 'pine', label: 'Library Pine', swatchLight: '#0D2B22', swatchDark: '#D4A85A' },
-  { id: 'oxblood', label: 'Press Oxblood', swatchLight: '#6A1B29', swatchDark: '#E57A6B' },
-  { id: 'brass', label: 'Antique Brass', swatchLight: '#8B6022', swatchDark: '#E0B866' },
-  { id: 'ink', label: 'Archival Ink', swatchLight: '#1E1C19', swatchDark: '#F0ECE2' },
+  { id: 'pine', label: 'Obsidian', swatchLight: '#18181B', swatchDark: '#FAFAFA' },
+  { id: 'brass', label: 'Teal', swatchLight: '#0F766E', swatchDark: '#2DD4BF' },
+  { id: 'oxblood', label: 'Crimson', swatchLight: '#BE123C', swatchDark: '#FB7185' },
+  { id: 'ink', label: 'Cobalt', swatchLight: '#2052C5', swatchDark: '#60A5FA' },
 ];
 
 const VALID_ACCENTS: ReadonlySet<string> = new Set(ACCENT_THEMES.map((item) => item.id));

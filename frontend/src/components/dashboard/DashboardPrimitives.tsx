@@ -4,60 +4,60 @@ import { ArrowRight, RefreshCw, AlertCircle, type LucideIcon } from 'lucide-reac
 import { cn } from '@/lib/utils';
 
 export const CHART_PALETTE = {
-  cobalt: '#0D2B22',
-  vermilion: '#A63A2B',
-  emerald: '#1C5C43',
-  amber: '#B08035',
-  slate: '#6C665B',
+  cobalt: '#18181B',
+  vermilion: '#E11D48',
+  emerald: '#0F766E',
+  amber: '#D97706',
+  slate: '#71717A',
   // Semantic aliases kept for compatibility across inner pages
-  navy: '#0D2B22',
-  sapphire: '#276149',
-  crimson: '#A63A2B',
-  rose: '#A63A2B',
-  terracotta: '#B08035',
-  brass: '#B08035',
-  burgundy: '#6A1B29',
-  plum: '#5E584E',
+  navy: '#18181B',
+  sapphire: '#3F3F46',
+  crimson: '#E11D48',
+  rose: '#E11D48',
+  terracotta: '#D97706',
+  brass: '#0F766E',
+  burgundy: '#BE123C',
+  plum: '#52525B',
 } as const;
 
 export const CHART_SERIES = [
-  CHART_PALETTE.navy,
-  CHART_PALETTE.brass,
+  CHART_PALETTE.cobalt,
   CHART_PALETTE.emerald,
-  CHART_PALETTE.vermilion,
-  CHART_PALETTE.burgundy,
+  CHART_PALETTE.amber,
   CHART_PALETTE.slate,
+  CHART_PALETTE.vermilion,
+  CHART_PALETTE.sapphire,
 ] as const;
 
-export const CHART_GRID_STROKE = 'rgba(94, 88, 78, 0.16)';
+export const CHART_GRID_STROKE = 'rgba(113, 113, 122, 0.16)';
 
-export const CHART_CURSOR_FILL = { fill: 'rgba(13, 43, 34, 0.05)' };
+export const CHART_CURSOR_FILL = { fill: 'rgba(24, 24, 27, 0.04)' };
 
 export const CHART_AXIS_TICK = {
-  fill: '#5E584E',
+  fill: '#71717A',
   fontSize: 11,
-  fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
+  fontFamily: '"JetBrains Mono", ui-monospace, monospace',
 };
 
 export const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#101311',
-  border: '1px solid #2A312C',
-  borderRadius: '2px',
-  color: '#F0ECE2',
+  backgroundColor: '#09090B',
+  border: '1px solid #27272A',
+  borderRadius: '10px',
+  color: '#FAFAFA',
   fontSize: '12px',
-  fontFamily: '"Instrument Sans", system-ui, sans-serif',
-  boxShadow: '0 10px 24px -8px rgba(13, 20, 16, 0.35)',
+  fontFamily: '"DM Sans", system-ui, sans-serif',
+  boxShadow: '0 14px 32px -12px rgba(9, 9, 11, 0.45)',
 };
 
 export const CHART_TOOLTIP_ITEM_STYLE = {
-  color: '#F0ECE2',
+  color: '#FAFAFA',
   paddingTop: '2px',
   paddingBottom: '2px',
 };
 
 export const CHART_TOOLTIP_LABEL_STYLE = {
-  color: '#D4A85A',
-  fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
+  color: '#2DD4BF',
+  fontFamily: '"JetBrains Mono", ui-monospace, monospace',
   fontSize: '11px',
   fontWeight: 500,
   marginBottom: '4px',
@@ -72,13 +72,12 @@ interface DashboardHeroProps {
 
 export function DashboardHero({ eyebrow, title, description, action }: DashboardHeroProps) {
   return (
-    <div className="flex flex-col gap-4 border-b border-foreground/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 max-w-2xl space-y-1.5">
-        <p className="editorial-kicker text-brass flex items-center gap-2">
-          <span className="inline-block h-px w-5 bg-brass" aria-hidden="true" />
-          <span>{eyebrow}</span>
+        <p className="text-[12.5px] font-medium text-brass">
+          {eyebrow}
         </p>
-        <h1 className="font-display text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground sm:text-[38px]">
+        <h1 className="font-display text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[32px]">
           {title}
         </h1>
         <p className="text-[14px] leading-relaxed text-muted-foreground">{description}</p>
@@ -102,20 +101,22 @@ export function QuickActionCard({ title, description, to, icon: Icon }: QuickAct
       className="group flex min-w-0 items-center justify-between gap-3 bg-card px-4 py-3.5 transition-colors hover:bg-secondary/70"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <Icon className="h-4 w-4 shrink-0 text-brass transition-colors group-hover:text-primary" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          <Icon className="h-4 w-4" />
+        </div>
         <div className="min-w-0">
-          <p className="truncate text-[13.5px] font-medium text-foreground">{title}</p>
+          <p className="truncate text-[13.5px] font-semibold text-foreground">{title}</p>
           <p className="truncate text-[12px] text-muted-foreground">{description}</p>
         </div>
       </div>
-      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/55 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
     </Link>
   );
 }
 
 export function QuickActionStrip({ items }: { items: QuickActionCardProps[] }) {
   return (
-    <div className="grid divide-y divide-border overflow-hidden border-y border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+    <div className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-soft sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
       {items.map((item, idx) => (
         <div
           key={item.to}
@@ -153,32 +154,32 @@ export interface MetricTileProps {
 const TONE_VALUE_STYLES: Record<MetricTone, string> = {
   default: 'text-foreground',
   crimson: 'text-primary',
-  brass: 'text-brass-600 dark:text-brass-300',
+  brass: 'text-amber-600 dark:text-amber-400',
   sapphire: 'text-primary',
-  emerald: 'text-pine-600 dark:text-pine-300',
-  terracotta: 'text-brass-600 dark:text-brass-300',
-  burgundy: 'text-oxblood-600 dark:text-oxblood-300',
-  warning: 'text-brass-600 dark:text-brass-300',
-  danger: 'text-oxblood-600 dark:text-oxblood-300',
+  emerald: 'text-emerald-600 dark:text-emerald-400',
+  terracotta: 'text-amber-600 dark:text-amber-400',
+  burgundy: 'text-rose-600 dark:text-rose-400',
+  warning: 'text-amber-600 dark:text-amber-400',
+  danger: 'text-destructive',
 };
 
 export function MetricTile({ label, value, icon: Icon, tone = 'default', hint }: MetricTileProps) {
   return (
     <div className="flex min-w-0 flex-col justify-between gap-4 px-5 py-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="editorial-kicker truncate text-muted-foreground">{label}</span>
-        <Icon className="h-3.5 w-3.5 shrink-0 text-brass/80" />
+        <span className="truncate text-[12px] font-medium text-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground/70" />
       </div>
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-1">
         <p
           className={cn(
-            'font-display text-[36px] font-medium leading-none tabular-nums tracking-[-0.03em]',
+            'font-display text-[30px] font-bold leading-none tabular-nums tracking-[-0.03em]',
             TONE_VALUE_STYLES[tone]
           )}
         >
           {value}
         </p>
-        {hint && <p className="truncate font-mono text-[11px] text-muted-foreground">{hint}</p>}
+        {hint && <p className="truncate text-[12px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
@@ -186,7 +187,7 @@ export function MetricTile({ label, value, icon: Icon, tone = 'default', hint }:
 
 export function MetricLedgerStrip({ items }: { items: MetricTileProps[] }) {
   return (
-    <div className="grid divide-y divide-border border-b border-foreground/15 bg-transparent sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+    <div className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-soft sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
       {items.map((item, idx) => (
         <div
           key={item.label}
@@ -210,22 +211,22 @@ export interface SecondaryStatItem {
 
 export function SecondaryStatStrip({ items }: { items: SecondaryStatItem[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-4 text-[12.5px]">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-4 text-[13px]">
       {items.map((item, idx) => (
         <div key={item.label} className="flex items-center gap-2">
           {idx > 0 && (
-            <span className="mr-3 hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
+            <span className="mr-3 hidden h-3.5 w-px bg-border sm:inline-block" aria-hidden="true" />
           )}
           <span className="text-muted-foreground">{item.label}</span>
           <span
             className={cn(
-              'font-mono font-medium tabular-nums',
+              'font-mono font-semibold tabular-nums',
               item.tone === 'emerald'
-                ? 'text-pine-600 dark:text-pine-300'
+                ? 'text-emerald-600 dark:text-emerald-400'
                 : item.tone === 'warning'
-                ? 'text-brass-600 dark:text-brass-300'
+                ? 'text-amber-600 dark:text-amber-400'
                 : item.tone === 'danger'
-                ? 'text-oxblood-600 dark:text-oxblood-300'
+                ? 'text-destructive'
                 : 'text-foreground'
             )}
           >
@@ -257,13 +258,13 @@ export function PanelCard({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col rounded-sm border border-border bg-card',
+        'flex min-w-0 flex-col rounded-xl border border-border bg-card shadow-soft',
         className
       )}
     >
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[19px] font-medium leading-snug tracking-[-0.015em] text-foreground">
+          <h2 className="font-display text-[16px] font-semibold leading-snug tracking-[-0.02em] text-foreground">
             {title}
           </h2>
           {subtitle && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{subtitle}</p>}
@@ -271,10 +272,10 @@ export function PanelCard({
         {actionLabel && actionTo && (
           <Link
             to={actionTo}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-1 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-primary underline decoration-brass/60 underline-offset-4 transition-colors hover:decoration-brass"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[12.5px] font-medium text-primary transition-colors hover:bg-primary-soft"
           >
             <span>{actionLabel}</span>
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}
       </div>
@@ -290,12 +291,12 @@ interface DashboardErrorStateProps {
 
 export function DashboardErrorState({ message, onRetry }: DashboardErrorStateProps) {
   return (
-    <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-sm border border-destructive/30 bg-card p-6 text-center sm:min-h-[340px]">
-      <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-destructive/25 bg-destructive/10 text-destructive">
+    <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-xl border border-destructive/25 bg-card p-6 text-center shadow-soft sm:min-h-[340px]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-destructive/20 bg-destructive/10 text-destructive">
         <AlertCircle className="h-5 w-5" />
       </div>
       <div className="max-w-md space-y-1">
-        <h2 className="font-display text-[22px] font-medium tracking-[-0.02em] text-foreground">
+        <h2 className="font-display text-[18px] font-semibold tracking-[-0.02em] text-foreground">
           Unable to load dashboard
         </h2>
         <p className="text-[13.5px] text-muted-foreground">{message}</p>
@@ -303,7 +304,7 @@ export function DashboardErrorState({ message, onRetry }: DashboardErrorStatePro
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex h-9 items-center gap-2 rounded-sm bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
       >
         <RefreshCw className="h-3.5 w-3.5" />
         <span>Try again</span>
@@ -314,7 +315,7 @@ export function DashboardErrorState({ message, onRetry }: DashboardErrorStatePro
 
 export function ChartEmpty({ text }: { text: string }) {
   return (
-    <div className="flex h-[200px] items-center justify-center rounded-sm border border-dashed border-border bg-secondary/40 px-4 text-center font-mono text-[11.5px] text-muted-foreground">
+    <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-border bg-secondary/50 px-4 text-center text-[13px] text-muted-foreground">
       {text}
     </div>
   );
