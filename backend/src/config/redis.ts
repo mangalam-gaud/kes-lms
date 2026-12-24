@@ -40,10 +40,12 @@ function sweepExpired(): void {
   }
 }
 
-function createInMemoryRedis(): RedisLike {
-  logger.warn('Redis URL not active — using in-memory store with TTL enforcement (dev/test only)');
-  cleanupTimer = setInterval(sweepExpired, 60_000);
-  cleanupTimer.unref?.();
+function createInMemoryRedis(reason = 'Redis URL not active — using in-memory store with TTL enforcement (dev/test only)'): RedisLike {
+  logger.warn(reason);
+  if (!cleanupTimer) {
+    cleanupTimer = setInterval(sweepExpired, 60_000);
+    cleanupTimer.unref?.();
+  }
   return {
     get: async (k) => readEntry(k)?.value ?? null,
     set: async (k, v) => {
@@ -66,12 +68,81 @@ function createInMemoryRedis(): RedisLike {
   };
 }
 
+function createDevFallbackRedis(url: string): RedisLike {
+  let fallback: RedisLike | null = null;
+  let real: Redis | null = new Redis(url, {
+    maxRetriesPerRequest: 1,
+    enableReadyCheck: false,
+    enableOfflineQueue: false,
+    connectTimeout: 500,
+    lazyConnect: true,
+    retryStrategy: () => null,
+  });
+
+  const switchToMemory = (): RedisLike => {
+    if (!fallback) {
+      if (real) {
+        const toClose = real;
+        real = null;
+        toClose.removeAllListeners('error');
+        toClose.on('error', () => {
+          // Ignore late socket errors after switching to in-memory fallback
+        });
+        toClose.disconnect();
+      }
+      fallback = createInMemoryRedis(
+        'Redis unreachable — falling back to in-memory store with TTL enforcement (dev only)'
+      );
+      client = fallback;
+    }
+    return fallback;
+  };
+
+  real.on('error', () => {
+    switchToMemory();
+  });
+
+  const run = async <T>(op: (r: Redis) => Promise<T>, memOp: (m: RedisLike) => Promise<T>): Promise<T> => {
+    if (fallback || !real) {
+      return memOp(fallback ?? switchToMemory());
+    }
+    try {
+      if (real.status === 'wait') {
+        await real.connect();
+      }
+      return await op(real);
+    } catch {
+      return memOp(switchToMemory());
+    }
+  };
+
+  return {
+    get: (k) => run((r) => r.get(k), (m) => m.get(k)),
+    set: (k, v) => run((r) => r.set(k, v), (m) => m.set(k, v)),
+    setex: (k, ttlSeconds, v) => run((r) => r.setex(k, ttlSeconds, v), (m) => m.setex(k, ttlSeconds, v)),
+    del: (k) => run((r) => r.del(k), (m) => m.del(k)),
+    incr: (k) => run((r) => r.incr(k), (m) => m.incr(k)),
+    ping: () => run((r) => r.ping(), (m) => m.ping()),
+    quit: async () => {
+      if (real) {
+        const toClose = real;
+        real = null;
+        toClose.disconnect();
+      }
+      if (fallback) {
+        await fallback.quit();
+      }
+      return 'OK';
+    },
+  };
+}
+
 export function getRedis(): RedisLike {
   if (!client) {
-    const shouldUseRealRedis =
-      env.nodeEnv !== 'test' && Boolean(process.env.REDIS_URL?.trim());
+    const rawUrl = process.env.REDIS_URL?.trim();
+    const shouldUseRealRedis = env.nodeEnv !== 'test' && Boolean(rawUrl);
 
-    if (shouldUseRealRedis) {
+    if (shouldUseRealRedis && env.nodeEnv === 'production') {
       const real = new Redis(env.redisUrl, {
         maxRetriesPerRequest: 3,
         enableReadyCheck: true,
@@ -82,6 +153,8 @@ export function getRedis(): RedisLike {
       });
       client = real;
       logger.info('Connected Redis client configured');
+    } else if (shouldUseRealRedis && rawUrl) {
+      client = createDevFallbackRedis(rawUrl);
     } else {
       client = createInMemoryRedis();
     }
