@@ -248,9 +248,13 @@ model User {
   status                UserStatus @default(ACTIVE)
   lastLoginAt           DateTime?
   lastPasswordChangeAt  DateTime?
-  failedLoginAttempts   Int        @default(0)
-  lockedUntil           DateTime?
-  createdAt             DateTime   @default(now())
+  failedLoginAttempts      Int       @default(0)
+  lockedUntil              DateTime?
+  twoFactorEnabled         Boolean   @default(false)
+  twoFactorSecretEncrypted String?
+  twoFactorRecoveryCodes   String[]  @default([])
+  twoFactorEnabledAt       DateTime?
+  createdAt                DateTime  @default(now())
   updatedAt             DateTime   @updatedAt
   deletedAt             DateTime?
 

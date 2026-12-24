@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PageLoader from '@/components/common/PageLoader';
+import TwoFactorSettingsPanel from '@/components/auth/TwoFactorSettingsPanel';
 import { DashboardErrorState, DashboardHero } from '@/components/dashboard/DashboardPrimitives';
 import { formatDate, formatTime, getInitials } from '@/lib/utils';
 
@@ -1060,6 +1061,8 @@ export default function AccountProfilePage() {
               </Button>
             </CardContent>
           </Card>
+
+          <TwoFactorSettingsPanel />
 
           {securityLoading ? (
             <Card>

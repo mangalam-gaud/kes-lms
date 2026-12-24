@@ -6,6 +6,10 @@ import { validateCsrfToken, generateCsrfToken } from '../../middleware/csrf';
 import { authLimiter, forgotPasswordLimiter, emailVerifyLimiter } from '../../middleware/rateLimiter';
 import {
   loginSchema,
+  login2FASchema,
+  verify2FASetupSchema,
+  disable2FASchema,
+  regenerateRecoveryCodesSchema,
   changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -19,6 +23,12 @@ const controller = new AuthController();
 router.get('/csrf-token', generateCsrfToken);
 
 router.post('/login', authLimiter, validate(loginSchema), controller.login.bind(controller));
+router.post('/login/2fa', authLimiter, validate(login2FASchema), controller.verifyTwoFactorLogin.bind(controller));
+router.get('/2fa/status', authenticate, controller.getTwoFactorStatus.bind(controller));
+router.post('/2fa/setup', authenticate, validateCsrfToken, controller.setupTwoFactor.bind(controller));
+router.post('/2fa/verify-setup', authenticate, authLimiter, validateCsrfToken, validate(verify2FASetupSchema), controller.verifyTwoFactorSetup.bind(controller));
+router.post('/2fa/disable', authenticate, authLimiter, validateCsrfToken, validate(disable2FASchema), controller.disableTwoFactor.bind(controller));
+router.post('/2fa/recovery-codes/regenerate', authenticate, authLimiter, validateCsrfToken, validate(regenerateRecoveryCodesSchema), controller.regenerateRecoveryCodes.bind(controller));
 router.post('/logout', authenticate, validateCsrfToken, controller.logout.bind(controller));
 router.post('/refresh', controller.refreshTokens.bind(controller));
 router.post('/change-password', authenticate, validateCsrfToken, validate(changePasswordSchema), controller.changePassword.bind(controller));

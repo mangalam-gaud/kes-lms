@@ -1,7 +1,18 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from './auth.service';
 import { successResponse } from '../../dto/response.dto';
-import { LoginInput, ChangePasswordInput, ForgotPasswordInput, ResetPasswordInput, VerifyEmailInput, ResendVerificationInput } from './auth.validator';
+import {
+  LoginInput,
+  Login2FAInput,
+  Verify2FASetupInput,
+  Disable2FAInput,
+  RegenerateRecoveryCodesInput,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  ResetPasswordInput,
+  VerifyEmailInput,
+  ResendVerificationInput,
+} from './auth.validator';
 import { env } from '../../config/env';
 import { verifyTurnstileToken } from '../../utils/turnstile';
 import { EVENTS, eventBus } from '../../events';
@@ -37,6 +48,15 @@ export class AuthController {
         deviceName
       );
 
+      if (result.requiresTwoFactor) {
+        res.json(successResponse({
+          requiresTwoFactor: true,
+          challengeToken: result.challengeToken,
+          userHint: result.userHint,
+        }, 'Two-factor verification required'));
+        return;
+      }
+
       setSessionCookie(res, req, 'accessToken', result.accessToken, {
         httpOnly: true,
         maxAgeMs: 15 * 60 * 1000,
@@ -53,6 +73,81 @@ export class AuthController {
         user: result.user,
         mustChangePassword: result.mustChangePassword,
       }, 'Login successful'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async verifyTwoFactorLogin(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { challengeToken, code } = req.body as Login2FAInput;
+      const result = await authService.verifyTwoFactorLogin(challengeToken, code);
+
+      setSessionCookie(res, req, 'accessToken', result.accessToken, {
+        httpOnly: true,
+        maxAgeMs: 15 * 60 * 1000,
+      });
+
+      setSessionCookie(res, req, 'refreshToken', result.refreshToken, {
+        httpOnly: true,
+        maxAgeMs: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      await issueCsrfToken(req, res);
+
+      res.json(successResponse({
+        user: result.user,
+        mustChangePassword: result.mustChangePassword,
+        usedRecoveryCode: result.usedRecoveryCode,
+      }, result.usedRecoveryCode ? 'Signed in with backup recovery code' : 'Login successful'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getTwoFactorStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const status = await authService.getTwoFactorStatus(req.user!.id);
+      res.json(successResponse(status));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async setupTwoFactor(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await authService.initiateTwoFactorSetup(req.user!.id);
+      res.json(successResponse(result, 'Two-factor setup initiated'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async verifyTwoFactorSetup(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { code } = req.body as Verify2FASetupInput;
+      const result = await authService.confirmTwoFactorSetup(req.user!.id, code);
+      res.json(successResponse(result, 'Two-factor authentication enabled'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async disableTwoFactor(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { password, code } = req.body as Disable2FAInput;
+      await authService.disableTwoFactor(req.user!.id, password, code);
+      res.json(successResponse({ enabled: false }, 'Two-factor authentication disabled'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async regenerateRecoveryCodes(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { password, code } = req.body as RegenerateRecoveryCodesInput;
+      const result = await authService.regenerateRecoveryCodes(req.user!.id, password, code);
+      res.json(successResponse(result, 'Recovery codes regenerated'));
     } catch (error) {
       next(error);
     }

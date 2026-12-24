@@ -1,5 +1,5 @@
 import api from './api';
-import { LoginResponse } from '@/types';
+import { LoginResponse, TwoFactorSetupData, TwoFactorStatus } from '@/types';
 
 export const authService = {
   async login(username: string, password: string, deviceId?: string, deviceName?: string) {
@@ -9,6 +9,48 @@ export const authService = {
       deviceId,
       deviceName,
     });
+    return response.data;
+  },
+
+  async verifyLogin2FA(challengeToken: string, code: string) {
+    const response = await api.post<{ success: boolean; data: LoginResponse }>('/auth/login/2fa', {
+      challengeToken,
+      code,
+    });
+    return response.data;
+  },
+
+  async getTwoFactorStatus() {
+    const response = await api.get<{ success: boolean; data: TwoFactorStatus }>('/auth/2fa/status');
+    return response.data;
+  },
+
+  async setupTwoFactor() {
+    const response = await api.post<{ success: boolean; data: TwoFactorSetupData }>('/auth/2fa/setup');
+    return response.data;
+  },
+
+  async verifyTwoFactorSetup(code: string) {
+    const response = await api.post<{ success: boolean; data: { enabled: boolean; recoveryCodes: string[] } }>(
+      '/auth/2fa/verify-setup',
+      { code }
+    );
+    return response.data;
+  },
+
+  async disableTwoFactor(password: string, code: string) {
+    const response = await api.post<{ success: boolean; data: { enabled: boolean } }>(
+      '/auth/2fa/disable',
+      { password, code }
+    );
+    return response.data;
+  },
+
+  async regenerateRecoveryCodes(password: string, code: string) {
+    const response = await api.post<{ success: boolean; data: { recoveryCodes: string[] } }>(
+      '/auth/2fa/recovery-codes/regenerate',
+      { password, code }
+    );
     return response.data;
   },
 

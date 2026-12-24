@@ -40,6 +40,21 @@ export const login = createAsyncThunk(
   }
 );
 
+export const verifyTwoFactor = createAsyncThunk(
+  'auth/verifyTwoFactor',
+  async (
+    { challengeToken, code }: { challengeToken: string; code: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await authService.verifyLogin2FA(challengeToken, code);
+      return response.data;
+    } catch (error: unknown) {
+      return rejectWithValue(extractErrorMessage(error, 'Invalid verification code'));
+    }
+  }
+);
+
 export const fetchMe = createAsyncThunk(
   'auth/fetchMe',
   async (_, { rejectWithValue }) => {
@@ -83,10 +98,33 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.isLoading = false;
         state.isInitialized = true;
-        state.user = action.payload.user;
-        state.isAuthenticated = true;
+        if (action.payload?.requiresTwoFactor) {
+          state.isAuthenticated = false;
+          state.user = null;
+          return;
+        }
+        if (action.payload?.user) {
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+        }
       })
       .addCase(login.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(verifyTwoFactor.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(verifyTwoFactor.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isInitialized = true;
+        if (action.payload?.user) {
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+        }
+      })
+      .addCase(verifyTwoFactor.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })

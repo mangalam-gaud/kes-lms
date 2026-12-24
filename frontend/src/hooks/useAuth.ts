@@ -1,5 +1,5 @@
 import { useAppSelector, useAppDispatch } from './useAppStore';
-import { login, logout, fetchMe } from '@/store/authSlice';
+import { login, logout, fetchMe, verifyTwoFactor } from '@/store/authSlice';
 import { useCallback } from 'react';
 
 export function useAuth() {
@@ -8,6 +8,11 @@ export function useAuth() {
 
   const loginUser = useCallback(
     (username: string, password: string) => dispatch(login({ username, password })),
+    [dispatch]
+  );
+
+  const verifyTwoFactorCode = useCallback(
+    (challengeToken: string, code: string) => dispatch(verifyTwoFactor({ challengeToken, code })),
     [dispatch]
   );
 
@@ -22,6 +27,7 @@ export function useAuth() {
     isInitialized,
     error,
     login: loginUser,
+    verifyTwoFactor: verifyTwoFactorCode,
     logout: logoutUser,
     fetchMe: fetchCurrentUser,
   };

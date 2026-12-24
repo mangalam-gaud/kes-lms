@@ -14,6 +14,10 @@ const AUTH_USER_SELECT = {
   status: true,
   failedLoginAttempts: true,
   lockedUntil: true,
+  twoFactorEnabled: true,
+  twoFactorSecretEncrypted: true,
+  twoFactorRecoveryCodes: true,
+  twoFactorEnabledAt: true,
   deletedAt: true,
   role: {
     select: { name: true },
@@ -260,6 +264,37 @@ export class AuthRepository {
     return prisma.user.update({
       where: { id: userId },
       data: { emailVerified: true },
+    });
+  }
+
+  async enableTwoFactor(userId: string, encryptedSecret: string, hashedRecoveryCodes: string[]) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorEnabled: true,
+        twoFactorSecretEncrypted: encryptedSecret,
+        twoFactorRecoveryCodes: hashedRecoveryCodes,
+        twoFactorEnabledAt: new Date(),
+      },
+    });
+  }
+
+  async disableTwoFactor(userId: string) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorEnabled: false,
+        twoFactorSecretEncrypted: null,
+        twoFactorRecoveryCodes: [],
+        twoFactorEnabledAt: null,
+      },
+    });
+  }
+
+  async updateRecoveryCodes(userId: string, hashedRecoveryCodes: string[]) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorRecoveryCodes: hashedRecoveryCodes },
     });
   }
 }

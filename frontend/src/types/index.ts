@@ -6,6 +6,8 @@ export interface User {
   phone?: string;
   emailVerified: boolean;
   mustChangePassword: boolean;
+  twoFactorEnabled?: boolean;
+  twoFactorEnabledAt?: string | null;
   status: string;
   lastLoginAt?: string;
   permissions?: string[];
@@ -20,8 +22,25 @@ export interface User {
 }
 
 export interface LoginResponse {
-  user: User;
-  mustChangePassword: boolean;
+  requiresTwoFactor?: boolean;
+  challengeToken?: string;
+  userHint?: { username: string };
+  user?: User;
+  mustChangePassword?: boolean;
+  usedRecoveryCode?: boolean;
+}
+
+export interface TwoFactorStatus {
+  enabled: boolean;
+  enabledAt: string | null;
+  recoveryCodesRemaining: number;
+}
+
+export interface TwoFactorSetupData {
+  secret: string;
+  otpauthUri: string;
+  issuer: string;
+  accountName: string;
 }
 
 export interface ApiResponse<T = unknown> {

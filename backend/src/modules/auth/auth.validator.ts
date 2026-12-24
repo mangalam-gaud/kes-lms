@@ -51,6 +51,25 @@ export const resendVerificationSchema = z.object({
   email: z.string().email('Valid email is required'),
 });
 
+export const login2FASchema = z.object({
+  challengeToken: z.string().min(16, 'Verification challenge is required'),
+  code: z.string().trim().min(6, 'Verification or recovery code is required').max(16),
+});
+
+export const verify2FASetupSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app'),
+});
+
+export const disable2FASchema = z.object({
+  password: z.string().min(1, 'Current password is required'),
+  code: z.string().trim().min(6, 'Verification or recovery code is required').max(16),
+});
+
+export const regenerateRecoveryCodesSchema = z.object({
+  password: z.string().min(1, 'Current password is required'),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app'),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
@@ -58,3 +77,7 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
+export type Login2FAInput = z.infer<typeof login2FASchema>;
+export type Verify2FASetupInput = z.infer<typeof verify2FASetupSchema>;
+export type Disable2FAInput = z.infer<typeof disable2FASchema>;
+export type RegenerateRecoveryCodesInput = z.infer<typeof regenerateRecoveryCodesSchema>;
