@@ -10,27 +10,15 @@ import {
   assignSubjectSchema,
   assignBatchSchema,
 } from './validators';
-import multer from 'multer';
+import { imageUpload } from '../../middleware/upload';
 
 const router = Router();
 const controller = new TeacherController();
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
-    if (allowed.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Only PNG, JPEG, and WEBP files are allowed'));
-    }
-  },
-});
 
 router.get('/', authenticate, authorize('ADMIN', 'TEACHER'), validate(teacherQuerySchema, 'query'), controller.list.bind(controller));
 router.get('/export', authenticate, authorize('ADMIN'), controller.exportTeachers.bind(controller));
 router.get('/profile', authenticate, authorize('TEACHER'), controller.getProfile.bind(controller));
-router.put('/profile-photo', authenticate, authorize('TEACHER'), upload.single('photo'), controller.updateProfilePhoto.bind(controller));
+router.put('/profile-photo', authenticate, authorize('TEACHER'), imageUpload.single('photo'), controller.updateProfilePhoto.bind(controller));
 router.get('/:id', authenticate, authorize('ADMIN', 'TEACHER'), controller.getById.bind(controller));
 router.get('/:id/workload', authenticate, authorize('ADMIN', 'TEACHER'), controller.getWorkload.bind(controller));
 router.post('/', authenticate, authorize('ADMIN'), validate(createTeacherSchema), controller.create.bind(controller));

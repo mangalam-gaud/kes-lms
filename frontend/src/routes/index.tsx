@@ -89,11 +89,23 @@ const StudentChat = lazy(() => import('../pages/student/ChatPage'));
 const StudentProfile = lazy(() => import('../pages/student/ProfilePage'));
 const StudentSettings = lazy(() => import('../pages/student/SettingsPage'));
 const ClassroomPage = lazy(() => import('../pages/shared/ClassroomPage'));
+const VerificationPage = lazy(() => import('../pages/public/VerificationPage'));
+const CertificatesPage = lazy(() => import('../pages/shared/CertificatesPage'));
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <LandingPage />,
+    errorElement: <ErrorLayout />,
+  },
+  {
+    path: '/verify',
+    element: LazyLoad(VerificationPage),
+    errorElement: <ErrorLayout />,
+  },
+  {
+    path: '/verify/:credentialId',
+    element: LazyLoad(VerificationPage),
     errorElement: <ErrorLayout />,
   },
   {
@@ -130,6 +142,7 @@ export const router = createBrowserRouter([
       { path: 'attendance', element: LazyLoad(AttendancePage) },
       { path: 'assignments', element: LazyLoad(AssignmentsPage) },
       { path: 'exams', element: LazyLoad(ExamsPage) },
+      { path: 'certificates', element: LazyLoad(CertificatesPage) },
       { path: 'notices', element: LazyLoad(NoticesPage) },
       { path: 'notifications', element: LazyLoad(NotificationsPage) },
       { path: 'mailer', element: LazyLoad(MailerPage) },
@@ -162,6 +175,7 @@ export const router = createBrowserRouter([
       { path: 'attendance', element: LazyLoad(TeacherAttendance) },
       { path: 'assignments', element: LazyLoad(TeacherAssignments) },
       { path: 'exams', element: LazyLoad(TeacherExams) },
+      { path: 'certificates', element: LazyLoad(CertificatesPage) },
       { path: 'notices', element: LazyLoad(TeacherNotices) },
       { path: 'resources', element: LazyLoad(TeacherResources) },
       { path: 'knowledge', element: LazyLoad(TeacherKnowledge) },
@@ -190,6 +204,7 @@ export const router = createBrowserRouter([
       { path: 'exams', element: LazyLoad(StudentExams) },
       { path: 'exams/attempt/:id', element: LazyLoad(StudentExamAttempt) },
       { path: 'results', element: LazyLoad(StudentResults) },
+      { path: 'certificates', element: LazyLoad(CertificatesPage) },
       { path: 'notices', element: LazyLoad(StudentNotices) },
       { path: 'downloads', element: LazyLoad(StudentDownloads) },
       { path: 'chat', element: LazyLoad(StudentChat) },

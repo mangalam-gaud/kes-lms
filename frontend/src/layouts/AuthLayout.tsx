@@ -1,18 +1,14 @@
-import { useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Calendar, CheckCircle2, FileText, Video } from 'lucide-react';
 import BrandLogo from '@/components/common/BrandLogo';
 import AppearanceMenu from '@/components/common/AppearanceMenu';
-import seminarHallPhoto from '@/assets/images/seminar-hall.jpg';
 
 export default function AuthLayout() {
-  const [imgFailed, setImgFailed] = useState(false);
-
   return (
-    <div className="grid min-h-screen bg-background text-foreground font-sans lg:grid-cols-12">
-      {/* Left Auth Form Column */}
-      <div className="flex flex-col justify-between bg-card px-6 py-6 sm:px-10 lg:col-span-6 lg:border-r lg:border-border xl:col-span-5">
-        <header className="flex items-center justify-between gap-4 border-b border-border pb-4">
+    <div className="grid min-h-dvh bg-background text-foreground font-sans lg:grid-cols-12">
+      {/* Left Sign-In Form Column */}
+      <div className="relative flex flex-col justify-between px-6 py-6 sm:px-10 lg:col-span-6 xl:col-span-5">
+        <header className="relative z-30 flex items-center justify-between gap-4">
           <Link to="/" className="transition-opacity hover:opacity-80">
             <BrandLogo size="sm" />
           </Link>
@@ -21,52 +17,66 @@ export default function AuthLayout() {
             <AppearanceMenu align="right" compact />
             <Link
               to="/"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground whitespace-nowrap"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Home</span>
+              <span>Back</span>
             </Link>
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[400px] flex-1 items-center py-10">
-          <div className="w-full animate-fade-up">
+        <main className="relative z-10 mx-auto flex w-full max-w-[400px] flex-1 items-center py-8">
+          <div className="w-full animate-fade-up rounded-[22px] border border-border bg-card p-6 shadow-soft sm:p-7">
             <Outlet />
           </div>
         </main>
 
-        <footer className="flex items-center justify-between border-t border-border pt-4 text-[12px] text-muted-foreground">
+        <footer className="relative z-10 flex items-center justify-between text-[11.5px] text-muted-foreground">
           <span>© {new Date().getFullYear()} K.E.S. Shroff College</span>
-          <span>Kandivali West</span>
+          <span>Mumbai</span>
         </footer>
       </div>
 
-      {/* Right Contemporary Architectural Showcase Column */}
-      <div className="relative hidden overflow-hidden bg-[#09090B] lg:col-span-6 lg:block xl:col-span-7">
-        {!imgFailed && (
-          <img
-            src={seminarHallPhoto}
-            alt="Minimalist daylight seminar room at K.E.S. Shroff College"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        )}
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
-
-        <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
-          <div className="flex items-center justify-between border-b border-white/20 pb-4 text-[12.5px] font-medium text-white/85">
-            <span>Academic Workspace</span>
-            <span>Mumbai</span>
+      {/* Right Deep Forest GrassBridge-Style Workspace Preview Column */}
+      <div className="relative hidden flex-col justify-center overflow-hidden bg-[#032E1C] p-12 text-white lg:col-span-6 lg:flex xl:col-span-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_70%_20%,rgba(22,172,118,0.22),transparent_72%)]"
+        />
+        <div className="relative mx-auto w-full max-w-md space-y-6">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D7F4B2]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D7F4B2]" />
+              <span>Campus Portal</span>
+            </span>
+            <h2 className="mt-4 text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">
+              One workspace for the entire semester.
+            </h2>
+            <p className="mt-2.5 text-[14.5px] text-[#C5CBC7]">
+              Sign in with your college account to open your timetable, classes, attendance, and assessments.
+            </p>
           </div>
 
-          <div className="max-w-lg space-y-3">
-            <h2 className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
-              Live classes, attendance, and coursework in one calm workspace.
-            </h2>
-            <p className="max-w-md text-[14.5px] leading-relaxed text-white/75">
-              Sign in with your college credentials to access your timetable, live classes, and semester records.
-            </p>
+          <div className="divide-y divide-white/10 overflow-hidden rounded-[20px] border border-white/10 bg-white/[0.06] backdrop-blur-md">
+            {[
+              { icon: Calendar, title: 'Daily timetable', meta: 'Rooms, labs & schedule updates' },
+              { icon: Video, title: 'Live classrooms', meta: 'Online lectures & recordings' },
+              { icon: CheckCircle2, title: 'Attendance standing', meta: 'Automatic 75% eligibility check' },
+              { icon: FileText, title: 'Internal assessments', meta: 'Timed tests with automatic save' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-center gap-3.5 px-5 py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D7F4B2] text-[#032E1C]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-medium text-white">{item.title}</p>
+                    <p className="text-[12.5px] text-[#C5CBC7]">{item.meta}</p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

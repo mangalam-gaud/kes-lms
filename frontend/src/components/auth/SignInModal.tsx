@@ -138,17 +138,17 @@ export default function SignInModal({ open, onClose }: SignInModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="signin-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1210]/70 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full max-w-[410px] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-elevated sm:p-7">
+      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full max-w-[430px] overflow-y-auto rounded-[24px] border border-border bg-card p-6 shadow-[0_24px_60px_-20px_rgba(3,46,28,0.4)] sm:p-7">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close sign in dialog"
-          className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -212,7 +212,7 @@ export default function SignInModal({ open, onClose }: SignInModalProps) {
               <button
                 type="submit"
                 disabled={isLoading || (!useRecovery && twoFactorCode.length !== 6)}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
               >
                 {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>{isLoading ? 'Verifying…' : 'Verify & sign in'}</span>
@@ -312,7 +312,7 @@ export default function SignInModal({ open, onClose }: SignInModalProps) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
               >
                 {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>{isLoading ? 'Signing in…' : 'Sign in'}</span>

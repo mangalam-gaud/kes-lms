@@ -71,7 +71,7 @@ export class ExamController {
 
   async getExam(req: Request, res: Response, next: NextFunction) {
     try {
-      const exam = await service.getExam(req.params.id);
+      const exam = await service.getExam(req.params.id, (req as any).user);
       res.json({ success: true, data: exam });
     } catch (err) { next(err); }
   }

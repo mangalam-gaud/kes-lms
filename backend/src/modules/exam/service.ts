@@ -1,6 +1,6 @@
 import { prisma } from '../../config/database';
 import { ExamRepository } from './repository';
-import { BadRequestError, NotFoundError } from '../../utils/errors';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/errors';
 import { ExamStatus, ExamAttemptStatus } from '@prisma/client';
 
 const repo = new ExamRepository();
@@ -82,9 +82,39 @@ export class ExamService {
     return repo.findAllExams(query);
   }
 
-  async getExam(id: string) {
+  async getExam(id: string, user?: { id: string; role: string }) {
     const exam = await repo.findExamById(id);
     if (!exam || exam.deletedAt) throw new NotFoundError('Exam not found');
+
+    if (user?.role === 'STUDENT') {
+      const profile = await prisma.studentProfile.findUnique({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      const studentId = profile?.id ?? user.id;
+
+      const enrolled = await prisma.batchStudent.findFirst({
+        where: { batchId: exam.batchId, studentId, status: 'ACTIVE' },
+        select: { id: true },
+      });
+      if (!enrolled) {
+        throw new ForbiddenError('Not enrolled in this exam batch');
+      }
+
+      const attempt = await repo.findAttempt(id, studentId);
+      const canSeeAnswers = !!attempt && attempt.status === 'EVALUATED';
+
+      if (!canSeeAnswers) {
+        return {
+          ...exam,
+          questions: exam.questions.map((eq) => {
+            const { correctAnswer: _ca, explanation: _exp, ...safeQuestion } = eq.question;
+            return { ...eq, question: safeQuestion };
+          }),
+        };
+      }
+    }
+
     return exam;
   }
 

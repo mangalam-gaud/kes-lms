@@ -31,6 +31,7 @@ import chatRoutes from '../modules/chat/routes';
 import dashboardRoutes from '../modules/dashboard/routes';
 import pwaRoutes from '../modules/pwa/routes';
 import systemRoutes from '../modules/system/routes';
+import certificateRoutes from '../modules/certificates/certificates.routes';
 
 export function registerRoutes(app: Application): void {
   const prefix = env.apiPrefix;
@@ -70,4 +71,5 @@ export function registerRoutes(app: Application): void {
   app.use(prefix, dashboardRoutes);
   app.use(`${prefix}/pwa`, pwaRoutes);
   app.use(`${prefix}/system`, systemRoutes);
+  app.use(`${prefix}/certificates`, certificateRoutes);
 }

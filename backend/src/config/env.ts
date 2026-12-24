@@ -55,6 +55,7 @@ export const env = {
   backupEncryptionKey: requireEnv('BACKUP_ENCRYPTION_KEY', ''),
 
   cookieSecret: requireEnv('COOKIE_SECRET', 'dev-cookie-secret-change-in-production'),
+  twoFactorEncryptionKey: requireEnv('TWO_FACTOR_ENCRYPTION_KEY', ''),
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
   isProduction: () => process.env.NODE_ENV === 'production',
 

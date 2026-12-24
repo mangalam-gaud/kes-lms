@@ -55,6 +55,8 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "date-fns": "^4.4.0",
+    "framer-motion": "^15.0.3",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.312.0",
     "qrcode": "^1.5.4",
     "react": "^18.2.0",

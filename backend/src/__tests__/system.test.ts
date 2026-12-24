@@ -1,41 +1,40 @@
-jest.mock('../config/database', () => ({
-  prisma: {
-    $queryRaw: jest.fn(),
-    $transaction: jest.fn((fn: any) => fn()),
-    pWAEvent: { create: jest.fn(), count: jest.fn(), findMany: jest.fn(), groupBy: jest.fn() },
-    pushSubscription: { findMany: jest.fn(), count: jest.fn(), upsert: jest.fn(), deleteMany: jest.fn() },
-    download: { count: jest.fn() },
-    notificationPreference: { findUnique: jest.fn(), upsert: jest.fn() },
-    activityLog: { create: jest.fn() },
-    auditLog: { create: jest.fn() },
-  },
-}));
+import { SystemService } from '../modules/system/service';
 
-import { prisma } from '../config/database';
+describe('SystemService security & reliability', () => {
+  const service = new SystemService();
 
-describe('System Health Module', () => {
-  beforeEach(() => { jest.clearAllMocks(); });
-
-  it('should return database health', async () => {
-    (prisma.$queryRaw as jest.Mock).mockResolvedValue([{ '1': 1 }]);
-    const result = await prisma.$queryRaw`SELECT 1`;
-    expect(result).toBeDefined();
+  it('rejects path-traversal backup identifiers', async () => {
+    await expect(service.restoreBackup('../etc/passwd')).rejects.toThrow('Invalid backup identifier');
+    await expect(service.restoreBackup('..\\windows\\system32')).rejects.toThrow('Invalid backup identifier');
   });
 
-  it('should handle database failure', async () => {
-    (prisma.$queryRaw as jest.Mock).mockRejectedValue(new Error('Connection failed'));
-    await expect(prisma.$queryRaw`SELECT 1`).rejects.toThrow('Connection failed');
+  it('returns runtime health info without failing on Windows or containers', async () => {
+    const health = await service.getAppHealth();
+    expect(health.status).toBe('running');
+    expect(typeof health.uptime).toBe('number');
+    expect(health.nodeVersion).toMatch(/^v\d+/);
   });
 
-  it('should track PWA events', async () => {
-    (prisma.pWAEvent.create as jest.Mock).mockResolvedValue({ id: 'evt-1', eventType: 'APP_INSTALLED' });
-    const evt = await prisma.pWAEvent.create({ data: { eventType: 'APP_INSTALLED' } as any });
-    expect(evt.eventType).toBe('APP_INSTALLED');
-  });
+  it('always redacts secrets in getEnvInfo even if showSecrets=true is passed', () => {
+    const prevJwt = process.env.JWT_ACCESS_SECRET;
+    const prev2fa = process.env.TWO_FACTOR_ENCRYPTION_KEY;
+    const prevCookie = process.env.COOKIE_SECRET;
+    process.env.JWT_ACCESS_SECRET = 'super-secret-jwt';
+    process.env.TWO_FACTOR_ENCRYPTION_KEY = 'super-secret-2fa';
+    process.env.COOKIE_SECRET = 'super-secret-cookie';
 
-  it('should count downloads', async () => {
-    (prisma.download.count as jest.Mock).mockResolvedValue(42);
-    const count = await prisma.download.count();
-    expect(count).toBe(42);
+    try {
+      const info = service.getEnvInfo(true);
+      expect(info.JWT_ACCESS_SECRET).toBe('***');
+      expect(info.TWO_FACTOR_ENCRYPTION_KEY).toBe('***');
+      expect(info.COOKIE_SECRET).toBe('***');
+    } finally {
+      if (prevJwt === undefined) delete process.env.JWT_ACCESS_SECRET;
+      else process.env.JWT_ACCESS_SECRET = prevJwt;
+      if (prev2fa === undefined) delete process.env.TWO_FACTOR_ENCRYPTION_KEY;
+      else process.env.TWO_FACTOR_ENCRYPTION_KEY = prev2fa;
+      if (prevCookie === undefined) delete process.env.COOKIE_SECRET;
+      else process.env.COOKIE_SECRET = prevCookie;
+    }
   });
 });

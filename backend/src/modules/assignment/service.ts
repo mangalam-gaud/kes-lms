@@ -1,9 +1,24 @@
 import { prisma } from '../../config/database';
 import { AssignmentRepository } from './repository';
-import { BadRequestError, NotFoundError } from '../../utils/errors';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/errors';
 import { AssignmentStatus } from '@prisma/client';
 
 const repo = new AssignmentRepository();
+
+type Actor = { id: string; role: string };
+
+async function assertTeacherOwnsAssignment(assignment: { teacherId: string }, user?: Actor) {
+  if (!user || user.role === 'ADMIN') return;
+  if (user.role !== 'TEACHER') throw new ForbiddenError('Not authorized');
+  if (assignment.teacherId === user.id) return;
+  const profile = await prisma.teacherProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  if (!profile || profile.id !== assignment.teacherId) {
+    throw new ForbiddenError('Not authorized to access this assignment');
+  }
+}
 
 export class AssignmentService {
   async listAssignments(query: any) {
@@ -45,9 +60,10 @@ export class AssignmentService {
     return assignment;
   }
 
-  async updateAssignment(id: string, data: any) {
+  async updateAssignment(id: string, data: any, user?: Actor) {
     const existing = await repo.findAssignmentById(id);
     if (!existing) throw new NotFoundError('Assignment not found');
+    await assertTeacherOwnsAssignment(existing, user);
 
     const updateData: any = {};
     if (data.title) updateData.title = data.title;
@@ -75,9 +91,10 @@ export class AssignmentService {
     return assignment;
   }
 
-  async publishAssignment(id: string) {
+  async publishAssignment(id: string, user?: Actor) {
     const existing = await repo.findAssignmentById(id);
     if (!existing) throw new NotFoundError('Assignment not found');
+    await assertTeacherOwnsAssignment(existing, user);
     if (existing.status !== 'DRAFT') throw new BadRequestError('Only draft assignments can be published');
 
     const assignment = await repo.updateAssignment(id, { status: 'PUBLISHED' } as any);
@@ -93,9 +110,10 @@ export class AssignmentService {
     return assignment;
   }
 
-  async deleteAssignment(id: string) {
+  async deleteAssignment(id: string, user?: Actor) {
     const existing = await repo.findAssignmentById(id);
     if (!existing) throw new NotFoundError('Assignment not found');
+    await assertTeacherOwnsAssignment(existing, user);
     return repo.softDeleteAssignment(id);
   }
 
@@ -103,9 +121,23 @@ export class AssignmentService {
     return repo.findAllSubmissions(query);
   }
 
-  async getSubmission(id: string) {
+  async getSubmission(id: string, user?: Actor) {
     const submission = await repo.findSubmissionById(id);
     if (!submission) throw new NotFoundError('Submission not found');
+    if (user?.role === 'STUDENT') {
+      const profile = await prisma.studentProfile.findUnique({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      const studentId = profile?.id ?? user.id;
+      if (submission.studentId !== user.id && submission.studentId !== studentId) {
+        throw new ForbiddenError('Not authorized to view this submission');
+      }
+    } else if (user?.role === 'TEACHER') {
+      const assignment = await repo.findAssignmentById(submission.assignmentId);
+      if (!assignment) throw new NotFoundError('Assignment not found');
+      await assertTeacherOwnsAssignment(assignment, user);
+    }
     return submission;
   }
 
@@ -162,12 +194,13 @@ export class AssignmentService {
     return submission;
   }
 
-  async reviewSubmission(submissionId: string, data: { marks: number; feedback?: string | null }) {
+  async reviewSubmission(submissionId: string, data: { marks: number; feedback?: string | null }, user?: Actor) {
     const submission = await repo.findSubmissionById(submissionId);
     if (!submission) throw new NotFoundError('Submission not found');
 
     const assignment = await repo.findAssignmentById(submission.assignmentId);
     if (!assignment) throw new NotFoundError('Assignment not found');
+    await assertTeacherOwnsAssignment(assignment, user);
 
     let finalMarks = data.marks;
 
@@ -198,7 +231,10 @@ export class AssignmentService {
     return updated;
   }
 
-  async getSubmissionsForAssignment(assignmentId: string) {
+  async getSubmissionsForAssignment(assignmentId: string, user?: Actor) {
+    const assignment = await repo.findAssignmentById(assignmentId);
+    if (!assignment) throw new NotFoundError('Assignment not found');
+    await assertTeacherOwnsAssignment(assignment, user);
     return repo.findAllSubmissions({ assignmentId, limit: 200 });
   }
 
@@ -223,9 +259,14 @@ export class AssignmentService {
     return result.data;
   }
 
-  async getSubmissionFile(submissionId: string) {
+  async getSubmissionFile(submissionId: string, user?: Actor) {
     const submission = await repo.findSubmissionById(submissionId);
     if (!submission) throw new NotFoundError('Submission not found');
+    if (user?.role === 'TEACHER') {
+      const assignment = await repo.findAssignmentById(submission.assignmentId);
+      if (!assignment) throw new NotFoundError('Assignment not found');
+      await assertTeacherOwnsAssignment(assignment, user);
+    }
     if (!submission.filePath) throw new BadRequestError('No file attached to this submission');
     return submission;
   }

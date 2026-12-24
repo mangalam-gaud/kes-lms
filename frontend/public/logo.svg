@@ -1,5 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="#09090B"/>
-  <path d="M22 19V45M22 33.5L40 19M29.2 27.5L41.5 45" stroke="#FAFAFA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="44.5" cy="19.5" r="3" fill="#2DD4BF"/>
+  <defs>
+    <linearGradient id="kes-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#054229" />
+      <stop offset="100%" stop-color="#021E12" />
+    </linearGradient>
+    <radialGradient id="kes-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 16) rotate(90) scale(26)">
+      <stop offset="0%" stop-color="#D7F4B2" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#D7F4B2" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="kes-crown" x1="22" y1="14.5" x2="42" y2="17.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16AC76" />
+      <stop offset="100%" stop-color="#D7F4B2" />
+    </linearGradient>
+    <linearGradient id="kes-lime" x1="27" y1="22.5" x2="37.6" y2="41.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7F4B2" />
+      <stop offset="100%" stop-color="#9FE477" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#kes-bg)" />
+  <rect width="64" height="64" rx="16" fill="url(#kes-glow)" />
+  <rect x="0.6" y="0.6" width="62.8" height="62.8" rx="15.4" stroke="#D7F4B2" stroke-opacity="0.22" stroke-width="1.2" />
+  <rect x="5.5" y="5.5" width="53" height="53" rx="11.5" stroke="#D7F4B2" stroke-opacity="0.12" stroke-width="0.9" />
+  <rect x="22" y="14.5" width="20" height="2.8" rx="1.4" fill="url(#kes-crown)" />
+  <!-- K -->
+  <rect x="11.5" y="22.5" width="3.4" height="19" rx="0.8" fill="#FFFFFF" />
+  <path d="M13.6 31.6L21.4 22.5H25.4L17.5 32L13.6 31.6Z" fill="#FFFFFF" />
+  <path d="M14.5 32.2L18.2 30.2L25.6 41.5H21.5L14.5 32.2Z" fill="#FFFFFF" />
+  <!-- E -->
+  <rect x="27.4" y="22.5" width="3.3" height="19" rx="0.8" fill="url(#kes-lime)" />
+  <rect x="27.4" y="22.5" width="10.4" height="3.2" rx="0.8" fill="url(#kes-lime)" />
+  <rect x="27.4" y="30.4" width="8.8" height="3.1" rx="0.8" fill="url(#kes-lime)" />
+  <rect x="27.4" y="38.3" width="10.4" height="3.2" rx="0.8" fill="url(#kes-lime)" />
+  <!-- S -->
+  <path
+    d="M51 25C48.5 23 41.2 23.2 41.4 27.4C41.6 31.8 51.6 31.4 51.6 36.4C51.6 40.8 44 41.2 41 39"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="16" y="47.2" width="32" height="1.8" rx="0.9" fill="#D7F4B2" fill-opacity="0.55" />
 </svg>

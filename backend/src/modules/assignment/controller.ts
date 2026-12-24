@@ -38,21 +38,21 @@ export class AssignmentController {
   async updateAssignment(req: Request, res: Response, next: NextFunction) {
     try {
       const data = updateAssignmentSchema.parse(req.body);
-      const assignment = await service.updateAssignment(req.params.id, data);
+      const assignment = await service.updateAssignment(req.params.id, data, (req as any).user);
       res.json({ success: true, data: assignment });
     } catch (err) { next(err); }
   }
 
   async publishAssignment(req: Request, res: Response, next: NextFunction) {
     try {
-      const assignment = await service.publishAssignment(req.params.id);
+      const assignment = await service.publishAssignment(req.params.id, (req as any).user);
       res.json({ success: true, data: assignment });
     } catch (err) { next(err); }
   }
 
   async deleteAssignment(req: Request, res: Response, next: NextFunction) {
     try {
-      await service.deleteAssignment(req.params.id);
+      await service.deleteAssignment(req.params.id, (req as any).user);
       res.json({ success: true, message: 'Assignment deleted' });
     } catch (err) { next(err); }
   }
@@ -67,7 +67,7 @@ export class AssignmentController {
 
   async getSubmission(req: Request, res: Response, next: NextFunction) {
     try {
-      const submission = await service.getSubmission(req.params.id);
+      const submission = await service.getSubmission(req.params.id, (req as any).user);
       res.json({ success: true, data: submission });
     } catch (err) { next(err); }
   }
@@ -101,7 +101,7 @@ export class AssignmentController {
   async reviewSubmission(req: Request, res: Response, next: NextFunction) {
     try {
       const data = reviewSubmissionSchema.parse(req.body);
-      const submission = await service.reviewSubmission(req.params.id, data);
+      const submission = await service.reviewSubmission(req.params.id, data, (req as any).user);
       res.json({ success: true, data: submission });
     } catch (err) { next(err); }
   }
@@ -110,7 +110,7 @@ export class AssignmentController {
     try {
       const user = (req as any).user;
       if (user.role !== 'TEACHER' && user.role !== 'ADMIN') throw new ForbiddenError('Not authorized');
-      const submission = await service.getSubmissionFile(req.params.id);
+      const submission = await service.getSubmissionFile(req.params.id, user);
       const filePath = path.resolve(submission.filePath!);
       if (!fs.existsSync(filePath)) throw new NotFoundError('File not found on disk');
       res.download(filePath, submission.fileName || 'submission');
@@ -149,7 +149,7 @@ export class AssignmentController {
 
   async getSubmissionsForAssignment(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await service.getSubmissionsForAssignment(req.params.assignmentId);
+      const result = await service.getSubmissionsForAssignment(req.params.assignmentId, (req as any).user);
       res.json({ success: true, data: result.data, meta: result.meta });
     } catch (err) { next(err); }
   }

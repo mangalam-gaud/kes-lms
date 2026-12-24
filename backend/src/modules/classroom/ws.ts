@@ -196,7 +196,12 @@ export function setupClassroomWebSocket(server: http.Server): void {
         return;
       }
 
-      const token = parsedUrl.searchParams.get('token');
+      const protocolHeader = request.headers['sec-websocket-protocol'];
+      const protocolList = typeof protocolHeader === 'string'
+        ? protocolHeader.split(',').map((p) => p.trim())
+        : [];
+      const authProto = protocolList.find((p) => p.startsWith('kes-auth.'));
+      const token = authProto ? authProto.slice('kes-auth.'.length) : parsedUrl.searchParams.get('token');
       if (!token) {
         socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
         socket.destroy();

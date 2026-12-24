@@ -1644,3 +1644,74 @@ model Institute {
 
   @@map("institutes")
 }
+
+// ==================== COURSE CERTIFICATES & VERIFICATION LEDGER ====================
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
+model CertificateTemplate {
+  id           String   @id @default(uuid())
+  name         String
+  courseId     String?
+  courseName   String
+  filePath     String
+  mimeType     String
+  qrX          Float    @default(56)
+  qrY          Float    @default(56)
+  qrSize       Float    @default(96)
+  nameX        Float    @default(300)
+  nameY        Float    @default(340)
+  courseX      Float    @default(300)
+  courseY      Float    @default(275)
+  gradeX       Float    @default(300)
+  gradeY       Float    @default(235)
+  dateX        Float    @default(300)
+  dateY        Float    @default(195)
+  uploadedById String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  certificates Certificate[]
+
+  @@index([courseId])
+  @@index([uploadedById])
+  @@map("certificate_templates")
+}
+
+model Certificate {
+  id             String            @id @default(uuid())
+  credentialId   String            @unique
+  templateId     String?
+  studentId      String?
+  studentName    String
+  rollNumber     String?
+  courseId       String?
+  courseName     String
+  grade          String
+  issuerName     String
+  issuedById     String
+  issuedAt       DateTime          @default(now())
+  completionDate String
+  status         CertificateStatus @default(ISSUED)
+  revokedAt      DateTime?
+  revokedReason  String?
+  salt           String
+  fingerprint    String
+  blockIndex     Int               @unique
+  previousHash   String
+  blockHash      String            @unique
+  pdfPath        String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  template CertificateTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([issuedById])
+  @@index([status])
+  @@map("certificates")
+}

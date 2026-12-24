@@ -135,7 +135,7 @@ export default function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
+              className="flex items-start gap-2.5 rounded-sm border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -168,7 +168,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading || (!useRecovery && twoFactorCode.length !== 6)}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{isLoading ? 'Verifying…' : 'Verify & sign in'}</span>
@@ -219,7 +219,7 @@ export default function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
+            className="flex items-start gap-2.5 rounded-sm border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -279,7 +279,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-55"
         >
           {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{isLoading ? 'Signing in…' : 'Sign in'}</span>

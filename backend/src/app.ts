@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import { env } from './config/env';
 import { authenticate } from './middleware/auth';
+import { validateCsrfToken } from './middleware/csrf';
 import { securityHeaders, deviceInfoParser } from './middleware/security';
 import { apiLimiter } from './middleware/rateLimiter';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
@@ -15,7 +16,9 @@ import { setupSwagger } from './docs/swagger';
 const app = express();
 app.set('trust proxy', 1);
 
-setupSwagger(app);
+if (!env.isProduction()) {
+  setupSwagger(app);
+}
 
 app.use(securityHeaders);
 const allowedOrigins = new Set(
@@ -67,6 +70,27 @@ app.use(deviceInfoParser);
 app.use(requestLogger);
 
 app.use(env.apiPrefix, apiLimiter);
+
+const CSRF_EXEMPT_PATHS = new Set([
+  '/auth/login',
+  '/auth/login/2fa',
+  '/auth/refresh',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/verify-email',
+  '/auth/resend-verification',
+  '/auth/register',
+  '/auth/signup',
+  '/pwa/events',
+]);
+
+app.use(env.apiPrefix, (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || CSRF_EXEMPT_PATHS.has(req.path)) {
+    next();
+    return;
+  }
+  void validateCsrfToken(req, res, next);
+});
 
 registerRoutes(app);
 

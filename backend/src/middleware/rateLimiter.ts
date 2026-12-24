@@ -67,3 +67,11 @@ export const emailVerifyLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, error: 'Too many verification attempts. Try again later' },
 });
+
+export const certificateVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many certificate verification lookups. Try again later' },
+});

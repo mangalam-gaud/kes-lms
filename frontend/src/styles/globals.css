@@ -4,132 +4,72 @@
 
 @layer base {
   /* =========================================================
-     LIGHT MODE — Architectural Studio White, Obsidian & Teal
+     LIGHT MODE — GrassBridge × Glacis Forest & Sage Canvas
      ========================================================= */
   :root,
-  [data-accent='pine'] {
-    --background: 0 0% 98%;            /* #FAFAFA studio off-white */
-    --foreground: 240 10% 4%;          /* #09090B pure obsidian ink */
-    --card: 0 0% 100%;                 /* #FFFFFF crisp elevated surface */
-    --card-foreground: 240 10% 4%;
+  [data-accent] {
+    --background: 70 25% 95.5%;      /* #F5F6F0 warm sage-cream */
+    --foreground: 150 23% 10%;       /* #14201A deep charcoal-forest */
+    --card: 0 0% 100%;               /* #FFFFFF crisp elevated card */
+    --card-foreground: 150 23% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
-    --primary: 240 6% 10%;             /* #18181B architectural obsidian CTA */
-    --primary-foreground: 0 0% 98%;
-    --primary-hover: #09090b;
-    --primary-soft: 240 5% 94%;        /* #EFEFF1 crisp subtle active tint */
-    --primary-soft-foreground: 240 10% 8%;
-    --secondary: 240 5% 96%;           /* #F4F4F5 pure neutral zinc */
-    --secondary-foreground: 240 6% 12%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 39%;    /* #5F5F67 balanced accessible gray */
-    --accent: 240 5% 93%;
-    --accent-foreground: 240 10% 4%;
-    --brass: 175 77% 26%;              /* #0F766E restrained architectural teal */
+    --popover-foreground: 150 23% 10%;
+    --primary: 155 88% 10%;          /* #032E1C deep forest green */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: #06442A;
+    --primary-soft: 87 68% 92%;
+    --primary-soft-foreground: 155 88% 14%;
+    --secondary: 84 22% 91%;         /* #E8ECE2 muted sage surface */
+    --secondary-foreground: 150 23% 14%;
+    --muted: 84 18% 90%;
+    --muted-foreground: 150 10% 36%; /* #53615A slate-sage secondary */
+    --accent: 87 76% 83%;            /* #D7F4B2 pale lime highlight */
+    --accent-foreground: 155 88% 10%;
+    --brass: 158 77% 38%;            /* #16AC76 fresh emerald */
     --brass-foreground: 0 0% 100%;
-    --destructive: 347 77% 50%;        /* #E11D48 crisp rose */
+    --destructive: 14 70% 51%;       /* #D9542B warm terracotta */
     --destructive-foreground: 0 0% 100%;
-    --success: 175 77% 26%;            /* #0F766E crisp teal-emerald */
-    --warning: 32 95% 44%;             /* #D97706 crisp amber */
-    --border: 240 6% 90%;              /* #E4E4E7 razor hairline */
-    --input: 240 6% 85%;
-    --ring: 240 6% 18%;
-    --radius: 0.625rem;                /* 10px calm architectural radius */
+    --success: 158 77% 34%;
+    --warning: 32 90% 42%;
+    --border: 84 14% 84%;            /* #D8DCD2 cool grey-sage hairline */
+    --input: 84 14% 78%;
+    --ring: 158 77% 38%;
+    --radius: 0.75rem;               /* 12px modern architectural radius */
     color-scheme: light;
   }
 
-  [data-accent='oxblood'] {
-    --primary: 347 77% 40%;            /* #BE123C refined crimson */
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: #9f1239;
-    --primary-soft: 356 100% 97%;
-    --primary-soft-foreground: 347 77% 32%;
-    --brass: 347 77% 40%;
-    --ring: 347 77% 40%;
-  }
-
-  [data-accent='brass'] {
-    --primary: 175 77% 26%;            /* #0F766E architectural teal */
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: #115e59;
-    --primary-soft: 166 76% 96%;
-    --primary-soft-foreground: 175 84% 22%;
-    --brass: 175 77% 26%;
-    --ring: 175 77% 26%;
-  }
-
-  [data-accent='ink'] {
-    --primary: 222 72% 45%;            /* #2052C5 deep ink cobalt */
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: #1a43a3;
-    --primary-soft: 218 100% 96%;
-    --primary-soft-foreground: 222 72% 36%;
-    --brass: 222 72% 45%;
-    --ring: 222 72% 45%;
-  }
-
   /* =========================================================
-     DARK MODE — Pure Carbon Obsidian & Luminous Zinc
+     DARK MODE — Deep Forest Obsidian Canvas
      ========================================================= */
   .dark,
-  .dark[data-accent='pine'] {
-    --background: 240 10% 4%;          /* #09090B pure carbon canvas */
-    --foreground: 0 0% 97%;            /* #F7F7F8 crisp studio white */
-    --card: 240 6% 8%;                 /* #121215 calm elevated charcoal */
-    --card-foreground: 0 0% 97%;
-    --popover: 240 6% 10%;
-    --popover-foreground: 0 0% 97%;
-    --primary: 0 0% 98%;               /* #FAFAFA crisp white primary CTA */
-    --primary-foreground: 240 10% 4%;
-    --primary-hover: #e4e4e7;
-    --primary-soft: 240 5% 15%;        /* #242428 crisp neutral wash */
-    --primary-soft-foreground: 0 0% 96%;
-    --secondary: 240 5% 12%;           /* #1D1D20 */
-    --secondary-foreground: 240 5% 90%;
-    --muted: 240 5% 12%;
-    --muted-foreground: 240 5% 65%;    /* #A1A1AA clean accessible zinc */
-    --accent: 240 5% 16%;
-    --accent-foreground: 0 0% 97%;
-    --brass: 171 77% 50%;              /* #2DD4BF restrained luminous teal */
-    --brass-foreground: 240 10% 4%;
-    --destructive: 351 95% 71%;        /* #FB7185 */
-    --destructive-foreground: 240 10% 4%;
-    --success: 171 77% 50%;            /* #2DD4BF */
-    --warning: 43 96% 56%;             /* #FBBF24 */
-    --border: 240 5% 16%;              /* #27272A hairline */
-    --input: 240 5% 20%;
-    --ring: 0 0% 85%;
+  .dark[data-accent] {
+    --background: 155 32% 5%;        /* #08100C deep forest obsidian */
+    --foreground: 80 20% 96%;        /* #F5F7F3 crisp off-white */
+    --card: 155 24% 8%;              /* #0F1914 elevated forest surface */
+    --card-foreground: 80 20% 96%;
+    --popover: 155 24% 10%;
+    --popover-foreground: 80 20% 96%;
+    --primary: 87 76% 83%;           /* #D7F4B2 pale lime pill CTA */
+    --primary-foreground: 155 88% 10%;
+    --primary-hover: #c6ee97;
+    --primary-soft: 155 40% 14%;
+    --primary-soft-foreground: 87 76% 83%;
+    --secondary: 155 20% 11%;
+    --secondary-foreground: 84 16% 85%;
+    --muted: 155 18% 12%;
+    --muted-foreground: 150 8% 62%;
+    --accent: 155 22% 14%;
+    --accent-foreground: 87 76% 83%;
+    --brass: 158 72% 48%;            /* luminous emerald */
+    --brass-foreground: 155 88% 10%;
+    --destructive: 14 76% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 158 68% 48%;
+    --warning: 38 92% 58%;
+    --border: 155 18% 16%;
+    --input: 155 18% 20%;
+    --ring: 87 76% 83%;
     color-scheme: dark;
-  }
-
-  .dark[data-accent='oxblood'] {
-    --primary: 351 95% 71%;
-    --primary-foreground: 240 10% 4%;
-    --primary-hover: #fda4af;
-    --primary-soft: 347 38% 16%;
-    --primary-soft-foreground: 352 100% 88%;
-    --brass: 351 95% 71%;
-    --ring: 351 95% 71%;
-  }
-
-  .dark[data-accent='brass'] {
-    --primary: 171 77% 50%;
-    --primary-foreground: 240 10% 4%;
-    --primary-hover: #5eead4;
-    --primary-soft: 175 45% 14%;
-    --primary-soft-foreground: 168 84% 78%;
-    --brass: 171 77% 50%;
-    --ring: 171 77% 50%;
-  }
-
-  .dark[data-accent='ink'] {
-    --primary: 217 91% 65%;
-    --primary-foreground: 240 10% 4%;
-    --primary-hover: #93c5fd;
-    --primary-soft: 222 45% 16%;
-    --primary-soft-foreground: 214 95% 84%;
-    --brass: 217 91% 65%;
-    --ring: 217 91% 65%;
   }
 }
 
@@ -150,13 +90,12 @@
     @apply bg-background text-foreground font-sans;
     overflow-x: clip;
     min-height: 100dvh;
-    position: relative;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display;
+    @apply font-sans;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
@@ -175,8 +114,8 @@
   }
 
   ::selection {
-    background-color: hsl(var(--foreground));
-    color: hsl(var(--background));
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 }
 
@@ -205,17 +144,36 @@
     border-color: hsl(var(--brass));
   }
 
-  .rule-double {
-    border-top: 1px solid hsl(var(--border));
-    height: 1px;
+  .shadow-app-frame {
+    box-shadow:
+      0 1px 2px rgba(10, 37, 64, 0.04),
+      0 18px 48px -12px rgba(10, 37, 64, 0.14),
+      0 0 0 1px rgba(10, 37, 64, 0.06);
+  }
+
+  .dark .shadow-app-frame {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 24px 64px -16px rgba(0, 0, 0, 0.75);
+  }
+
+  .shadow-soft {
+    box-shadow:
+      0 1px 3px rgba(10, 37, 64, 0.04),
+      0 12px 32px -12px rgba(10, 37, 64, 0.1);
+  }
+
+  .dark .shadow-soft {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 16px 36px -14px rgba(0, 0, 0, 0.65);
   }
 
   .editorial-kicker {
-    font-family: 'DM Sans', system-ui, sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    text-transform: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .scrollbar-hide {
@@ -230,7 +188,7 @@
   @keyframes surfaceIn {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -239,15 +197,15 @@
   }
 
   .animate-fade-up {
-    animation: surfaceIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: surfaceIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-fade-up-delay-1 {
-    animation: surfaceIn 240ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+    animation: surfaceIn 240ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
   }
 
   .animate-fade-up-delay-2 {
-    animation: surfaceIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+    animation: surfaceIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
   }
 }
 

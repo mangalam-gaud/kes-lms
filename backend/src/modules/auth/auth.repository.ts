@@ -1,4 +1,9 @@
+import crypto from 'crypto';
 import { prisma } from '../../config/database';
+
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
 
 const AUTH_USER_SELECT = {
   id: true,
@@ -135,11 +140,11 @@ export class AuthRepository {
     });
   }
 
-  async createSession(userId: string, refreshTokenHash: string, ipAddress?: string, userAgent?: string) {
+  async createSession(userId: string, refreshToken: string, ipAddress?: string, userAgent?: string) {
     return prisma.userSession.create({
       data: {
         userId,
-        refreshTokenHash,
+        refreshTokenHash: hashSessionToken(refreshToken),
         ipAddress,
         userAgent,
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -147,26 +152,27 @@ export class AuthRepository {
     });
   }
 
-  async deactivateAllSessions(userId: string, excludeRefreshTokenHash?: string) {
+  async deactivateAllSessions(userId: string, excludeRefreshToken?: string) {
+    const excludeHash = excludeRefreshToken ? hashSessionToken(excludeRefreshToken) : undefined;
     return prisma.userSession.updateMany({
       where: {
         userId,
         revoked: false,
-        ...(excludeRefreshTokenHash ? { refreshTokenHash: { not: excludeRefreshTokenHash } } : {}),
+        ...(excludeHash ? { refreshTokenHash: { not: excludeHash } } : {}),
       },
       data: { revoked: true },
     });
   }
 
-  async findSessionByRefreshToken(refreshTokenHash: string) {
+  async findSessionByRefreshToken(refreshToken: string) {
     return prisma.userSession.findUnique({
-      where: { refreshTokenHash },
+      where: { refreshTokenHash: hashSessionToken(refreshToken) },
     });
   }
 
-  async revokeSession(refreshTokenHash: string) {
+  async revokeSession(refreshToken: string) {
     return prisma.userSession.update({
-      where: { refreshTokenHash },
+      where: { refreshTokenHash: hashSessionToken(refreshToken) },
       data: { revoked: true },
     });
   }

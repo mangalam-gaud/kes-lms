@@ -3,16 +3,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors whitespace-nowrap',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-colors whitespace-nowrap',
   {
     variants: {
       variant: {
-        default: 'border-primary/20 bg-primary-soft text-primary-soft-foreground',
+        default: 'border-primary/25 bg-primary-soft text-primary-soft-foreground',
         secondary: 'border-border bg-secondary text-muted-foreground',
-        destructive: 'border-destructive/25 bg-destructive/10 text-destructive',
-        outline: 'border-border text-foreground bg-transparent',
-        success: 'border-teal-600/20 bg-teal-500/10 text-teal-800 dark:border-teal-400/25 dark:bg-teal-400/10 dark:text-teal-300',
-        warning: 'border-amber-600/25 bg-amber-500/10 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300',
+        destructive: 'border-oxblood-500/30 bg-oxblood-500/10 text-oxblood-600 dark:border-oxblood-400/35 dark:bg-oxblood-400/15 dark:text-oxblood-300',
+        outline: 'border-foreground/20 text-foreground bg-transparent',
+        success: 'border-pine-600/30 bg-pine-600/10 text-pine-700 dark:border-pine-400/30 dark:bg-pine-400/15 dark:text-pine-300',
+        warning: 'border-brass-500/35 bg-brass-500/12 text-brass-700 dark:border-brass-400/35 dark:bg-brass-400/15 dark:text-brass-300',
       },
     },
     defaultVariants: {

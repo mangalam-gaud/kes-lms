@@ -15,12 +15,56 @@ import { useInstallPrompt } from '../pwa/registerSW';
 import { BrandLogoMark } from './common/BrandLogo';
 
 const DISMISS_KEY = 'kes_pwa_install_dismissed_at';
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+const INSTALLED_KEY = 'kes_pwa_installed';
 
 export const OPEN_PWA_INSTALL_EVENT = 'kes:open-pwa-install';
 
 export function openPWAInstallModal() {
   window.dispatchEvent(new Event(OPEN_PWA_INSTALL_EVENT));
+}
+
+function checkStandaloneMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
+export function useIsAppInstalled(): boolean {
+  const [installed, setInstalled] = useState<boolean>(() => {
+    if (checkStandaloneMode()) return true;
+    try {
+      return window.localStorage.getItem(INSTALLED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia('(display-mode: standalone)');
+    const sync = () => {
+      if (checkStandaloneMode()) setInstalled(true);
+    };
+    const onInstalled = () => {
+      try {
+        window.localStorage.setItem(INSTALLED_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      setInstalled(true);
+    };
+
+    sync();
+    media.addEventListener?.('change', sync);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      media.removeEventListener?.('change', sync);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  return installed;
 }
 
 function detectPlatform() {
@@ -57,18 +101,6 @@ export default function PWAInstallPrompt() {
       window.removeEventListener(OPEN_PWA_INSTALL_EVENT, handleManualOpen);
     };
   }, []);
-
-  useEffect(() => {
-    if (platform.isStandalone) return;
-    try {
-      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || '0');
-      if (dismissedAt && Date.now() - dismissedAt < SNOOZE_MS) return;
-    } catch {
-      // ignore storage errors
-    }
-    const timer = window.setTimeout(() => setOpen(true), 12000);
-    return () => window.clearTimeout(timer);
-  }, [platform.isStandalone]);
 
   const handleDismiss = useCallback(() => {
     setOpen(false);
@@ -107,33 +139,33 @@ export default function PWAInstallPrompt() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="pwa-install-title"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) handleDismiss();
       }}
     >
-      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-t-sm border border-foreground/15 bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_24px_60px_-20px_rgba(13,20,16,0.45)] sm:max-w-[430px] sm:rounded-sm sm:pb-0">
-        <div className="relative border-b border-brass/35 bg-pine-900 px-6 py-5 text-linen-100">
+      <div className="animate-fade-up relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-t-xl border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-app-frame sm:max-w-[420px] sm:rounded-xl sm:pb-0">
+        <div className="relative border-b border-border bg-secondary/50 px-6 py-5">
           <button
             type="button"
             onClick={handleDismiss}
             aria-label="Close install dialog"
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-sm border border-linen-100/20 text-linen-100/80 transition-colors hover:bg-linen-100/10 hover:text-linen-100"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="flex items-center gap-3.5">
-            <BrandLogoMark variant="light" className="h-11 w-11" />
+            <BrandLogoMark variant="dark" className="h-10 w-10" />
             <div>
               <h2
                 id="pwa-install-title"
-                className="font-display text-[19px] font-semibold leading-tight tracking-[-0.02em] text-linen-50"
+                className="text-[17px] font-semibold leading-tight tracking-[-0.02em] text-foreground"
               >
-                Install KES Shroff LMS
+                Install K.E.S. Shroff
               </h2>
-              <p className="editorial-kicker mt-1 text-brass-300">
-                Mobile &amp; desktop web app
+              <p className="mt-0.5 text-[12px] font-medium text-muted-foreground">
+                Desktop &amp; mobile web app
               </p>
             </div>
           </div>
@@ -142,19 +174,19 @@ export default function PWAInstallPrompt() {
         <div className="space-y-5 p-6">
           {installedNow || platform.isStandalone ? (
             <div className="flex flex-col items-center gap-3 py-4 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-primary/25 bg-primary-soft text-primary">
-                <CheckCircle2 className="h-5 w-5" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="space-y-1">
-                <p className="font-display text-lg font-medium text-foreground">App installed</p>
+                <p className="text-[16px] font-semibold text-foreground">App installed</p>
                 <p className="text-sm text-muted-foreground">
-                  Launch KES Shroff directly from your home screen or dock.
+                  Launch K.E.S. Shroff directly from your home screen or dock.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-sm border border-primary bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
               >
                 Continue
               </button>
@@ -162,7 +194,7 @@ export default function PWAInstallPrompt() {
           ) : (
             <>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Add the portal to your device for full-screen access and cached schedules without an app store.
+                Add the portal to your device for full-screen access and saved schedules without an app store.
               </p>
 
               <ul className="divide-y divide-border border-y border-border">
@@ -172,7 +204,7 @@ export default function PWAInstallPrompt() {
                   { icon: Bell, title: 'Campus alerts', desc: 'Stay informed about live lectures and notices' },
                 ].map((item) => (
                   <li key={item.title} className="flex items-start gap-3 py-3">
-                    <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
                     <div>
                       <p className="text-[13.5px] font-medium text-foreground">{item.title}</p>
                       <p className="text-xs text-muted-foreground">{item.desc}</p>
@@ -187,7 +219,7 @@ export default function PWAInstallPrompt() {
                     type="button"
                     disabled={installing}
                     onClick={() => void handleInstallClick()}
-                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-primary bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
                     <Download className="h-4 w-4" />
                     <span>{installing ? 'Installing...' : 'Install app'}</span>
@@ -195,53 +227,53 @@ export default function PWAInstallPrompt() {
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-10 items-center justify-center rounded-sm border border-border bg-card px-5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     Not now
                   </button>
                 </div>
               ) : platform.isIOS ? (
-                <div className="space-y-3 rounded-sm border border-border bg-secondary/50 p-4">
+                <div className="space-y-3 rounded-lg border border-border bg-secondary/50 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-foreground">
-                    <Smartphone className="h-3.5 w-3.5 text-primary" />
-                    <span>Install on iPhone or iPad</span>
+                    <Smartphone className="h-3.5 w-3.5 text-brass" />
+                    <span>Install on mobile</span>
                   </p>
                   <ol className="space-y-2 text-xs text-muted-foreground">
                     <li className="flex items-center gap-2">
-                      <Share className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span>1. Tap <strong className="text-foreground">Share</strong> in Safari.</span>
+                      <Share className="h-3.5 w-3.5 shrink-0 text-brass" />
+                      <span>1. Tap <strong className="text-foreground">Share</strong> in your browser.</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <PlusSquare className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <PlusSquare className="h-3.5 w-3.5 shrink-0 text-brass" />
                       <span>2. Choose <strong className="text-foreground">Add to Home Screen</strong>.</span>
                     </li>
                   </ol>
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-sm border border-primary bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                    className="inline-flex h-9 w-full items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Got it
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3 rounded-sm border border-border bg-secondary/50 p-4">
+                <div className="space-y-3 rounded-lg border border-border bg-secondary/50 p-4">
                   <p className="flex items-center gap-2 text-xs font-medium text-foreground">
-                    <Smartphone className="h-3.5 w-3.5 text-primary" />
+                    <Smartphone className="h-3.5 w-3.5 text-brass" />
                     <span>Install from your browser</span>
                   </p>
                   <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                    <MoreVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                    <MoreVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
                     <span>
                       {platform.isAndroid
-                        ? 'Open your browser menu (⋮) and tap “Install app” or “Add to Home screen”.'
-                        : 'Click the install icon in your address bar (Chrome or Edge) or choose “Install KES Shroff” from the menu.'}
+                        ? 'Open your browser menu and tap “Install app” or “Add to Home screen”.'
+                        : 'Click the install icon in your address bar or choose “Install K.E.S. Shroff” from your browser menu.'}
                     </span>
                   </p>
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-sm border border-primary bg-primary text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                    className="inline-flex h-9 w-full items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     Got it
                   </button>

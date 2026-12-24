@@ -1,7 +1,8 @@
 import { SystemRepository } from './repository';
-import { execSync, spawnSync } from 'child_process';
-import { existsSync, mkdirSync, readdirSync, statSync } from 'fs';
-import { join, resolve } from 'path';
+import { spawnSync } from 'child_process';
+import crypto from 'crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, statfsSync, writeFileSync } from 'fs';
+import { join, resolve, sep } from 'path';
 import { env } from '../../config/env';
 import { BadRequestError } from '../../utils/errors';
 
@@ -12,21 +13,46 @@ const UPLOAD_PATH = resolve(env.uploadPath || '/opt/kes-lms/uploads');
 const RESOURCE_PATH = resolve(join(process.cwd(), '..', 'resources'));
 const RECORDING_PATH = resolve(env.recordingPath || '/opt/kes-lms/recordings');
 
+function deriveBackupKey(secret: string): Buffer {
+  return crypto.createHash('sha256').update(secret).digest();
+}
+
+function encryptBackupBuffer(plain: Buffer, secret: string): Buffer {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', deriveBackupKey(secret), iv);
+  const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, encrypted]);
+}
+
+function decryptBackupBuffer(payload: Buffer, secret: string): Buffer {
+  const iv = payload.subarray(0, 12);
+  const tag = payload.subarray(12, 28);
+  const ciphertext = payload.subarray(28);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', deriveBackupKey(secret), iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+}
+
 export class SystemService {
   async getHealth() {
     const dbHealth = await repo.getDatabaseHealth();
     const memory = process.memoryUsage();
     const uptime = process.uptime();
 
-    let storage: any;
+    let storage: { status: string; total: number; used: number; free: number; usagePercent: number };
     try {
-      const disk = execSync('df -k /opt/kes-lms').toString().split('\n')[1]?.split(/\s+/);
+      const targetPath = existsSync(UPLOAD_PATH) ? UPLOAD_PATH : process.cwd();
+      const fsStats = statfsSync(targetPath);
+      const total = Number(fsStats.blocks) * Number(fsStats.bsize);
+      const free = Number(fsStats.bavail) * Number(fsStats.bsize);
+      const used = Math.max(0, total - free);
       storage = {
         status: 'ok',
-        total: disk ? parseInt(disk[1]) * 1024 : 0,
-        used: disk ? parseInt(disk[2]) * 1024 : 0,
-        free: disk ? parseInt(disk[3]) * 1024 : 0,
-        usagePercent: disk ? Math.round((parseInt(disk[2]) / parseInt(disk[1])) * 100) : 0,
+        total,
+        used,
+        free,
+        usagePercent: total > 0 ? Math.round((used / total) * 100) : 0,
       };
     } catch {
       storage = { status: 'unknown', total: 0, used: 0, free: 0, usagePercent: 0 };
@@ -110,38 +136,54 @@ export class SystemService {
       const backupDir = join(BACKUP_ROOT, filename);
       mkdirSync(backupDir, { recursive: true });
 
-      // Database backup
-      try {
-        const dbUrl = new URL(env.databaseUrl);
-        const result = spawnSync('pg_dump', [
-          '-h', dbUrl.hostname,
-          '-p', String(dbUrl.port || 5432),
-          '-U', dbUrl.username,
-          '-d', dbUrl.pathname.replace('/', ''),
-          '-F', 'c',
-          '-f', join(backupDir, 'database.dump'),
-        ], {
-          env: { ...process.env, PGPASSWORD: dbUrl.password },
-          stdio: 'pipe',
-          timeout: 60000,
-        });
-        if (result.error) throw result.error;
-      } catch (dbErr: any) {
-        await repo.addDeploymentLog({ action: `Backup DB failed: ${filename}`, status: 'failure', details: dbErr.message });
+      // Database backup (fail loudly — never report success for a failed/empty dump)
+      const dbUrl = new URL(env.databaseUrl);
+      const dumpResult = spawnSync('pg_dump', [
+        '-h', dbUrl.hostname,
+        '-p', String(dbUrl.port || 5432),
+        '-U', dbUrl.username,
+        '-d', dbUrl.pathname.replace('/', ''),
+        '-F', 'c',
+        '-f', join(backupDir, 'database.dump'),
+      ], {
+        env: { ...process.env, PGPASSWORD: dbUrl.password },
+        stdio: 'pipe',
+        timeout: 60000,
+      });
+      if (dumpResult.error || dumpResult.status !== 0) {
+        const reason = dumpResult.error?.message || dumpResult.stderr?.toString().trim() || `pg_dump exited with code ${dumpResult.status}`;
+        rmSync(backupDir, { recursive: true, force: true });
+        throw new Error(`Database backup failed: ${reason}`);
       }
 
       // Compress backup
-      try {
-        const compress = spawnSync('tar', ['-czf', `${backupPath}.tar.gz`, '-C', BACKUP_ROOT, filename], { timeout: 120000 });
-        if (!compress.error) {
-          spawnSync('rm', ['-rf', backupDir]);
-        }
-      } catch { /* compression failed */ }
+      const compress = spawnSync('tar', ['-czf', `${backupPath}.tar.gz`, '-C', BACKUP_ROOT, filename], { timeout: 120000 });
+      if (compress.error || compress.status !== 0) {
+        const reason = compress.error?.message || compress.stderr?.toString().trim() || `tar exited with code ${compress.status}`;
+        rmSync(backupDir, { recursive: true, force: true });
+        throw new Error(`Backup compression failed: ${reason}`);
+      }
+      rmSync(backupDir, { recursive: true, force: true });
 
-      const stats = existsSync(`${backupPath}.tar.gz`) ? statSync(`${backupPath}.tar.gz`) : null;
-      await repo.addDeploymentLog({ action: `Backup ${type}: ${filename}`, status: 'success', details: `Size: ${stats?.size || 0} bytes` });
+      const archivePath = `${backupPath}.tar.gz`;
+      const stats = existsSync(archivePath) ? statSync(archivePath) : null;
+      if (!stats || stats.size === 0) {
+        throw new Error('Backup archive was not created or is empty');
+      }
 
-      return { success: true, filename: `${filename}.tar.gz`, size: stats?.size || 0 };
+      let finalFilename = `${filename}.tar.gz`;
+      let finalSize = stats.size;
+      if (env.backupEncryptionKey) {
+        const encryptedPath = `${archivePath}.enc`;
+        writeFileSync(encryptedPath, encryptBackupBuffer(readFileSync(archivePath), env.backupEncryptionKey));
+        rmSync(archivePath, { force: true });
+        finalFilename = `${filename}.tar.gz.enc`;
+        finalSize = statSync(encryptedPath).size;
+      }
+
+      await repo.addDeploymentLog({ action: `Backup ${type}: ${filename}`, status: 'success', details: `Size: ${finalSize} bytes` });
+
+      return { success: true, filename: finalFilename, size: finalSize };
     } catch (err: any) {
       await repo.addDeploymentLog({ action: `Backup ${type}: ${filename}`, status: 'failure', details: err.message });
       return { success: false, error: err.message };
@@ -153,18 +195,30 @@ export class SystemService {
       throw new BadRequestError('Invalid backup identifier');
     }
     const resolvedBackupDir = resolve(join(BACKUP_ROOT, backupId));
-    if (!resolvedBackupDir.startsWith(BACKUP_ROOT)) {
+    if (!resolvedBackupDir.startsWith(`${BACKUP_ROOT}${sep}`)) {
       throw new BadRequestError('Invalid backup path');
     }
-    const archivePath = `${resolvedBackupDir}.tar.gz`;
+    const encryptedArchivePath = `${resolvedBackupDir}.tar.gz.enc`;
+    const plainArchivePath = `${resolvedBackupDir}.tar.gz`;
 
     try {
-      if (!existsSync(archivePath)) throw new Error(`Backup ${backupId} not found`);
+      let archiveToExtract = plainArchivePath;
+      let tempDecryptedPath: string | null = null;
+
+      if (existsSync(encryptedArchivePath)) {
+        if (!env.backupEncryptionKey) throw new Error('BACKUP_ENCRYPTION_KEY is required to restore encrypted backup');
+        tempDecryptedPath = join(BACKUP_ROOT, `tmp-${backupId}.tar.gz`);
+        writeFileSync(tempDecryptedPath, decryptBackupBuffer(readFileSync(encryptedArchivePath), env.backupEncryptionKey));
+        archiveToExtract = tempDecryptedPath;
+      } else if (!existsSync(plainArchivePath)) {
+        throw new Error(`Backup ${backupId} not found`);
+      }
 
       const restoreDir = join(BACKUP_ROOT, `restore-${backupId}`);
       mkdirSync(restoreDir, { recursive: true });
 
-      const extract = spawnSync('tar', ['-xzf', archivePath, '-C', restoreDir], { timeout: 60000 });
+      const extract = spawnSync('tar', ['-xzf', archiveToExtract, '-C', restoreDir], { timeout: 60000 });
+      if (tempDecryptedPath) rmSync(tempDecryptedPath, { force: true });
       if (extract.error) throw extract.error;
 
       // Database restore
@@ -183,11 +237,14 @@ export class SystemService {
             stdio: 'pipe',
             timeout: 120000,
           });
-          if (restore.error) throw restore.error;
+          if (restore.error || restore.status !== 0) {
+            const reason = restore.error?.message || restore.stderr?.toString().trim() || `pg_restore exited with code ${restore.status}`;
+            throw new Error(`Database restore failed: ${reason}`);
+          }
         }
       }
 
-      spawnSync('rm', ['-rf', restoreDir]);
+      rmSync(restoreDir, { recursive: true, force: true });
       await repo.addDeploymentLog({ action: `Restore: ${backupId}`, status: 'success', details: `Components: ${components?.join(', ') || 'all'}` });
       return { success: true };
     } catch (err: any) {
@@ -224,14 +281,36 @@ export class SystemService {
     });
   }
 
-  getEnvInfo(showSecrets = false) {
+  getEnvInfo(_showSecrets = false) {
     const safeEnv: Record<string, string> = {};
-    const secrets = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET', 'SMTP_USER', 'SMTP_PASS', 'VAPID_PRIVATE_KEY', 'BACKUP_ENCRYPTION_KEY', 'DATABASE_URL', 'AI_ENCRYPTION_KEY'];
+    const secrets = new Set([
+      'JWT_ACCESS_SECRET',
+      'JWT_REFRESH_SECRET',
+      'SMTP_USER',
+      'SMTP_PASS',
+      'VAPID_PRIVATE_KEY',
+      'BACKUP_ENCRYPTION_KEY',
+      'DATABASE_URL',
+      'AI_ENCRYPTION_KEY',
+      'TWO_FACTOR_ENCRYPTION_KEY',
+      'COOKIE_SECRET',
+    ]);
     for (const [key, value] of Object.entries(process.env)) {
-      if (secrets.includes(key) && !showSecrets) safeEnv[key] = '***';
-      else if (key.startsWith('VAPID_') || key.startsWith('JWT_') || key.startsWith('SMTP_') || key.startsWith('NODE_') || key.startsWith('PORT') || key.startsWith('API_') || key.startsWith('AI_') || key.startsWith('COOKIE_') || key.startsWith('MAX_')) {
-        const val = value || '';
-        safeEnv[key] = showSecrets ? val : (secrets.includes(key) ? '***' : val);
+      if (secrets.has(key)) {
+        safeEnv[key] = value ? '***' : '';
+      } else if (
+        key.startsWith('VAPID_') ||
+        key.startsWith('JWT_') ||
+        key.startsWith('SMTP_') ||
+        key.startsWith('NODE_') ||
+        key.startsWith('PORT') ||
+        key.startsWith('API_') ||
+        key.startsWith('AI_') ||
+        key.startsWith('COOKIE_') ||
+        key.startsWith('MAX_') ||
+        key.startsWith('TWO_FACTOR_')
+      ) {
+        safeEnv[key] = value || '';
       }
     }
     return safeEnv;

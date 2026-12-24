@@ -202,7 +202,7 @@ export default function TwoFactorSettingsPanel() {
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            <CardTitle className="text-[17px]">Two-Factor Authentication (TOTP)</CardTitle>
+            <CardTitle className="text-[17px]">Two-Factor Verification</CardTitle>
             {!loading && (
               <Badge variant={enabled ? 'success' : 'secondary'}>
                 {enabled ? 'Enabled' : 'Disabled'}

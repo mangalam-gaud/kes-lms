@@ -13,21 +13,21 @@ export class RecordingController {
 
   async getById(req: Request, res: Response, next: NextFunction) {
     try {
-      const recording = await service.getById(req.params.id);
+      const recording = await service.getById(req.params.id, req.user);
       res.json({ success: true, data: recording });
     } catch (err) { next(err); }
   }
 
   async getByLectureId(req: Request, res: Response, next: NextFunction) {
     try {
-      const recording = await service.getByLectureId(req.params.lectureId);
+      const recording = await service.getByLectureId(req.params.lectureId, req.user);
       res.json({ success: true, data: recording });
     } catch (err) { next(err); }
   }
 
   async play(req: Request, res: Response, next: NextFunction) {
     try {
-      const { url, recording } = await service.getPlayUrl(req.params.id, req.user!.id);
+      const { url, recording } = await service.getPlayUrl(req.params.id, req.user!.id, req.user!.role);
       res.json({ success: true, data: { url, recording } });
     } catch (err) { next(err); }
   }
